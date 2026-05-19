@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-success: #57b846;
+  }
+
+  html,
+  body {
+    @apply overflow-x-hidden;
+  }
+
+  body {
+    @apply bg-gray-900 text-gray-100;
+  }
+}
+
+/* Deeper customization for PrimeVue Sidebar content if default classes aren't enough */
+:deep(.p-sidebar-content) {
+  padding: 0;
+  height: 100%;
+}
+
+/* Customize dropdown input to look like text */
+:deep(.p-dropdown .p-dropdown-label) {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+:deep(.p-dropdown .p-dropdown-label.p-placeholder) {
+  color: #d1d5db; /* text-gray-300 */
+}
+:deep(.p-dropdown:not(.p-disabled):hover .p-dropdown-label) {
+  color: #ffffff; /* hover:text-white */
+}
+
+/* Mobile dropdown label */
+:deep(.p-sidebar .p-dropdown .p-dropdown-label) {
+  justify-content: center;
+}

@@ -1,0 +1,430 @@
+<script setup>
+import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import Button from 'primevue/button'
+import Dialog from 'primevue/dialog'
+import InputNumber from 'primevue/inputnumber'
+import { useToast } from 'primevue/usetoast'
+import { useAuthStore } from '@/stores/auth'
+
+const router = useRouter()
+const toast = useToast()
+const authStore = useAuthStore()
+const { t } = useI18n()
+
+const packages = ref([])
+const loading = ref(false)
+const joinDialogVisible = ref(false)
+const selectedPackage = ref(null)
+const investmentAmount = ref(null)
+
+// Fetch packages from API
+const fetchPackages = async () => {
+  loading.value = true
+  try {
+    const resp = await window.API.post('/get-package-list', {})
+    const data = resp.data
+
+    if (Array.isArray(data)) {
+      packages.value = data
+    } else {
+      toast.add({
+        severity: 'error',
+        summary: t('packages.error'),
+        detail: t('packages.failedToLoad'),
+        life: 3000,
+      })
+    }
+  } catch (error) {
+    console.error('Error fetching packages:', error)
+    toast.add({
+      severity: 'error',
+      summary: t('packages.error'),
+      detail: t('packages.failedToLoadRetry'),
+      life: 3000,
+    })
+  } finally {
+    loading.value = false
+  }
+}
+
+// Format price display
+const formatPrice = (price) => {
+  if (!price) return '0'
+  return price.toString().replace(/,/g, '')
+}
+
+// Get package color based on type or name
+const getPackageColor = (pkg, index) => {
+  const nameLower = pkg.name?.toLowerCase() || ''
+  if (nameLower.includes('gold') || nameLower.includes('premium')) return 'yellow'
+  if (nameLower.includes('silver') || nameLower.includes('professional')) return 'purple'
+  if (nameLower.includes('bronze') || nameLower.includes('basic')) return 'blue'
+
+  const colors = ['blue', 'purple', 'green', 'yellow', 'pink']
+  return colors[index % colors.length]
+}
+
+// Check if package is popular (can be based on type or custom logic)
+const isPopular = (pkg) => {
+  return pkg.type === 'Main' || pkg.name?.toLowerCase().includes('silver')
+}
+
+// Handle Join Now button click
+const handleJoinNow = (pkg) => {
+  if (!authStore.isLoggedIn) {
+    toast.add({
+      severity: 'info',
+      summary: t('packages.loginRequired'),
+      detail: t('packages.loginToJoin'),
+      life: 3000,
+    })
+    router.push({ name: 'login' })
+    return
+  }
+
+  selectedPackage.value = pkg
+  investmentAmount.value = parseFloat(formatPrice(pkg.min_price))
+  joinDialogVisible.value = true
+}
+
+// Handle join package submission
+const submitJoinPackage = () => {
+  if (!investmentAmount.value) {
+    toast.add({
+      severity: 'error',
+      summary: t('packages.validationError'),
+      detail: t('packages.enterInvestmentAmount'),
+      life: 3000,
+    })
+    return
+  }
+
+  const minPrice = parseFloat(formatPrice(selectedPackage.value.min_price))
+  if (investmentAmount.value < minPrice) {
+    toast.add({
+      severity: 'error',
+      summary: t('packages.invalidAmount'),
+      detail: t('packages.minimumIs', { amount: minPrice }),
+      life: 3000,
+    })
+    return
+  }
+
+  toast.add({
+    severity: 'success',
+    summary: t('packages.success'),
+    detail: t('packages.joinedSuccess'),
+    life: 5000,
+  })
+
+  joinDialogVisible.value = false
+  investmentAmount.value = null
+  selectedPackage.value = null
+}
+
+// Build features list from package data
+const getPackageFeatures = (pkg) => {
+  const features = []
+
+  if (pkg.min_price) {
+    features.push(t('packages.features.minInvestment', { amount: formatPrice(pkg.min_price) }))
+  }
+
+  if (pkg.max_price) {
+    features.push(t('packages.features.maxInvestment', { amount: pkg.max_price }))
+  }
+
+  if (pkg.expected_return) {
+    features.push(t('packages.features.expectedReturn', { amount: pkg.expected_return }))
+  }
+
+  if (pkg.increment_interval && pkg.increment_amount) {
+    features.push(
+      t('packages.features.increment', {
+        amount: pkg.increment_amount,
+        type: pkg.increment_type || '',
+        interval: pkg.increment_interval,
+      }),
+    )
+  }
+
+  if (pkg.expiration) {
+    features.push(t('packages.features.duration', { duration: pkg.expiration }))
+  }
+
+  if (pkg.w_limit) {
+    features.push(t('packages.features.withdrawalLimit', { amount: pkg.w_limit }))
+  }
+
+  if (pkg.gift) {
+    features.push(t('packages.features.giftBonus', { amount: pkg.gift }))
+  }
+
+  if (pkg.daily_trade_limit) {
+    features.push(t('packages.features.dailyTradeLimit', { limit: pkg.daily_trade_limit }))
+  }
+
+  if (pkg.total_trade_limit) {
+    features.push(t('packages.features.totalTradeLimit', { limit: pkg.total_trade_limit }))
+  }
+
+  return features
+}
+
+onMounted(() => {
+  fetchPackages()
+})
+</script>
+
+<template>
+  <div
+    class="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white p-4 md:p-8"
+  >
+    <div class="max-w-7xl mx-auto">
+      <!-- Header -->
+      <div class="text-center mb-12 pt-8">
+        <h1 class="text-4xl md:text-5xl font-bold mb-4">{{ t('packages.title') }}</h1>
+        <p class="text-xl text-gray-400 max-w-2xl mx-auto">
+          {{ t('packages.subtitle') }}
+        </p>
+      </div>
+
+      <!-- Loading State -->
+      <div v-if="loading" class="text-center py-12">
+        <i class="pi pi-spin pi-spinner text-5xl text-blue-500 mb-4"></i>
+        <p class="text-gray-400 text-lg">{{ t('packages.loading') }}</p>
+      </div>
+
+      <!-- No Packages -->
+      <div
+        v-else-if="packages.length === 0"
+        class="text-center py-12 bg-gray-800/40 rounded-2xl border border-gray-700"
+      >
+        <i class="pi pi-inbox text-5xl text-gray-500 mb-4"></i>
+        <p class="text-gray-400 text-lg">{{ t('packages.noPackages') }}</p>
+      </div>
+
+      <!-- Package Cards -->
+      <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+        <div v-for="(pkg, index) in packages" :key="pkg.id" class="relative group">
+          <!-- Popular Badge -->
+          <div
+            v-if="isPopular(pkg)"
+            class="absolute -top-4 left-1/2 transform -translate-x-1/2 z-10"
+          >
+            <span
+              class="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 py-1 rounded-full text-sm font-semibold shadow-lg"
+            >
+              {{ t('packages.mostPopular') }}
+            </span>
+          </div>
+
+          <!-- Card -->
+          <div
+            class="h-full bg-gray-800/40 backdrop-blur-lg border border-gray-700 rounded-2xl p-8 transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:border-gray-600 relative overflow-hidden"
+            :class="{
+              'ring-2 ring-purple-500 ring-offset-2 ring-offset-gray-900': isPopular(pkg),
+            }"
+          >
+            <!-- Glass effect overlay on hover -->
+            <div
+              class="absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-10 transition-opacity duration-300"
+              :class="{
+                'from-blue-500 to-cyan-500': getPackageColor(pkg, index) === 'blue',
+                'from-purple-500 to-pink-500': getPackageColor(pkg, index) === 'purple',
+                'from-green-500 to-emerald-500': getPackageColor(pkg, index) === 'green',
+                'from-yellow-500 to-orange-500': getPackageColor(pkg, index) === 'yellow',
+                'from-pink-500 to-rose-500': getPackageColor(pkg, index) === 'pink',
+              }"
+            ></div>
+
+            <!-- Content -->
+            <div class="relative z-10">
+              <!-- Package Logo -->
+              <div v-if="pkg.plan_logo" class="mb-4">
+                <img
+                  :src="`https://api.client-account.net/storage/${pkg.plan_logo}`"
+                  :alt="pkg.name"
+                  class="h-16 w-auto mx-auto"
+                />
+              </div>
+
+              <!-- Package Name -->
+              <h3 class="text-2xl font-bold mb-2">{{ pkg.name }}</h3>
+              <p v-if="pkg.type" class="text-gray-400 text-sm mb-6 h-12">
+                {{ t('packages.packageType', { type: pkg.type }) }}
+              </p>
+
+              <!-- Price -->
+              <div class="mb-8">
+                <div class="flex items-baseline justify-center">
+                  <span class="text-5xl font-bold">${{ formatPrice(pkg.price) }}</span>
+                </div>
+                <p class="text-gray-400 text-sm text-center mt-2">
+                  {{ t('packages.startingInvestment') }}
+                </p>
+              </div>
+
+              <!-- Features List -->
+              <ul class="space-y-3 mb-8 min-h-[200px]">
+                <li
+                  v-for="(feature, idx) in getPackageFeatures(pkg)"
+                  :key="idx"
+                  class="flex items-start text-sm"
+                >
+                  <i class="pi pi-check-circle text-green-400 mr-3 mt-1 flex-shrink-0"></i>
+                  <span class="text-gray-300">{{ feature }}</span>
+                </li>
+              </ul>
+
+              <!-- Join Now Button -->
+              <Button
+                :label="t('packages.joinNow')"
+                icon="pi pi-arrow-right"
+                @click="handleJoinNow(pkg)"
+                class="w-full font-semibold py-3 transition-all duration-300"
+                :class="{
+                  'bg-blue-600 hover:bg-blue-700 border-blue-600':
+                    getPackageColor(pkg, index) === 'blue',
+                  'bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 border-0':
+                    getPackageColor(pkg, index) === 'purple',
+                  'bg-green-600 hover:bg-green-700 border-green-600':
+                    getPackageColor(pkg, index) === 'green',
+                  'bg-gradient-to-r from-yellow-600 to-orange-600 hover:from-yellow-700 hover:to-orange-700 border-0':
+                    getPackageColor(pkg, index) === 'yellow',
+                  'bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 border-0':
+                    getPackageColor(pkg, index) === 'pink',
+                }"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Support -->
+      <div class="text-center mt-12">
+        <p class="text-gray-400 mb-4">{{ t('packages.helpText') }}</p>
+        <Button
+          :label="t('packages.contactSupport')"
+          icon="pi pi-envelope"
+          class="bg-gray-700 hover:bg-gray-600 border-gray-600"
+          @click="router.push({ name: 'support' })"
+        />
+      </div>
+    </div>
+
+    <!-- Join Package Dialog -->
+    <Dialog
+      v-model:visible="joinDialogVisible"
+      modal
+      :header="t('packages.dialog.title', { name: selectedPackage?.name })"
+      :style="{ width: '500px' }"
+      :pt="{
+        root: { class: 'bg-gray-800 border border-gray-700 rounded-lg shadow-2xl' },
+        header: { class: 'bg-gray-900 text-white border-b border-gray-700 px-6 py-4' },
+        content: { class: 'bg-gray-800 text-white px-6 py-6' },
+        footer: { class: 'bg-gray-900 border-t border-gray-700 px-6 py-4' },
+      }"
+    >
+      <div class="space-y-6">
+        <!-- Package Info -->
+        <div class="p-4 bg-blue-900/20 border border-blue-500/50 rounded-lg">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-gray-400 text-sm">{{ t('packages.dialog.package') }}</span>
+            <span class="font-semibold">{{ selectedPackage?.name }}</span>
+          </div>
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-gray-400 text-sm">{{ t('packages.dialog.minInvestment') }}</span>
+            <span class="font-semibold">${{ formatPrice(selectedPackage?.min_price) }}</span>
+          </div>
+          <div v-if="selectedPackage?.max_price" class="flex justify-between items-center mb-2">
+            <span class="text-gray-400 text-sm">{{ t('packages.dialog.maxInvestment') }}</span>
+            <span class="font-semibold">{{ selectedPackage?.max_price }}</span>
+          </div>
+          <div v-if="selectedPackage?.expiration" class="flex justify-between items-center">
+            <span class="text-gray-400 text-sm">{{ t('packages.dialog.duration') }}</span>
+            <span class="font-semibold">{{ selectedPackage?.expiration }}</span>
+          </div>
+        </div>
+
+        <!-- Investment Amount Input -->
+        <div>
+          <label for="investment" class="block text-sm font-medium mb-2 text-gray-300">
+            {{ t('packages.dialog.investmentAmount') }}
+          </label>
+          <InputNumber
+            id="investment"
+            v-model="investmentAmount"
+            mode="currency"
+            currency="USD"
+            locale="en-US"
+            :min="parseFloat(formatPrice(selectedPackage?.min_price))"
+            :placeholder="t('packages.dialog.enterAmount')"
+            class="w-full"
+            :pt="{
+              root: { class: 'w-full' },
+              input: {
+                class:
+                  'w-full bg-gray-700 border-gray-600 text-white placeholder-gray-400 px-4 py-3 rounded-lg',
+              },
+            }"
+          />
+          <p class="text-xs text-gray-400 mt-1">
+            {{ t('packages.dialog.minimum', { amount: formatPrice(selectedPackage?.min_price) }) }}
+          </p>
+        </div>
+
+        <!-- Info Message -->
+        <div class="p-4 bg-yellow-900/20 border border-yellow-500/50 rounded-lg">
+          <div class="flex items-start">
+            <i class="pi pi-info-circle text-yellow-400 mr-2 mt-0.5"></i>
+            <p class="text-sm text-yellow-200">
+              {{ t('packages.dialog.termsInfo') }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-3">
+          <Button
+            :label="t('common.cancel')"
+            icon="pi pi-times"
+            @click="joinDialogVisible = false"
+            class="bg-gray-700 hover:bg-gray-600 border-gray-600"
+          />
+          <Button
+            :label="t('packages.dialog.joinPackage')"
+            icon="pi pi-check"
+            @click="submitJoinPackage"
+            class="bg-green-600 hover:bg-green-700 border-green-600"
+          />
+        </div>
+      </template>
+    </Dialog>
+  </div>
+</template>
+
+<style scoped>
+/* Additional hover effects */
+.group:hover .backdrop-blur-lg {
+  backdrop-filter: blur(20px);
+}
+
+/* Smooth animations */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.group:hover {
+  animation: float 3s ease-in-out infinite;
+}
+</style>

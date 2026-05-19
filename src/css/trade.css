@@ -1,0 +1,30 @@
+/* Smooth fade-in animation for cards */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.group {
+  animation: fadeInUp 0.5s ease-out forwards;
+}
+
+/* Custom Message styling */
+:deep(.p-message) {
+  background-color: rgba(31, 41, 55, 0.95);
+  border-color: #d97706;
+  color: #fbbf24;
+}
+
+:deep(.p-message .p-message-icon) {
+  color: #fbbf24;
+}
+
+:deep(.p-message .p-message-text) {
+  color: #e5e7eb;
+}

@@ -1,0 +1,250 @@
+                  />
+                  <Button
+                    icon="pi pi-print"
+                    label="Print"
+                    class="bg-indigo-600 hover:bg-indigo-700 border-indigo-600"
+                    size="small"
+                  />
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm text-gray-400">Search:</span>
+                  <InputText
+                    v-model="globalFilter"
+                    placeholder="Search..."
+                    class="bg-gray-800 border-gray-700 text-white placeholder-gray-400 px-3 py-2 rounded"
+                  />
+                </div>
+              </div>
+            </template>
+
+            <template #empty>
+              <div class="text-center py-8 text-gray-400">No data available in table</div>
+            </template>
+
+            <Column field="mt4_id" header="MT4 ID" sortable>
+              <template #body="{ data }">
+                <span class="font-mono">{{ data.mt4_id }}</span>
+              </template>
+            </Column>
+
+            <Column field="mt4_password" header="MT4 Password" sortable>
+              <template #body="{ data }">
+                <span class="font-mono">{{ data.mt4_password }}</span>
+              </template>
+            </Column>
+
+            <Column field="account_type" header="Account Type" sortable>
+              <template #body="{ data }">
+                <span
+                  class="px-2 py-1 rounded text-xs font-semibold"
+                  :class="{
+                    'bg-blue-900 text-blue-300': data.account_type === 'demo',
+                    'bg-green-900 text-green-300': data.account_type === 'real',
+                  }"
+                >
+                  {{ data.account_type }}
+                </span>
+              </template>
+            </Column>
+
+            <Column field="currency" header="Currency" sortable />
+            <Column field="leverage" header="Leverage" sortable />
+            <Column field="server" header="Server" sortable />
+            <Column field="duration" header="Duration" sortable>
+              <template #body="{ data }">
+                {{ data.duration }} {{ data.duration === 1 ? 'Month' : 'Months' }}
+              </template>
+            </Column>
+
+            <Column field="submitted_at" header="Submitted at" sortable>
+              <template #body="{ data }">
+                {{ new Date(data.submitted_at).toLocaleDateString() }}
+              </template>
+            </Column>
+
+            <Column field="started_at" header="Started at" sortable>
+              <template #body="{ data }">
+                {{ data.started_at ? new Date(data.started_at).toLocaleDateString() : '-' }}
+              </template>
+            </Column>
+
+            <Column field="expiring_at" header="Expiring at" sortable>
+              <template #body="{ data }">
+                {{ data.expiring_at ? new Date(data.expiring_at).toLocaleDateString() : '-' }}
+              </template>
+            </Column>
+
+            <Column field="status" header="Status" sortable>
+              <template #body="{ data }">
+                <span
+                  class="px-2 py-1 rounded text-xs font-semibold"
+                  :class="{
+                    'bg-yellow-900 text-yellow-300': data.status === 'pending',
+                    'bg-green-900 text-green-300': data.status === 'active',
+                    'bg-red-900 text-red-300': data.status === 'expired',
+                    'bg-gray-700 text-gray-300': data.status === 'inactive',
+                  }"
+                >
+                  {{ data.status }}
+                </span>
+              </template>
+            </Column>
+
+            <Column header="Action">
+              <template #body="{ data }">
+                <div class="flex gap-2">
+                  <Button
+                    icon="pi pi-eye"
+                    class="p-button-rounded p-button-text text-blue-400 hover:bg-blue-900/30"
+                    size="small"
+                  />
+                  <Button
+                    icon="pi pi-trash"
+                    class="p-button-rounded p-button-text text-red-400 hover:bg-red-900/30"
+                    size="small"
+                  />
+                </div>
+              </template>
+            </Column>
+          </DataTable>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subscribe Dialog -->
+    <Dialog
+      v-model:visible="subscribeDialogVisible"
+      modal
+      header="Subscribe to Account Management"
+      :style="{ width: '500px' }"
+      :pt="{
+        root: { class: 'bg-gray-800 border border-gray-700 rounded-lg shadow-2xl' },
+        header: { class: 'bg-gray-900 text-white border-b border-gray-700 px-6 py-4' },
+        content: { class: 'bg-gray-800 text-white px-6 py-6' },
+      }"
+    >
+      <div class="space-y-4">
+        <p class="text-gray-300">
+          To subscribe to our Account Management Service, please contact our support team.
+        </p>
+        <div class="p-4 bg-blue-900/20 border border-blue-500/50 rounded-lg">
+          <p class="text-sm">
+            <i class="pi pi-envelope mr-2 text-blue-400"></i>
+            Email:
+            <a
+              v-if="contactEmail"
+              :href="`mailto:${contactEmail}`"
+              class="text-blue-400 hover:text-blue-300 ml-1"
+            >
+              {{ contactEmail }}
+            </a>
+          </p>
+        </div>
+      </div>
+    </Dialog>
+
+    <!-- Submit MT4 Details Dialog -->
+    <Dialog
+      v-model:visible="submitMT4DialogVisible"
+      modal
+      header="Submit MT4 Details"
+      :style="{ width: '600px' }"
+      :pt="{
+        root: { class: 'bg-gray-800 border border-gray-700 rounded-lg shadow-2xl' },
+        header: { class: 'bg-gray-900 text-white border-b border-gray-700 px-6 py-4' },
+        content: { class: 'bg-gray-800 text-white px-6 py-6' },
+        footer: { class: 'bg-gray-900 border-t border-gray-700 px-6 py-4' },
+      }"
+    >
+      <div class="space-y-4">
+        <!-- MT4 ID -->
+        <div>
+          <label class="block text-sm font-medium mb-2">MT4 ID *</label>
+          <InputText
+            v-model="mt4Form.mt4_id"
+            placeholder="Enter MT4 ID"
+            class="w-full bg-gray-700 border-gray-600 text-white placeholder-gray-400 px-4 py-3 rounded-lg"
+          />
+        </div>
+
+        <!-- MT4 Password -->
+        <div>
+          <label class="block text-sm font-medium mb-2">MT4 Password *</label>
+          <InputText
+            v-model="mt4Form.mt4_password"
+            type="password"
+            placeholder="Enter MT4 Password"
+            class="w-full bg-gray-700 border-gray-600 text-white placeholder-gray-400 px-4 py-3 rounded-lg"
+          />
+        </div>
+
+        <!-- Account Type -->
+        <div>
+          <label class="block text-sm font-medium mb-2">Account Type</label>
+          <Dropdown
+            v-model="mt4Form.account_type"
+            :options="accountTypes"
+            optionLabel="label"
+            placeholder="Select Account Type"
+            class="w-full"
+            :pt="{
+              root: { class: 'w-full bg-gray-700 border-gray-600' },
+              input: { class: 'text-white py-3' },
+              panel: { class: 'bg-gray-800 border-gray-700' },
+              item: { class: 'text-white hover:bg-gray-700' },
+            }"
+          />
+        </div>
+
+        <!-- Currency -->
+        <div>
+          <label class="block text-sm font-medium mb-2">Currency</label>
+          <Dropdown
+            v-model="mt4Form.currency"
+            :options="currencies"
+            optionLabel="label"
+            placeholder="Select Currency"
+            class="w-full"
+            :pt="{
+              root: { class: 'w-full bg-gray-700 border-gray-600' },
+              input: { class: 'text-white py-3' },
+              panel: { class: 'bg-gray-800 border-gray-700' },
+              item: { class: 'text-white hover:bg-gray-700' },
+            }"
+          />
+        </div>
+
+        <!-- Leverage -->
+        <div>
+          <label class="block text-sm font-medium mb-2">Leverage</label>
+          <Dropdown
+            v-model="mt4Form.leverage"
+            :options="leverages"
+            optionLabel="label"
+            placeholder="Select Leverage"
+            class="w-full"
+            :pt="{
+              root: { class: 'w-full bg-gray-700 border-gray-600' },
+              input: { class: 'text-white py-3' },
+              panel: { class: 'bg-gray-800 border-gray-700' },
+              item: { class: 'text-white hover:bg-gray-700' },
+            }"
+          />
+        </div>
+
+        <!-- Server -->
+        <div>
+          <label class="block text-sm font-medium mb-2">Server</label>
+          <InputText
+            v-model="mt4Form.server"
+            placeholder="Enter Server"
+            class="w-full bg-gray-700 border-gray-600 text-white placeholder-gray-400 px-4 py-3 rounded-lg"
+          />
+        </div>
+
+        <!-- Duration -->
+        <div>
+          <label class="block text-sm font-medium mb-2">Duration</label>
+          <Dropdown
+            v-model="mt4Form.duration"
+            :options="durations"

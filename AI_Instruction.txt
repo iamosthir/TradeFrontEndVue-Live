@@ -1,0 +1,24 @@
+It's a vue js with tailwind css project
+
+For any api data fetch or calls, follow this example function pattern:
+
+async activeOrders() {
+      try {
+        const resp = await API.post('/active-orders', {
+          member_id: 1,
+          result_type: 'general',
+        })
+        const data = resp.data
+        if (data.status === 'failed') {
+          ...data.
+        } else {
+          ...
+        }
+      } catch (e) {
+        ...
+      } finally {
+        ...
+      }
+    },
+
+No extra imports needed, just follow this example function structure.

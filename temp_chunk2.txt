@@ -1,0 +1,68 @@
+            optionLabel="label"
+            placeholder="Select Duration"
+            class="w-full"
+            :pt="{
+              root: { class: 'w-full bg-gray-700 border-gray-600' },
+              input: { class: 'text-white py-3' },
+              panel: { class: 'bg-gray-800 border-gray-700' },
+              item: { class: 'text-white hover:bg-gray-700' },
+            }"
+          />
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-3">
+          <Button
+            label="Cancel"
+            icon="pi pi-times"
+            @click="submitMT4DialogVisible = false"
+            class="bg-gray-700 hover:bg-gray-600 border-gray-600"
+          />
+          <Button
+            label="Submit"
+            icon="pi pi-check"
+            @click="submitMT4Details"
+            class="bg-blue-600 hover:bg-blue-700 border-blue-600"
+          />
+        </div>
+      </template>
+    </Dialog>
+  </div>
+</template>
+
+<style scoped>
+:deep(.p-datatable .p-datatable-thead > tr > th) {
+  background-color: #1f2937;
+  color: white;
+  border-color: #374151;
+}
+
+:deep(.p-datatable .p-datatable-tbody > tr) {
+  background-color: #111827;
+  color: white;
+}
+
+:deep(.p-datatable .p-datatable-tbody > tr:hover) {
+  background-color: #1f2937;
+}
+
+:deep(.p-datatable .p-datatable-tbody > tr > td) {
+  border-color: #374151;
+}
+
+:deep(.p-paginator) {
+  background-color: #1f2937;
+  color: white;
+  border-color: #374151;
+}
+
+:deep(.p-paginator .p-paginator-pages .p-paginator-page) {
+  color: white;
+}
+
+:deep(.p-paginator .p-paginator-pages .p-paginator-page.p-highlight) {
+  background-color: #3b82f6;
+  border-color: #3b82f6;
+}
+</style>

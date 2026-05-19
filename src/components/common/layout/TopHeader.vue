@@ -1,0 +1,381 @@
+<script setup>
+import { ref, watch, computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+import { useSiteSettingsStore } from '@/stores/siteSettings'
+import { useI18n } from 'vue-i18n'
+import Sidebar from 'primevue/sidebar'
+import Button from 'primevue/button'
+import Dropdown from 'primevue/dropdown'
+import Menu from 'primevue/menu'
+import { RouterLink } from 'vue-router'
+
+// Initialize router, auth store, site settings, and i18n
+const router = useRouter()
+const authStore = useAuthStore()
+const siteSettingsStore = useSiteSettingsStore()
+const { t, locale } = useI18n()
+
+// Get site name and logo from settings
+const siteName = computed(() => siteSettingsStore.siteName)
+const logoUrl = computed(() => {
+  if (siteSettingsStore.logo) {
+    return siteSettingsStore.logo
+  }
+  return null
+})
+
+// This ref will control the visibility of the mobile sidebar
+const isMobileMenuVisible = ref(false)
+
+// Navigation items
+const navItems = ref([
+  { label: t('common.home'), to: '/' },
+  { label: t('common.packages'), to: '/packages' },
+  { label: t('common.support'), to: '/support' },
+])
+
+// Refs for the language dropdown
+const getInitialLanguage = () => {
+  const storedLang = localStorage.getItem('language') || 'en'
+  return storedLang === 'ar' ? { name: 'العربية', code: 'ar' } : { name: 'English', code: 'en' }
+}
+
+const selectedLanguage = ref(getInitialLanguage())
+const languages = ref([
+  { name: 'English', code: 'en' },
+  { name: 'العربية', code: 'ar' },
+  { name: 'Français', code: 'fr' },
+  { name: 'Deutsch', code: 'de' },
+])
+
+// Watch for language changes and update i18n locale
+watch(
+  selectedLanguage,
+  (newLang) => {
+    if (newLang) {
+      locale.value = newLang.code
+      localStorage.setItem('language', newLang.code)
+
+      // Update document direction for RTL
+      if (newLang.code === 'ar') {
+        document.documentElement.setAttribute('dir', 'rtl')
+      } else {
+        document.documentElement.setAttribute('dir', 'ltr')
+      }
+    }
+  },
+  { immediate: true },
+)
+
+// --- NEW RIGHT SIDE USER MENU ITEMS ---
+const userMenuItems = ref([
+  {
+    label: t('common.account'),
+    items: [
+      {
+        label: t('common.settings'),
+        icon: 'pi pi-cog',
+        command: () => {
+          router.push({ name: 'user.settings' })
+        },
+      },
+      {
+        label: t('user.paymentSettings'),
+        icon: 'pi pi-wallet',
+        command: () => {
+          router.push({ name: 'user.payment-settings' })
+        },
+      },
+    ],
+  },
+  {
+    label: t('common.finance'),
+    items: [
+      {
+        label: t('common.deposits'),
+        icon: 'pi pi-arrow-circle-down',
+        command: () => {
+          router.push({ name: 'user.deposit' })
+        },
+      },
+      {
+        label: t('common.withdraw'),
+        icon: 'pi pi-arrow-circle-up',
+        command: () => {
+          router.push({ name: 'user.withdraw' })
+        },
+      },
+    ],
+  },
+  {
+    separator: true,
+  },
+  {
+    label: t('common.logout'),
+    icon: 'pi pi-sign-out',
+    command: () => {
+      authStore.clearAuth()
+      router.push({ name: 'login' })
+    },
+    class: 'text-red-500 hover:bg-gray-700',
+  },
+])
+
+// Ref for the Menu component instance
+const userMenu = ref(null)
+
+// Method to toggle the Menu visibility
+const toggleUserMenu = (event) => {
+  userMenu.value.toggle(event)
+}
+</script>
+
+<template>
+  <nav class="bg-gray-800 text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex-shrink-0">
+          <router-link to="/" class="flex items-center gap-3">
+            <img v-if="logoUrl" :src="logoUrl" :alt="siteName" class="h-10 w-auto" />
+            <span v-else class="text-2xl font-bold tracking-wider">{{ siteName }}</span>
+          </router-link>
+        </div>
+
+        <!-- Commented out navigation links -->
+        <div class="hidden md:flex md:items-center md:space-x-6">
+          <router-link
+            v-for="item in navItems"
+            :key="item.label"
+            :to="item.to"
+            class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors"
+          >
+            {{ item.label }}
+          </router-link>
+        </div>
+
+        <div class="hidden md:flex items-center space-x-4">
+          <router-link
+            v-if="!authStore.isLoggedIn"
+            to="/login"
+            class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
+          >
+            {{ $t('common.login') }}
+          </router-link>
+
+          <router-link
+            v-if="authStore.isLoggedIn"
+            to="/live-trade"
+            class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors ml-5"
+          >
+            {{ $t('common.liveTrade') }}
+          </router-link>
+
+          <div v-if="authStore.isLoggedIn" class="flex items-center space-x-2">
+            <span class="text-gray-300 text-sm font-medium">{{ authStore.getUserName }}</span>
+            <Button
+              type="button"
+              icon="pi pi-user"
+              class="p-button-rounded p-button-text p-button-lg text-gray-300 hover:text-white"
+              @click="toggleUserMenu"
+              aria-controls="user_menu"
+              aria-haspopup="true"
+            />
+            <Menu
+              ref="userMenu"
+              id="user_menu"
+              :model="userMenuItems"
+              :popup="true"
+              :pt="{
+                root: { class: 'bg-gray-800 border-gray-700 shadow-xl' },
+                menu: { class: 'text-white' },
+                menuitem: { class: 'hover:bg-gray-700' },
+                separator: { class: 'border-t border-gray-700 my-1' },
+              }"
+            />
+          </div>
+
+          <Dropdown
+            v-model="selectedLanguage"
+            :options="languages"
+            optionLabel="name"
+            placeholder="Select Language"
+            :pt="{
+              root: { class: 'bg-transparent border-none shadow-none w-auto' },
+              input: {
+                class:
+                  'text-gray-300 hover:text-white transition-colors py-2 px-0 !pl-0 text-sm font-medium',
+              },
+              trigger: { class: 'text-gray-300' },
+              panel: { class: 'bg-gray-800 border-gray-700 shadow-lg' },
+              item: { class: 'text-white hover:bg-gray-700' },
+              header: { class: 'bg-gray-800 border-gray-700' },
+            }"
+          >
+            <template #value="slotProps">
+              <div v-if="slotProps.value" class="flex items-center cursor-pointer">
+                <i class="pi pi-globe mr-1.5"></i>
+                <span class="text-sm font-medium uppercase">{{ slotProps.value.code }}</span>
+              </div>
+              <span v-else class="text-gray-300">
+                {{ slotProps.placeholder }}
+              </span>
+            </template>
+            <template #option="slotProps">
+              <div class="flex items-center px-2 py-1">
+                <div>{{ slotProps.option.name }} ({{ slotProps.option.code }})</div>
+              </div>
+            </template>
+          </Dropdown>
+        </div>
+
+        <div class="md:hidden flex items-center">
+          <Button
+            icon="pi pi-bars"
+            text
+            rounded
+            class="text-gray-300 hover:text-white"
+            aria-label="Toggle menu"
+            @click="isMobileMenuVisible = true"
+          />
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <Sidebar
+    v-model:visible="isMobileMenuVisible"
+    position="right"
+    class="bg-gray-900 text-white w-full sm:w-80"
+  >
+    <div class="p-4 flex flex-col h-full">
+      <h3 class="text-xl font-semibold mb-6">{{ $t('common.menu') }}</h3>
+
+      <!-- Commented out navigation links -->
+      <div class="flex flex-col space-y-3 mb-6">
+        <router-link
+          v-for="item in navItems"
+          :key="item.label"
+          :to="item.to"
+          class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
+          @click="isMobileMenuVisible = false"
+        >
+          {{ item.label }}
+        </router-link>
+      </div>
+
+      <div
+        v-if="authStore.isLoggedIn"
+        class="flex flex-col space-y-3 mb-6 border-t border-gray-700 pt-6"
+      >
+        <router-link
+          to="/live-trade"
+          class="bg-blue-600 hover:bg-blue-700 text-white text-center px-4 py-3 rounded-md text-base font-medium transition-colors"
+          @click="isMobileMenuVisible = false"
+        >
+          {{ $t('common.liveTrade') }}
+        </router-link>
+
+        <h4 class="text-sm font-bold text-gray-400">{{ $t('common.account') }}</h4>
+
+        <router-link
+          :to="{ name: 'user.settings' }"
+          class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
+          @click="isMobileMenuVisible = false"
+        >
+          <i :class="[userMenuItems[0].items[0].icon, 'mr-2']"></i>
+          {{ userMenuItems[0].items[0].label }}
+        </router-link>
+        <router-link
+          :to="{ name: 'user.payment-settings' }"
+          class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
+          @click="isMobileMenuVisible = false"
+        >
+          <i :class="[userMenuItems[0].items[1].icon, 'mr-2']"></i>
+          {{ userMenuItems[0].items[1].label }}
+        </router-link>
+
+        <h4 class="text-sm font-bold text-gray-400">{{ $t('common.finance') }}</h4>
+        <router-link
+          :to="{ name: 'user.deposit' }"
+          class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
+          @click="isMobileMenuVisible = false"
+        >
+          <i :class="[userMenuItems[1].items[0].icon, 'mr-2']"></i>
+          {{ userMenuItems[1].items[0].label }}
+        </router-link>
+        <router-link
+          :to="{ name: 'user.withdraw' }"
+          class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
+          @click="isMobileMenuVisible = false"
+        >
+          <i :class="[userMenuItems[1].items[1].icon, 'mr-2']"></i>
+          {{ userMenuItems[1].items[1].label }}
+        </router-link>
+
+        <a
+          href="#"
+          class="text-red-400 hover:text-red-300 px-3 py-2 rounded-md text-base font-medium transition-colors border-t border-gray-700 mt-3 pt-3"
+          @click.prevent="
+            () => {
+              authStore.clearAuth()
+              router.push({ name: 'login' })
+              isMobileMenuVisible = false
+            }
+          "
+        >
+          <i class="pi pi-sign-out mr-2"></i> {{ $t('common.logout') }}
+        </a>
+      </div>
+
+      <div class="flex flex-col space-y-3 mt-auto border-t border-gray-700 pt-6">
+        <template v-if="!authStore.isLoggedIn">
+          <router-link
+            to="/login"
+            class="bg-gray-800 hover:bg-gray-700 text-white text-center px-4 py-3 rounded-md text-sm font-medium transition-colors"
+            @click="isMobileMenuVisible = false"
+          >
+            {{ $t('common.signIn') }}
+          </router-link>
+          <router-link
+            to="/login"
+            class="bg-green-600 hover:bg-green-700 text-white text-center px-4 py-3 rounded-md text-sm font-medium transition-colors"
+            @click="isMobileMenuVisible = false"
+          >
+            {{ $t('common.signUp') }}
+          </router-link>
+        </template>
+
+        <Dropdown
+          v-model="selectedLanguage"
+          :options="languages"
+          optionLabel="name"
+          placeholder="Select Language"
+          :pt="{
+            root: { class: 'w-full bg-gray-800 border-gray-700 rounded-md' },
+            input: { class: 'text-gray-300 py-3 px-4' },
+            trigger: { class: 'text-gray-300' },
+            panel: { class: 'bg-gray-800 border-gray-700' },
+            item: { class: 'text-white hover:bg-gray-700' },
+            header: { class: 'bg-gray-800 border-gray-700' },
+          }"
+        >
+          <template #value="slotProps">
+            <div v-if="slotProps.value" class="flex items-center justify-center">
+              <i class="pi pi-globe mr-1.5"></i>
+              <span class="text-sm font-medium uppercase">{{ slotProps.value.name }}</span>
+            </div>
+            <span v-else class="flex items-center justify-center text-gray-300">
+              {{ slotProps.placeholder }}
+            </span>
+          </template>
+          <template #option="slotProps">
+            <div class="flex items-center px-2 py-1">
+              <div>{{ slotProps.option.name }} ({{ slotProps.option.code }})</div>
+            </div>
+          </template>
+        </Dropdown>
+      </div>
+    </div>
+  </Sidebar>
+</template>
