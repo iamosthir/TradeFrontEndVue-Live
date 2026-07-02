@@ -180,13 +180,13 @@ onMounted(() => {
 
 <template>
   <div
-    class="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white p-4 md:p-8"
+    class="min-h-screen bg-gradient-to-br from-surface-900 via-surface-800 to-surface-900 text-white p-4 md:p-8"
   >
     <div class="max-w-7xl mx-auto">
       <!-- Header -->
       <div class="text-center mb-12 pt-8">
         <h1 class="text-4xl md:text-5xl font-bold mb-4">{{ t('packages.title') }}</h1>
-        <p class="text-xl text-gray-400 max-w-2xl mx-auto">
+        <p class="text-xl text-surface-400 max-w-2xl mx-auto">
           {{ t('packages.subtitle') }}
         </p>
       </div>
@@ -194,16 +194,16 @@ onMounted(() => {
       <!-- Loading State -->
       <div v-if="loading" class="text-center py-12">
         <i class="pi pi-spin pi-spinner text-5xl text-blue-500 mb-4"></i>
-        <p class="text-gray-400 text-lg">{{ t('packages.loading') }}</p>
+        <p class="text-surface-400 text-lg">{{ t('packages.loading') }}</p>
       </div>
 
       <!-- No Packages -->
       <div
         v-else-if="packages.length === 0"
-        class="text-center py-12 bg-gray-800/40 rounded-2xl border border-gray-700"
+        class="text-center py-12 bg-surface-800/40 rounded-2xl border border-surface-700"
       >
-        <i class="pi pi-inbox text-5xl text-gray-500 mb-4"></i>
-        <p class="text-gray-400 text-lg">{{ t('packages.noPackages') }}</p>
+        <i class="pi pi-inbox text-5xl text-surface-500 mb-4"></i>
+        <p class="text-surface-400 text-lg">{{ t('packages.noPackages') }}</p>
       </div>
 
       <!-- Package Cards -->
@@ -223,9 +223,9 @@ onMounted(() => {
 
           <!-- Card -->
           <div
-            class="h-full bg-gray-800/40 backdrop-blur-lg border border-gray-700 rounded-2xl p-8 transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:border-gray-600 relative overflow-hidden"
+            class="h-full bg-surface-800/40 backdrop-blur-lg border border-surface-700 rounded-2xl p-8 transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:border-surface-600 relative overflow-hidden"
             :class="{
-              'ring-2 ring-purple-500 ring-offset-2 ring-offset-gray-900': isPopular(pkg),
+              'ring-2 ring-purple-500 ring-offset-2 ring-offset-surface-900': isPopular(pkg),
             }"
           >
             <!-- Glass effect overlay on hover -->
@@ -253,7 +253,7 @@ onMounted(() => {
 
               <!-- Package Name -->
               <h3 class="text-2xl font-bold mb-2">{{ pkg.name }}</h3>
-              <p v-if="pkg.type" class="text-gray-400 text-sm mb-6 h-12">
+              <p v-if="pkg.type" class="text-surface-400 text-sm mb-6 h-12">
                 {{ t('packages.packageType', { type: pkg.type }) }}
               </p>
 
@@ -262,7 +262,7 @@ onMounted(() => {
                 <div class="flex items-baseline justify-center">
                   <span class="text-5xl font-bold">${{ formatPrice(pkg.price) }}</span>
                 </div>
-                <p class="text-gray-400 text-sm text-center mt-2">
+                <p class="text-surface-400 text-sm text-center mt-2">
                   {{ t('packages.startingInvestment') }}
                 </p>
               </div>
@@ -275,7 +275,7 @@ onMounted(() => {
                   class="flex items-start text-sm"
                 >
                   <i class="pi pi-check-circle text-green-400 mr-3 mt-1 flex-shrink-0"></i>
-                  <span class="text-gray-300">{{ feature }}</span>
+                  <span class="text-surface-300">{{ feature }}</span>
                 </li>
               </ul>
 
@@ -305,11 +305,11 @@ onMounted(() => {
 
       <!-- Contact Support -->
       <div class="text-center mt-12">
-        <p class="text-gray-400 mb-4">{{ t('packages.helpText') }}</p>
+        <p class="text-surface-400 mb-4">{{ t('packages.helpText') }}</p>
         <Button
           :label="t('packages.contactSupport')"
           icon="pi pi-envelope"
-          class="bg-gray-700 hover:bg-gray-600 border-gray-600"
+          class="bg-surface-700 hover:bg-surface-600 border-surface-600"
           @click="router.push({ name: 'support' })"
         />
       </div>
@@ -322,36 +322,36 @@ onMounted(() => {
       :header="t('packages.dialog.title', { name: selectedPackage?.name })"
       :style="{ width: '500px' }"
       :pt="{
-        root: { class: 'bg-gray-800 border border-gray-700 rounded-lg shadow-2xl' },
-        header: { class: 'bg-gray-900 text-white border-b border-gray-700 px-6 py-4' },
-        content: { class: 'bg-gray-800 text-white px-6 py-6' },
-        footer: { class: 'bg-gray-900 border-t border-gray-700 px-6 py-4' },
+        root: { class: 'bg-surface-800 border border-surface-700 rounded-lg shadow-2xl' },
+        header: { class: 'bg-surface-900 text-white border-b border-surface-700 px-6 py-4' },
+        content: { class: 'bg-surface-800 text-white px-6 py-6' },
+        footer: { class: 'bg-surface-900 border-t border-surface-700 px-6 py-4' },
       }"
     >
       <div class="space-y-6">
         <!-- Package Info -->
         <div class="p-4 bg-blue-900/20 border border-blue-500/50 rounded-lg">
           <div class="flex justify-between items-center mb-2">
-            <span class="text-gray-400 text-sm">{{ t('packages.dialog.package') }}</span>
+            <span class="text-surface-400 text-sm">{{ t('packages.dialog.package') }}</span>
             <span class="font-semibold">{{ selectedPackage?.name }}</span>
           </div>
           <div class="flex justify-between items-center mb-2">
-            <span class="text-gray-400 text-sm">{{ t('packages.dialog.minInvestment') }}</span>
+            <span class="text-surface-400 text-sm">{{ t('packages.dialog.minInvestment') }}</span>
             <span class="font-semibold">${{ formatPrice(selectedPackage?.min_price) }}</span>
           </div>
           <div v-if="selectedPackage?.max_price" class="flex justify-between items-center mb-2">
-            <span class="text-gray-400 text-sm">{{ t('packages.dialog.maxInvestment') }}</span>
+            <span class="text-surface-400 text-sm">{{ t('packages.dialog.maxInvestment') }}</span>
             <span class="font-semibold">{{ selectedPackage?.max_price }}</span>
           </div>
           <div v-if="selectedPackage?.expiration" class="flex justify-between items-center">
-            <span class="text-gray-400 text-sm">{{ t('packages.dialog.duration') }}</span>
+            <span class="text-surface-400 text-sm">{{ t('packages.dialog.duration') }}</span>
             <span class="font-semibold">{{ selectedPackage?.expiration }}</span>
           </div>
         </div>
 
         <!-- Investment Amount Input -->
         <div>
-          <label for="investment" class="block text-sm font-medium mb-2 text-gray-300">
+          <label for="investment" class="block text-sm font-medium mb-2 text-surface-300">
             {{ t('packages.dialog.investmentAmount') }}
           </label>
           <InputNumber
@@ -367,11 +367,11 @@ onMounted(() => {
               root: { class: 'w-full' },
               input: {
                 class:
-                  'w-full bg-gray-700 border-gray-600 text-white placeholder-gray-400 px-4 py-3 rounded-lg',
+                  'w-full bg-surface-700 border-surface-600 text-white placeholder-surface-400 px-4 py-3 rounded-lg',
               },
             }"
           />
-          <p class="text-xs text-gray-400 mt-1">
+          <p class="text-xs text-surface-400 mt-1">
             {{ t('packages.dialog.minimum', { amount: formatPrice(selectedPackage?.min_price) }) }}
           </p>
         </div>
@@ -393,7 +393,7 @@ onMounted(() => {
             :label="t('common.cancel')"
             icon="pi pi-times"
             @click="joinDialogVisible = false"
-            class="bg-gray-700 hover:bg-gray-600 border-gray-600"
+            class="bg-surface-700 hover:bg-surface-600 border-surface-600"
           />
           <Button
             :label="t('packages.dialog.joinPackage')"

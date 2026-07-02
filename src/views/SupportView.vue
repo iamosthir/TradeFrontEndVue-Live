@@ -70,10 +70,10 @@ onMounted(async () => {
     <div class="max-w-5xl w-full">
       <!-- Main Card -->
       <div
-        class="bg-gray-800/95 backdrop-blur-lg text-white rounded-2xl shadow-2xl overflow-hidden"
+        class="bg-surface-800/95 backdrop-blur-lg text-white rounded-2xl shadow-2xl overflow-hidden"
       >
         <!-- Header Section -->
-        <div class="bg-gradient-to-r from-blue-600 to-purple-600 p-8 text-center">
+        <div class="bg-gradient-to-r from-primary-600 to-primary-600 p-8 text-center">
           <div v-if="logoUrl" class="flex items-center justify-center mb-4">
             <img :src="logoUrl" :alt="siteName" class="h-20 w-auto" />
           </div>
@@ -81,7 +81,7 @@ onMounted(async () => {
             <i class="pi pi-comments text-6xl"></i>
           </div>
           <h1 class="text-4xl font-bold mb-2">{{ siteName }}</h1>
-          <p v-if="siteDescription" class="text-xl text-blue-100">{{ siteDescription }}</p>
+          <p v-if="siteDescription" class="text-xl text-primary-100">{{ siteDescription }}</p>
         </div>
 
         <!-- Content Section -->
@@ -93,11 +93,11 @@ onMounted(async () => {
               <div
                 v-for="stat in statistics"
                 :key="stat.label"
-                class="p-6 bg-gradient-to-br from-blue-900/30 to-purple-900/30 border border-blue-500/30 rounded-xl text-center"
+                class="p-6 bg-gradient-to-br from-primary-900/30 to-primary-900/30 border border-primary-500/30 rounded-xl text-center"
               >
-                <i :class="['pi', stat.icon, 'text-4xl text-blue-400 mb-3']"></i>
+                <i :class="['pi', stat.icon, 'text-4xl text-primary-400 mb-3']"></i>
                 <p class="text-3xl font-bold mb-2">{{ stat.value.toLocaleString() }}</p>
-                <p class="text-gray-300 text-sm">{{ stat.label }}</p>
+                <p class="text-surface-300 text-sm">{{ stat.label }}</p>
               </div>
             </div>
           </div>
@@ -107,20 +107,20 @@ onMounted(async () => {
             <!-- Email -->
             <div
               v-if="contactEmail"
-              class="flex items-start space-x-4 p-6 bg-gray-700/50 rounded-xl hover:bg-gray-700 transition-colors cursor-pointer"
+              class="flex items-start space-x-4 p-6 bg-surface-700/50 rounded-xl hover:bg-surface-700 transition-colors cursor-pointer"
               @click="handleEmailClick"
             >
               <div class="flex-shrink-0">
-                <div class="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center">
+                <div class="w-12 h-12 bg-primary-600 rounded-full flex items-center justify-center">
                   <i class="pi pi-envelope text-xl"></i>
                 </div>
               </div>
               <div class="flex-1">
                 <h3 class="font-semibold text-lg mb-1">Email Support</h3>
-                <p class="text-gray-300 text-sm mb-2">We'll respond within 24 hours</p>
+                <p class="text-surface-300 text-sm mb-2">We'll respond within 24 hours</p>
                 <a
                   :href="`mailto:${contactEmail}`"
-                  class="text-blue-400 hover:text-blue-300 break-all"
+                  class="text-primary-400 hover:text-primary-300 break-all"
                 >
                   {{ contactEmail }}
                 </a>
@@ -130,21 +130,21 @@ onMounted(async () => {
             <!-- Website -->
             <div
               v-if="settings?.frontend_url || settings?.external_link"
-              class="flex items-start space-x-4 p-6 bg-gray-700/50 rounded-xl hover:bg-gray-700 transition-colors cursor-pointer"
+              class="flex items-start space-x-4 p-6 bg-surface-700/50 rounded-xl hover:bg-surface-700 transition-colors cursor-pointer"
               @click="handleVisitWebsite"
             >
               <div class="flex-shrink-0">
-                <div class="w-12 h-12 bg-purple-600 rounded-full flex items-center justify-center">
+                <div class="w-12 h-12 bg-primary-600 rounded-full flex items-center justify-center">
                   <i class="pi pi-globe text-xl"></i>
                 </div>
               </div>
               <div class="flex-1">
                 <h3 class="font-semibold text-lg mb-1">Visit Our Website</h3>
-                <p class="text-gray-300 text-sm mb-2">Learn more about our services</p>
+                <p class="text-surface-300 text-sm mb-2">Learn more about our services</p>
                 <a
                   :href="settings.frontend_url || settings.external_link"
                   target="_blank"
-                  class="text-purple-400 hover:text-purple-300 break-all"
+                  class="text-primary-400 hover:text-primary-300 break-all"
                 >
                   {{ settings.frontend_url || settings.external_link }}
                 </a>
@@ -154,23 +154,23 @@ onMounted(async () => {
             <!-- Address -->
             <div
               v-if="siteAddress"
-              class="flex items-start space-x-4 p-6 bg-gray-700/50 rounded-xl hover:bg-gray-700 transition-colors"
+              class="flex items-start space-x-4 p-6 bg-surface-700/50 rounded-xl hover:bg-surface-700 transition-colors"
             >
               <div class="flex-shrink-0">
-                <div class="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center">
+                <div class="w-12 h-12 bg-primary-600 rounded-full flex items-center justify-center">
                   <i class="pi pi-map-marker text-xl"></i>
                 </div>
               </div>
               <div class="flex-1">
                 <h3 class="font-semibold text-lg mb-1">Our Location</h3>
-                <p class="text-gray-300 text-sm break-all">{{ siteAddress }}</p>
+                <p class="text-surface-300 text-sm break-all">{{ siteAddress }}</p>
               </div>
             </div>
 
             <!-- Live Chat (Tawk.to) -->
             <div
               v-if="settings?.tawk_to"
-              class="flex items-start space-x-4 p-6 bg-gray-700/50 rounded-xl hover:bg-gray-700 transition-colors"
+              class="flex items-start space-x-4 p-6 bg-surface-700/50 rounded-xl hover:bg-surface-700 transition-colors"
             >
               <div class="flex-shrink-0">
                 <div class="w-12 h-12 bg-orange-600 rounded-full flex items-center justify-center">
@@ -179,54 +179,54 @@ onMounted(async () => {
               </div>
               <div class="flex-1">
                 <h3 class="font-semibold text-lg mb-1">Live Chat</h3>
-                <p class="text-gray-300 text-sm">Chat with our support team in real-time</p>
+                <p class="text-surface-300 text-sm">Chat with our support team in real-time</p>
               </div>
             </div>
           </div>
 
           <!-- Announcement -->
           <div v-if="settings?.announcement && settings?.announcement_enabled" class="mb-10">
-            <div class="p-6 bg-blue-900/20 border border-blue-500/50 rounded-xl">
+            <div class="p-6 bg-primary-900/20 border border-primary-500/50 rounded-xl">
               <div class="flex items-start">
-                <i class="pi pi-info-circle text-blue-400 text-2xl mr-4 mt-1"></i>
+                <i class="pi pi-info-circle text-primary-400 text-2xl mr-4 mt-1"></i>
                 <div>
                   <h3 class="font-semibold text-lg mb-2">Announcement</h3>
-                  <p class="text-gray-300">{{ settings.announcement }}</p>
+                  <p class="text-surface-300">{{ settings.announcement }}</p>
                 </div>
               </div>
             </div>
           </div>
 
           <!-- Additional Platform Details -->
-          <div class="border-t border-gray-700 pt-8">
+          <div class="border-t border-surface-700 pt-8">
             <h2 class="text-2xl font-bold mb-6 text-center">Platform Details</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               <div
                 v-if="settings?.currency"
-                class="flex justify-between p-4 bg-gray-700/30 rounded-lg"
+                class="flex justify-between p-4 bg-surface-700/30 rounded-lg"
               >
-                <span class="text-gray-400">Base Currency:</span>
+                <span class="text-surface-400">Base Currency:</span>
                 <span class="font-semibold">{{ settings.currency }}</span>
               </div>
               <div
                 v-if="settings?.kyc_enabled !== undefined"
-                class="flex justify-between p-4 bg-gray-700/30 rounded-lg"
+                class="flex justify-between p-4 bg-surface-700/30 rounded-lg"
               >
-                <span class="text-gray-400">KYC Verification:</span>
+                <span class="text-surface-400">KYC Verification:</span>
                 <span class="font-semibold">{{ settings.kyc_enabled ? 'Enabled' : 'Disabled' }}</span>
               </div>
               <div
                 v-if="settings?.trading_enabled !== undefined"
-                class="flex justify-between p-4 bg-gray-700/30 rounded-lg"
+                class="flex justify-between p-4 bg-surface-700/30 rounded-lg"
               >
-                <span class="text-gray-400">Trading:</span>
+                <span class="text-surface-400">Trading:</span>
                 <span class="font-semibold">{{ settings.trading_enabled ? 'Enabled' : 'Disabled' }}</span>
               </div>
               <div
                 v-if="settings?.withdrawal_fee_value !== undefined"
-                class="flex justify-between p-4 bg-gray-700/30 rounded-lg"
+                class="flex justify-between p-4 bg-surface-700/30 rounded-lg"
               >
-                <span class="text-gray-400">Withdrawal Fee:</span>
+                <span class="text-surface-400">Withdrawal Fee:</span>
                 <span class="font-semibold">
                   {{ settings.withdrawal_fee_value }}{{ settings.withdrawal_fee_type === 'percentage' ? '%' : ` ${settings.currency}` }}
                 </span>
@@ -235,10 +235,10 @@ onMounted(async () => {
           </div>
 
           <!-- Contact Info Footer -->
-          <div v-if="contactEmail" class="mt-8 text-center text-gray-400 text-sm">
+          <div v-if="contactEmail" class="mt-8 text-center text-surface-400 text-sm">
             <p>
               For any inquiries or support, please email us at
-              <a :href="`mailto:${contactEmail}`" class="text-blue-400 hover:text-blue-300">
+              <a :href="`mailto:${contactEmail}`" class="text-primary-400 hover:text-primary-300">
                 {{ contactEmail }}
               </a>
             </p>
@@ -251,7 +251,7 @@ onMounted(async () => {
 
 <style scoped>
 .auth_page_bg {
-  @apply bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900;
+  @apply bg-gradient-to-br from-surface-900 via-surface-800 to-surface-900;
   background-image: url(../assets/img/bg/bg-sing-form.png);
 }
 

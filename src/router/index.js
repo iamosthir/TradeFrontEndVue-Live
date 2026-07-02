@@ -7,6 +7,7 @@ import LiveTradeView from '@/views/Trade/LiveTradeView.vue'
 import AboutView from '../views/AboutView.vue'
 import PackagesView from '../views/PackagesView.vue'
 import SupportView from '../views/SupportView.vue'
+import AiTechnologyView from '../views/AiTechnologyView.vue'
 import UserLayout from '../views/UserLayout.vue'
 import UserSettings from '../views/user/UserSettings.vue'
 import UserSecurity from '../views/user/UserSecurity.vue'
@@ -77,6 +78,13 @@ const router = createRouter({
       name: 'support',
       component: SupportView,
       meta: { title: 'Support' },
+    },
+
+    {
+      path: '/ai-technology',
+      name: 'ai-technology',
+      component: AiTechnologyView,
+      meta: { title: 'Our AI Technology' },
     },
 
     // --- NEW USER LAYOUT ROUTE ---

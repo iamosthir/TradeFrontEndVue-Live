@@ -159,7 +159,7 @@ const takeProfitColor = computed(() => {
   } else if (takeProfitRate.value < currentPrice.value) {
     return 'text-red-400'
   }
-  return 'text-gray-300'
+  return 'text-surface-300'
 })
 
 // Ensure stop loss doesn't exceed current price
@@ -173,32 +173,32 @@ watch(stopLossRate, (newVal) => {
 const takeProfitPT = computed(() => ({
   root: { class: 'w-full' },
   input: {
-    class: `bg-gray-700 border-gray-600 ${takeProfitColor.value} text-center w-full font-bold`,
+    class: `bg-surface-700 border-surface-600 ${takeProfitColor.value} text-center w-full font-bold`,
   },
   incrementButton: {
-    class: 'bg-green-600 hover:bg-green-500 border-gray-600 text-white',
+    class: 'bg-green-600 hover:bg-green-500 border-surface-600 text-white',
   },
-  decrementButton: { class: 'bg-red-600 hover:bg-red-500 border-gray-600 text-white' },
+  decrementButton: { class: 'bg-red-600 hover:bg-red-500 border-surface-600 text-white' },
 }))
 
 // Reactive passthrough config for Stop Loss input
 const stopLossPT = computed(() => ({
   root: { class: 'w-full' },
-  input: { class: 'bg-gray-700 border-gray-600 text-red-400 text-center w-full font-bold' },
+  input: { class: 'bg-surface-700 border-surface-600 text-red-400 text-center w-full font-bold' },
   incrementButton: {
-    class: 'bg-green-600 hover:bg-green-500 border-gray-600 text-white',
+    class: 'bg-green-600 hover:bg-green-500 border-surface-600 text-white',
   },
-  decrementButton: { class: 'bg-red-600 hover:bg-red-500 border-gray-600 text-white' },
+  decrementButton: { class: 'bg-red-600 hover:bg-red-500 border-surface-600 text-white' },
 }))
 
 // Reactive passthrough config for Pending Order input
 const pendingPT = computed(() => ({
   root: { class: 'w-full' },
-  input: { class: 'bg-gray-700 border-gray-600 text-yellow-400 text-center w-full font-bold' },
+  input: { class: 'bg-surface-700 border-surface-600 text-yellow-400 text-center w-full font-bold' },
   incrementButton: {
-    class: 'bg-green-600 hover:bg-green-500 border-gray-600 text-white',
+    class: 'bg-green-600 hover:bg-green-500 border-surface-600 text-white',
   },
-  decrementButton: { class: 'bg-red-600 hover:bg-red-500 border-gray-600 text-white' },
+  decrementButton: { class: 'bg-red-600 hover:bg-red-500 border-surface-600 text-white' },
 }))
 
 // Required Margin calculation with leverage
@@ -317,8 +317,8 @@ const confirmOrder = async () => {
 <template>
   <div class="text-white w-full">
     <!-- Market Status Header -->
-    <div class="text-center mb-6 pb-4 border-b border-gray-700">
-      <h4 class="text-lg font-semibold text-gray-300 mb-1">
+    <div class="text-center mb-6 pb-4 border-b border-surface-700">
+      <h4 class="text-lg font-semibold text-surface-300 mb-1">
         {{ marketName }} {{ $t('trade.market') }}
       </h4>
       <div class="flex items-center justify-center">
@@ -369,7 +369,7 @@ const confirmOrder = async () => {
         ]"
       >
         <div
-          class="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
+          class="absolute inset-0 bg-gradient-to-br from-primary-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
         ></div>
         <div class="relative z-10">
           <span class="block text-xl font-bold mb-1">{{ $t('trade.buy').toUpperCase() }}</span>
@@ -380,8 +380,8 @@ const confirmOrder = async () => {
 
     <!-- Amount Input -->
     <div class="mb-6">
-      <label for="amount" class="flex text-gray-300 text-sm font-medium mb-2 items-center">
-        <i class="pi pi-chart-bar mr-2 text-blue-400"></i>
+      <label for="amount" class="flex text-surface-300 text-sm font-medium mb-2 items-center">
+        <i class="pi pi-chart-bar mr-2 text-primary-400"></i>
         {{ $t('trade.amount') }}
       </label>
       <InputNumber
@@ -398,24 +398,24 @@ const confirmOrder = async () => {
         class="w-full"
         :pt="{
           root: { class: 'w-full' },
-          input: { class: 'bg-gray-700 border-gray-600 text-white text-lg w-full' },
-          incrementButton: { class: 'bg-gray-600 hover:bg-gray-500 border-gray-600' },
-          decrementButton: { class: 'bg-gray-600 hover:bg-gray-500 border-gray-600' },
+          input: { class: 'bg-surface-700 border-surface-600 text-white text-lg w-full' },
+          incrementButton: { class: 'bg-surface-600 hover:bg-surface-500 border-surface-600' },
+          decrementButton: { class: 'bg-surface-600 hover:bg-surface-500 border-surface-600' },
         }"
       />
-      <p class="text-sm text-gray-400 mt-2 flex items-center">
+      <p class="text-sm text-surface-400 mt-2 flex items-center">
         <i class="pi pi-info-circle mr-1"></i>
         {{ orderType === 'buy' ? $t('trade.youWillBuy') : $t('trade.youWillSell') }}
         <span class="font-bold ml-1">{{ units }}</span> {{ $t('trade.units') }}
-        <span class="text-gray-500 ml-2">({{ lots.toFixed(2) }} {{ $t('trade.lots') }})</span>
+        <span class="text-surface-500 ml-2">({{ lots.toFixed(2) }} {{ $t('trade.lots') }})</span>
       </p>
     </div>
 
     <Divider class="my-6" />
 
     <!-- Required Margin -->
-    <div class="text-center my-6 p-4 bg-gray-700/30 rounded-xl border border-gray-700">
-      <p class="text-gray-300 text-sm mb-2">{{ $t('trade.requiredMargin') }}</p>
+    <div class="text-center my-6 p-4 bg-surface-700/30 rounded-xl border border-surface-700">
+      <p class="text-surface-300 text-sm mb-2">{{ $t('trade.requiredMargin') }}</p>
       <p class="text-3xl font-bold text-yellow-400">{{ requiredMargin }} $</p>
     </div>
 
@@ -429,14 +429,14 @@ const confirmOrder = async () => {
           <Checkbox v-model="enableTakeProfit" inputId="takeProfit" :binary="true" class="mr-2" />
           <label
             for="takeProfit"
-            class="text-gray-300 font-medium cursor-pointer flex items-center"
+            class="text-surface-300 font-medium cursor-pointer flex items-center"
           >
             <i class="pi pi-arrow-up mr-2 text-green-400"></i>
             {{ $t('trade.takeProfit') }}
           </label>
         </div>
         <div v-if="enableTakeProfit" class="pl-8">
-          <label class="text-gray-400 text-sm block mb-2">{{ $t('trade.atRate') }}</label>
+          <label class="text-surface-400 text-sm block mb-2">{{ $t('trade.atRate') }}</label>
           <InputNumber
             v-model="takeProfitRate"
             :min="0"
@@ -457,13 +457,13 @@ const confirmOrder = async () => {
       <div>
         <div class="flex items-center mb-3">
           <Checkbox v-model="enableStopLoss" inputId="stopLoss" :binary="true" class="mr-2" />
-          <label for="stopLoss" class="text-gray-300 font-medium cursor-pointer flex items-center">
+          <label for="stopLoss" class="text-surface-300 font-medium cursor-pointer flex items-center">
             <i class="pi pi-arrow-down mr-2 text-red-400"></i>
             {{ $t('trade.stopLoss') }}
           </label>
         </div>
         <div v-if="enableStopLoss" class="pl-8">
-          <label class="text-gray-400 text-sm block mb-2">{{ $t('trade.atRate') }}</label>
+          <label class="text-surface-400 text-sm block mb-2">{{ $t('trade.atRate') }}</label>
           <InputNumber
             v-model="stopLossRate"
             :min="0"
@@ -485,13 +485,13 @@ const confirmOrder = async () => {
       <div>
         <div class="flex items-center mb-3">
           <Checkbox v-model="enablePending" inputId="pending" :binary="true" class="mr-2" />
-          <label for="pending" class="text-gray-300 font-medium cursor-pointer flex items-center">
-            <i class="pi pi-clock mr-2 text-blue-400"></i>
+          <label for="pending" class="text-surface-300 font-medium cursor-pointer flex items-center">
+            <i class="pi pi-clock mr-2 text-primary-400"></i>
             {{ $t('trade.pendingOrder') }}
           </label>
         </div>
         <div v-if="enablePending" class="pl-8">
-          <label class="text-gray-400 text-sm block mb-2">{{ $t('trade.atRate') }}</label>
+          <label class="text-surface-400 text-sm block mb-2">{{ $t('trade.atRate') }}</label>
           <InputNumber
             v-model="pendingRate"
             :min="0"
@@ -529,7 +529,7 @@ const confirmOrder = async () => {
         accountSuspended || isSubmitting
           ? 'opacity-50 cursor-not-allowed'
           : orderType === 'buy'
-            ? 'bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 shadow-blue-500/50'
+            ? 'bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 shadow-primary-500/50'
             : 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 shadow-red-500/50',
       ]"
     >
@@ -556,7 +556,7 @@ const confirmOrder = async () => {
       </template>
 
       <div class="py-4">
-        <p class="text-gray-700 dark:text-gray-300 mb-4">
+        <p class="text-surface-700 dark:text-surface-300 mb-4">
           You can't open new deals. Please contact your account manager.
         </p>
       </div>
@@ -565,7 +565,7 @@ const confirmOrder = async () => {
         <Button
           :label="$t('common.close')"
           @click="showPermissionDialog = false"
-          class="bg-blue-600 hover:bg-blue-700 text-white px-6"
+          class="bg-primary-600 hover:bg-primary-700 text-on-primary px-6"
         />
       </template>
     </Dialog>

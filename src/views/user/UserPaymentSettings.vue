@@ -334,28 +334,28 @@ const updateWhisInfo = async () => {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- Bank Transfer Card -->
         <Card
-          class="bg-gray-700/50 border-2 border-gray-600 hover:border-blue-500 transition-colors"
+          class="bg-surface-700/50 border-2 border-surface-600 hover:border-primary-500 transition-colors"
         >
           <template #content>
             <div class="flex justify-between items-start">
               <div class="flex items-start gap-4 flex-1">
-                <i class="pi pi-building text-4xl text-blue-400"></i>
+                <i class="pi pi-building text-4xl text-primary-400"></i>
                 <div class="flex-1">
                   <h3 class="text-xl font-semibold mb-2">{{ $t('userPayment.bankTransfer') }}</h3>
-                  <div class="space-y-1 text-sm text-gray-300">
+                  <div class="space-y-1 text-sm text-surface-300">
                     <p v-if="user?.bank_name">
-                      <span class="text-gray-400">{{ $t('userPayment.bank') }}:</span>
+                      <span class="text-surface-400">{{ $t('userPayment.bank') }}:</span>
                       {{ user.bank_name }}
                     </p>
                     <p v-if="user?.account_name">
-                      <span class="text-gray-400">{{ $t('userPayment.account') }}:</span>
+                      <span class="text-surface-400">{{ $t('userPayment.account') }}:</span>
                       {{ user.account_name }}
                     </p>
                     <p v-if="user?.account_no">
-                      <span class="text-gray-400">{{ $t('userPayment.number') }}:</span>
+                      <span class="text-surface-400">{{ $t('userPayment.number') }}:</span>
                       {{ user.account_no }}
                     </p>
-                    <p v-if="!user?.bank_name && !user?.account_name" class="text-gray-500 italic">
+                    <p v-if="!user?.bank_name && !user?.account_name" class="text-surface-500 italic">
                       {{ $t('userPayment.notConfigured') }}
                     </p>
                   </div>
@@ -366,7 +366,7 @@ const updateWhisInfo = async () => {
                 @click="openBankDialog"
                 text
                 rounded
-                class="p-button-sm text-gray-400 hover:text-white"
+                class="p-button-sm text-surface-400 hover:text-white"
               />
             </div>
           </template>
@@ -374,7 +374,7 @@ const updateWhisInfo = async () => {
 
         <!-- USDT/Crypto Card -->
         <Card
-          class="bg-gray-700/50 border-2 border-gray-600 hover:border-green-500 transition-colors"
+          class="bg-surface-700/50 border-2 border-surface-600 hover:border-primary-500 transition-colors"
         >
           <template #content>
             <div class="flex justify-between items-start">
@@ -382,21 +382,21 @@ const updateWhisInfo = async () => {
                 <i class="pi pi-wallet text-4xl text-green-400"></i>
                 <div class="flex-1">
                   <h3 class="text-xl font-semibold mb-2">{{ $t('userPayment.crypto') }}</h3>
-                  <div class="space-y-1 text-sm text-gray-300">
+                  <div class="space-y-1 text-sm text-surface-300">
                     <p v-if="user?.usdt_address" class="truncate">
-                      <span class="text-gray-400">USDT:</span>
+                      <span class="text-surface-400">USDT:</span>
                       {{ user.usdt_address.substring(0, 20) }}...
                     </p>
                     <p v-if="user?.btc_address" class="truncate">
-                      <span class="text-gray-400">BTC:</span>
+                      <span class="text-surface-400">BTC:</span>
                       {{ user.btc_address.substring(0, 20) }}...
                     </p>
                     <p v-if="user?.eth_address" class="truncate">
-                      <span class="text-gray-400">ETH:</span>
+                      <span class="text-surface-400">ETH:</span>
                       {{ user.eth_address.substring(0, 20) }}...
                     </p>
                     <p v-if="user?.ltc_address" class="truncate">
-                      <span class="text-gray-400">LTC:</span>
+                      <span class="text-surface-400">LTC:</span>
                       {{ user.ltc_address.substring(0, 20) }}...
                     </p>
                     <p
@@ -406,7 +406,7 @@ const updateWhisInfo = async () => {
                         !user?.eth_address &&
                         !user?.ltc_address
                       "
-                      class="text-gray-500 italic"
+                      class="text-surface-500 italic"
                     >
                       {{ $t('userPayment.notConfigured') }}
                     </p>
@@ -418,7 +418,7 @@ const updateWhisInfo = async () => {
                 @click="openUsdtDialog"
                 text
                 rounded
-                class="p-button-sm text-gray-400 hover:text-white"
+                class="p-button-sm text-surface-400 hover:text-white"
               />
             </div>
           </template>
@@ -426,20 +426,20 @@ const updateWhisInfo = async () => {
 
         <!-- PayPal Card -->
         <Card
-          class="bg-gray-700/50 border-2 border-gray-600 hover:border-purple-500 transition-colors"
+          class="bg-surface-700/50 border-2 border-surface-600 hover:border-primary-500 transition-colors"
         >
           <template #content>
             <div class="flex justify-between items-start">
               <div class="flex items-start gap-4 flex-1">
-                <i class="pi pi-paypal text-4xl text-purple-400"></i>
+                <i class="pi pi-paypal text-4xl text-primary-400"></i>
                 <div class="flex-1">
                   <h3 class="text-xl font-semibold mb-2">PayPal</h3>
-                  <div class="space-y-1 text-sm text-gray-300">
+                  <div class="space-y-1 text-sm text-surface-300">
                     <p v-if="user?.paypal_email">
-                      <span class="text-gray-400">{{ $t('userPayment.email') }}:</span>
+                      <span class="text-surface-400">{{ $t('userPayment.email') }}:</span>
                       {{ user.paypal_email }}
                     </p>
-                    <p v-if="!user?.paypal_email" class="text-gray-500 italic">
+                    <p v-if="!user?.paypal_email" class="text-surface-500 italic">
                       {{ $t('userPayment.notConfigured') }}
                     </p>
                   </div>
@@ -450,7 +450,7 @@ const updateWhisInfo = async () => {
                 @click="openPaypalDialog"
                 text
                 rounded
-                class="p-button-sm text-gray-400 hover:text-white"
+                class="p-button-sm text-surface-400 hover:text-white"
               />
             </div>
           </template>
@@ -458,7 +458,7 @@ const updateWhisInfo = async () => {
 
         <!-- Visa/Mastercard Card -->
         <Card
-          class="bg-gray-700/50 border-2 border-gray-600 hover:border-orange-500 transition-colors"
+          class="bg-surface-700/50 border-2 border-surface-600 hover:border-orange-500 transition-colors"
         >
           <template #content>
             <div class="flex justify-between items-start">
@@ -466,13 +466,13 @@ const updateWhisInfo = async () => {
                 <i class="pi pi-credit-card text-4xl text-orange-400"></i>
                 <div class="flex-1">
                   <h3 class="text-xl font-semibold mb-2">{{ $t('userPayment.card') }}</h3>
-                  <div class="space-y-1 text-sm text-gray-300">
+                  <div class="space-y-1 text-sm text-surface-300">
                     <p v-if="user?.visa_card">
-                      <span class="text-gray-400">{{ $t('userPayment.cardLabel') }}:</span> ****
+                      <span class="text-surface-400">{{ $t('userPayment.cardLabel') }}:</span> ****
                       **** ****
                       {{ user.visa_card.slice(-4) }}
                     </p>
-                    <p v-if="!user?.visa_card" class="text-gray-500 italic">
+                    <p v-if="!user?.visa_card" class="text-surface-500 italic">
                       {{ $t('userPayment.notConfigured') }}
                     </p>
                   </div>
@@ -483,7 +483,7 @@ const updateWhisInfo = async () => {
                 @click="openVisaDialog"
                 text
                 rounded
-                class="p-button-sm text-gray-400 hover:text-white"
+                class="p-button-sm text-surface-400 hover:text-white"
               />
             </div>
           </template>
@@ -491,7 +491,7 @@ const updateWhisInfo = async () => {
 
         <!-- Whis Money Card -->
         <Card
-          class="bg-gray-700/50 border-2 border-gray-600 hover:border-yellow-500 transition-colors"
+          class="bg-surface-700/50 border-2 border-surface-600 hover:border-yellow-500 transition-colors"
         >
           <template #content>
             <div class="flex justify-between items-start">
@@ -499,16 +499,16 @@ const updateWhisInfo = async () => {
                 <i class="pi pi-money-bill text-4xl text-yellow-400"></i>
                 <div class="flex-1">
                   <h3 class="text-xl font-semibold mb-2">{{ $t('userPayment.whis') }}</h3>
-                  <div class="space-y-1 text-sm text-gray-300">
+                  <div class="space-y-1 text-sm text-surface-300">
                     <p v-if="user?.whis_user">
-                      <span class="text-gray-400">{{ $t('userPayment.whisUser') }}:</span>
+                      <span class="text-surface-400">{{ $t('userPayment.whisUser') }}:</span>
                       {{ user.whis_user }}
                     </p>
                     <p v-if="user?.whis_phone">
-                      <span class="text-gray-400">{{ $t('userPayment.whisPhone') }}:</span>
+                      <span class="text-surface-400">{{ $t('userPayment.whisPhone') }}:</span>
                       {{ user.whis_phone }}
                     </p>
-                    <p v-if="!user?.whis_user && !user?.whis_phone" class="text-gray-500 italic">
+                    <p v-if="!user?.whis_user && !user?.whis_phone" class="text-surface-500 italic">
                       {{ $t('userPayment.notConfigured') }}
                     </p>
                   </div>
@@ -519,7 +519,7 @@ const updateWhisInfo = async () => {
                 @click="openWhisDialog"
                 text
                 rounded
-                class="p-button-sm text-gray-400 hover:text-white"
+                class="p-button-sm text-surface-400 hover:text-white"
               />
             </div>
           </template>
@@ -527,12 +527,12 @@ const updateWhisInfo = async () => {
       </div>
 
       <!-- Info Box -->
-      <div class="mt-6 p-4 bg-blue-900/20 border border-blue-500/50 rounded-lg">
+      <div class="mt-6 p-4 bg-primary-900/20 border border-primary-500/50 rounded-lg">
         <div class="flex items-start">
-          <i class="pi pi-info-circle text-blue-400 mr-3 mt-1"></i>
-          <div class="text-sm text-gray-300">
+          <i class="pi pi-info-circle text-primary-400 mr-3 mt-1"></i>
+          <div class="text-sm text-surface-300">
             <p class="font-medium mb-1">{{ $t('userPayment.importantInfo') }}</p>
-            <ul class="list-disc list-inside space-y-1 text-gray-400">
+            <ul class="list-disc list-inside space-y-1 text-surface-400">
               <li>{{ $t('userPayment.info1') }}</li>
               <li>{{ $t('userPayment.info2') }}</li>
               <li>{{ $t('userPayment.info3') }}</li>
@@ -550,9 +550,9 @@ const updateWhisInfo = async () => {
       :header="$t('userPayment.bankTransferInfo')"
       :style="{ width: '600px' }"
       :pt="{
-        root: { class: 'bg-gray-800 text-white' },
-        header: { class: 'bg-gray-700 text-white border-b border-gray-600' },
-        content: { class: 'bg-gray-800 text-white' },
+        root: { class: 'bg-surface-800 text-white' },
+        header: { class: 'bg-surface-700 text-white border-b border-surface-600' },
+        content: { class: 'bg-surface-800 text-white' },
       }"
     >
       <div class="space-y-4 py-4">
@@ -566,7 +566,7 @@ const updateWhisInfo = async () => {
             :placeholder="$t('userPayment.enterBankName')"
             class="w-full"
             :pt="{
-              root: { class: 'bg-gray-900 border-gray-600 text-white w-full p-3' },
+              root: { class: 'bg-surface-900 border-surface-600 text-white w-full p-3' },
             }"
           />
         </div>
@@ -581,7 +581,7 @@ const updateWhisInfo = async () => {
             :placeholder="$t('userPayment.enterAccountName')"
             class="w-full"
             :pt="{
-              root: { class: 'bg-gray-900 border-gray-600 text-white w-full p-3' },
+              root: { class: 'bg-surface-900 border-surface-600 text-white w-full p-3' },
             }"
           />
         </div>
@@ -596,7 +596,7 @@ const updateWhisInfo = async () => {
             :placeholder="$t('userPayment.enterAccountNumber')"
             class="w-full"
             :pt="{
-              root: { class: 'bg-gray-900 border-gray-600 text-white w-full p-3' },
+              root: { class: 'bg-surface-900 border-surface-600 text-white w-full p-3' },
             }"
           />
         </div>
@@ -611,7 +611,7 @@ const updateWhisInfo = async () => {
             :placeholder="$t('userPayment.enterBankAddress')"
             class="w-full"
             :pt="{
-              root: { class: 'bg-gray-900 border-gray-600 text-white w-full p-3' },
+              root: { class: 'bg-surface-900 border-surface-600 text-white w-full p-3' },
             }"
           />
         </div>
@@ -626,7 +626,7 @@ const updateWhisInfo = async () => {
             :placeholder="$t('userPayment.enterSwiftCode')"
             class="w-full"
             :pt="{
-              root: { class: 'bg-gray-900 border-gray-600 text-white w-full p-3' },
+              root: { class: 'bg-surface-900 border-surface-600 text-white w-full p-3' },
             }"
           />
         </div>
@@ -644,7 +644,7 @@ const updateWhisInfo = async () => {
             :label="$t('common.save')"
             @click="updateBankInfo"
             :loading="bankLoading"
-            class="bg-blue-600 hover:bg-blue-700 text-white"
+            class="bg-primary-600 hover:bg-primary-700 text-on-primary"
             icon="pi pi-check"
           />
         </div>
@@ -658,9 +658,9 @@ const updateWhisInfo = async () => {
       :header="$t('userPayment.cryptoAddresses')"
       :style="{ width: '600px' }"
       :pt="{
-        root: { class: 'bg-gray-800 text-white' },
-        header: { class: 'bg-gray-700 text-white border-b border-gray-600' },
-        content: { class: 'bg-gray-800 text-white' },
+        root: { class: 'bg-surface-800 text-white' },
+        header: { class: 'bg-surface-700 text-white border-b border-surface-600' },
+        content: { class: 'bg-surface-800 text-white' },
       }"
     >
       <div class="space-y-4 py-4">
@@ -674,7 +674,7 @@ const updateWhisInfo = async () => {
             :placeholder="$t('userPayment.enterUsdtAddress')"
             class="w-full"
             :pt="{
-              root: { class: 'bg-gray-900 border-gray-600 text-white w-full p-3' },
+              root: { class: 'bg-surface-900 border-surface-600 text-white w-full p-3' },
             }"
           />
         </div>
@@ -689,7 +689,7 @@ const updateWhisInfo = async () => {
             :placeholder="$t('userPayment.enterBtcAddress')"
             class="w-full"
             :pt="{
-              root: { class: 'bg-gray-900 border-gray-600 text-white w-full p-3' },
+              root: { class: 'bg-surface-900 border-surface-600 text-white w-full p-3' },
             }"
           />
         </div>
@@ -704,7 +704,7 @@ const updateWhisInfo = async () => {
             :placeholder="$t('userPayment.enterEthAddress')"
             class="w-full"
             :pt="{
-              root: { class: 'bg-gray-900 border-gray-600 text-white p-3' },
+              root: { class: 'bg-surface-900 border-surface-600 text-white p-3' },
             }"
           />
         </div>
@@ -719,7 +719,7 @@ const updateWhisInfo = async () => {
             :placeholder="$t('userPayment.enterLtcAddress')"
             class="w-full"
             :pt="{
-              root: { class: 'bg-gray-900 border-gray-600 text-white w-full p-3' },
+              root: { class: 'bg-surface-900 border-surface-600 text-white w-full p-3' },
             }"
           />
         </div>
@@ -737,7 +737,7 @@ const updateWhisInfo = async () => {
             :label="$t('common.save')"
             @click="updateUsdtInfo"
             :loading="usdtLoading"
-            class="bg-green-600 hover:bg-green-700 text-white"
+            class="bg-primary-600 hover:bg-primary-700 text-on-primary"
             icon="pi pi-check"
           />
         </div>
@@ -751,9 +751,9 @@ const updateWhisInfo = async () => {
       :header="$t('userPayment.paypalInfo')"
       :style="{ width: '600px' }"
       :pt="{
-        root: { class: 'bg-gray-800 text-white' },
-        header: { class: 'bg-gray-700 text-white border-b border-gray-600' },
-        content: { class: 'bg-gray-800 text-white' },
+        root: { class: 'bg-surface-800 text-white' },
+        header: { class: 'bg-surface-700 text-white border-b border-surface-600' },
+        content: { class: 'bg-surface-800 text-white' },
       }"
     >
       <div class="space-y-4 py-4">
@@ -768,7 +768,7 @@ const updateWhisInfo = async () => {
             :placeholder="$t('userPayment.enterPaypalEmail')"
             class="w-full"
             :pt="{
-              root: { class: 'bg-gray-900 border-gray-600 text-white w-full p-3' },
+              root: { class: 'bg-surface-900 border-surface-600 text-white w-full p-3' },
             }"
           />
         </div>
@@ -786,7 +786,7 @@ const updateWhisInfo = async () => {
             :label="$t('common.save')"
             @click="updatePaypalInfo"
             :loading="paypalLoading"
-            class="bg-purple-600 hover:bg-purple-700 text-white"
+            class="bg-primary-600 hover:bg-primary-700 text-on-primary"
             icon="pi pi-check"
           />
         </div>
@@ -800,9 +800,9 @@ const updateWhisInfo = async () => {
       :header="$t('userPayment.cardInfo')"
       :style="{ width: '600px' }"
       :pt="{
-        root: { class: 'bg-gray-800 text-white' },
-        header: { class: 'bg-gray-700 text-white border-b border-gray-600' },
-        content: { class: 'bg-gray-800 text-white' },
+        root: { class: 'bg-surface-800 text-white' },
+        header: { class: 'bg-surface-700 text-white border-b border-surface-600' },
+        content: { class: 'bg-surface-800 text-white' },
       }"
     >
       <div class="space-y-4 py-4">
@@ -816,10 +816,10 @@ const updateWhisInfo = async () => {
             :placeholder="$t('userPayment.enterCardNumber')"
             class="w-full"
             :pt="{
-              root: { class: 'bg-gray-900 border-gray-600 text-white w-full p-3' },
+              root: { class: 'bg-surface-900 border-surface-600 text-white w-full p-3' },
             }"
           />
-          <p class="text-xs text-gray-400 mt-2">
+          <p class="text-xs text-surface-400 mt-2">
             {{ $t('userPayment.cardNumberNote') }}
           </p>
         </div>
@@ -851,9 +851,9 @@ const updateWhisInfo = async () => {
       :header="$t('userPayment.whisInfo')"
       :style="{ width: '600px' }"
       :pt="{
-        root: { class: 'bg-gray-800 text-white' },
-        header: { class: 'bg-gray-700 text-white border-b border-gray-600' },
-        content: { class: 'bg-gray-800 text-white' },
+        root: { class: 'bg-surface-800 text-white' },
+        header: { class: 'bg-surface-700 text-white border-b border-surface-600' },
+        content: { class: 'bg-surface-800 text-white' },
       }"
     >
       <div class="space-y-4 py-4">
@@ -867,7 +867,7 @@ const updateWhisInfo = async () => {
             :placeholder="$t('userPayment.enterWhisUser')"
             class="w-full"
             :pt="{
-              root: { class: 'bg-gray-900 border-gray-600 text-white w-full p-3' },
+              root: { class: 'bg-surface-900 border-surface-600 text-white w-full p-3' },
             }"
           />
         </div>
@@ -882,7 +882,7 @@ const updateWhisInfo = async () => {
             :placeholder="$t('userPayment.enterWhisPhone')"
             class="w-full"
             :pt="{
-              root: { class: 'bg-gray-900 border-gray-600 text-white w-full p-3' },
+              root: { class: 'bg-surface-900 border-surface-600 text-white w-full p-3' },
             }"
           />
         </div>

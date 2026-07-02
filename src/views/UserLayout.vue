@@ -62,18 +62,18 @@ const navItems = computed(() => [
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-900 text-white p-1 md:p-8">
+  <div class="min-h-screen bg-surface-900 text-white p-1 md:p-8">
     <div
-      class="max-w-7xl mx-auto shadow-2xl rounded-xl overflow-hidden flex flex-col md:flex-row bg-gray-800"
+      class="max-w-7xl mx-auto shadow-2xl rounded-xl overflow-hidden flex flex-col md:flex-row bg-surface-800"
     >
       <!-- Mobile Menu Button -->
-      <div class="md:hidden flex items-center justify-between p-4 border-b border-gray-700">
+      <div class="md:hidden flex items-center justify-between p-4 border-b border-surface-700">
         <h1 class="text-lg font-semibold">{{ $t('user.userDashboard') || 'User Dashboard' }}</h1>
         <Button
           icon="pi pi-filter"
           text
           rounded
-          class="!text-blue-400 hover:!text-blue-300"
+          class="!text-primary-400 hover:!text-primary-300"
           aria-label="Toggle menu"
           @click="isMobileSidebarVisible = true"
         />
@@ -81,19 +81,19 @@ const navItems = computed(() => [
 
       <!-- Desktop Sidebar -->
       <aside
-        class="hidden md:flex w-full md:w-72 bg-gray-800 p-6 flex-col items-center md:items-start border-gray-700 md:border-r"
+        class="hidden md:flex w-full md:w-72 bg-surface-800 p-6 flex-col items-center md:items-start border-surface-700 md:border-r"
       >
         <!-- Profile Header -->
         <div class="flex flex-col items-center mb-8 w-full">
           <Avatar
             :label="userProfile.initials"
-            class="mb-3 bg-blue-600 text-white"
+            class="mb-3 bg-primary-600 text-on-primary"
             size="xlarge"
             shape="circle"
             alt="User Avatar"
           />
           <h2 class="text-xl font-semibold mb-2">{{ userProfile.name }}</h2>
-          <Chip :label="userProfile.email" class="text-sm bg-gray-700 text-gray-300" />
+          <Chip :label="userProfile.email" class="text-sm bg-surface-700 text-surface-300" />
         </div>
 
         <!-- Navigation Links -->
@@ -102,8 +102,8 @@ const navItems = computed(() => [
             v-for="item in navItems"
             :key="item.label"
             :to="item.to"
-            class="flex items-center p-3 rounded-lg text-gray-300 hover:bg-blue-800 transition-colors duration-200"
-            active-class="bg-blue-600 text-white font-semibold shadow-lg"
+            class="flex items-center p-3 rounded-lg text-surface-300 hover:bg-primary-800 transition-colors duration-200"
+            active-class="bg-primary-600 text-on-primary font-semibold shadow-lg"
           >
             <i :class="[item.icon, 'mr-3 text-lg']"></i>
             <span>{{ item.label }}</span>
@@ -115,20 +115,20 @@ const navItems = computed(() => [
       <Sidebar
         v-model:visible="isMobileSidebarVisible"
         :position="isRTL ? 'right' : 'left'"
-        class="bg-gray-900 text-white w-80"
+        class="bg-surface-900 text-white w-80"
       >
         <div class="flex flex-col h-full">
           <!-- Profile Header -->
           <div class="flex flex-col items-center mb-8 p-4">
             <Avatar
               :label="userProfile.initials"
-              class="mb-3 bg-blue-600 text-white"
+              class="mb-3 bg-primary-600 text-on-primary"
               size="xlarge"
               shape="circle"
               alt="User Avatar"
             />
             <h2 class="text-xl font-semibold mb-2">{{ userProfile.name }}</h2>
-            <Chip :label="userProfile.email" class="text-sm bg-gray-700 text-gray-300" />
+            <Chip :label="userProfile.email" class="text-sm bg-surface-700 text-surface-300" />
           </div>
 
           <!-- Navigation Links -->
@@ -137,8 +137,8 @@ const navItems = computed(() => [
               v-for="item in navItems"
               :key="item.label"
               :to="item.to"
-              class="flex items-center p-3 rounded-lg text-gray-300 hover:bg-blue-800 transition-colors duration-200"
-              active-class="bg-blue-600 text-white font-semibold shadow-lg"
+              class="flex items-center p-3 rounded-lg text-surface-300 hover:bg-primary-800 transition-colors duration-200"
+              active-class="bg-primary-600 text-on-primary font-semibold shadow-lg"
               @click="isMobileSidebarVisible = false"
             >
               <i :class="[item.icon, 'mr-3 text-lg']"></i>

@@ -1,12 +1,12 @@
 <template>
   <!-- Main component container with dark theme -->
-  <div class="bg-gray-800 text-white rounded-lg p-1 md:p-4 shadow-lg w-full">
+  <div class="bg-surface-800 text-white rounded-lg p-1 md:p-4 shadow-lg w-full">
     <!-- 1. Search Input Section -->
     <div class="relative mb-4">
       <!-- Search Icon -->
       <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
         <svg
-          class="w-5 h-5 text-gray-400"
+          class="w-5 h-5 text-surface-400"
           xmlns="http://www.w3.org/2000/svg"
           fill="none"
           viewBox="0 0 24 24"
@@ -25,22 +25,22 @@
         type="text"
         v-model="searchTerm"
         :placeholder="t('trade.searchSymbol')"
-        class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        class="w-full bg-surface-800 border border-surface-700 text-white rounded-lg py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
       />
     </div>
 
     <!-- 2. Tabs Section with Swiper -->
-    <div class="border-b border-gray-700 mb-4 overflow-hidden relative group">
+    <div class="border-b border-surface-700 mb-4 overflow-hidden relative group">
       <!-- Previous Button (Desktop Only) -->
       <button
-        class="swiper-button-prev-custom hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 items-center justify-center bg-gray-700/90 hover:bg-gray-600 rounded-full transition-all opacity-0 group-hover:opacity-100"
+        class="swiper-button-prev-custom hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 items-center justify-center bg-surface-700/90 hover:bg-surface-600 rounded-full transition-all opacity-0 group-hover:opacity-100"
       >
         <i class="pi pi-chevron-left text-white text-xs"></i>
       </button>
 
       <!-- Next Button (Desktop Only) -->
       <button
-        class="swiper-button-next-custom hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 items-center justify-center bg-gray-700/90 hover:bg-gray-600 rounded-full transition-all opacity-0 group-hover:opacity-100"
+        class="swiper-button-next-custom hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 items-center justify-center bg-surface-700/90 hover:bg-surface-600 rounded-full transition-all opacity-0 group-hover:opacity-100"
       >
         <i class="pi pi-chevron-right text-white text-xs"></i>
       </button>
@@ -88,8 +88,8 @@
             :class="[
               'py-2 px-4 text-sm font-medium transition-colors whitespace-nowrap w-full',
               activeTab === tab
-                ? 'border-b-2 border-blue-500 text-white'
-                : 'text-gray-400 hover:text-gray-200',
+                ? 'border-b-2 border-primary-500 text-white'
+                : 'text-surface-400 hover:text-surface-200',
             ]"
           >
             {{ tab }}
@@ -99,7 +99,7 @@
     </div>
 
     <!-- 3. Table Header Section (Modified) -->
-    <div class="flex justify-between text-xs text-gray-400 mb-3 px-2">
+    <div class="flex justify-between text-xs text-surface-400 mb-3 px-2">
       <span class="w-full flex items-center cursor-pointer hover:text-white">
         {{ t('trade.symbolMarket') }}
         <svg
@@ -124,7 +124,7 @@
         :key="symbol.id"
         class="flex items-center p-2 rounded-lg cursor-pointer"
         @click="handleSymbolClick(symbol)"
-        :class="[selectedSymbol?.id === symbol.id ? 'bg-blue-600 text-white' : 'hover:bg-gray-800']"
+        :class="[selectedSymbol?.id === symbol.id ? 'bg-primary-600 text-on-primary' : 'hover:bg-surface-800']"
       >
         <!-- Symbol Name & Pair -->
         <div class="w-full flex items-center">
@@ -142,7 +142,7 @@
             <div class="font-semibold">{{ getSymbolName(symbol) }}</div>
             <div
               class="text-xs"
-              :class="[selectedSymbol?.id === symbol.id ? 'text-gray-200' : 'text-gray-400']"
+              :class="[selectedSymbol?.id === symbol.id ? 'text-surface-200' : 'text-surface-400']"
             >
               {{ symbol.market }}
             </div>
@@ -152,7 +152,7 @@
       </div>
 
       <!-- Message if no results found -->
-      <div v-if="filteredList.length === 0" class="text-center text-gray-500 p-4">
+      <div v-if="filteredList.length === 0" class="text-center text-surface-500 p-4">
         <template v-if="searchTerm"> {{ t('trade.noResultsFound') }} "{{ searchTerm }}" </template>
         <template v-else> {{ t('trade.noSymbolsAvailable') }} </template>
       </div>
@@ -258,11 +258,11 @@ const getSymbolName = (symbol) => {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #4b5563; /* gray-600 */
+  background: #4b5563; /* surface-600 */
   border-radius: 3px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #6b7280; /* gray-500 */
+  background: #6b7280; /* surface-500 */
 }
 
 /* Hide scrollbar for tabs on mobile while keeping scroll functionality */

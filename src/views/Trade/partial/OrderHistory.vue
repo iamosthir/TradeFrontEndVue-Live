@@ -1,21 +1,21 @@
 <template>
-  <div class="bg-gray-900 text-white p-4 sm:p-6 rounded-lg shadow-lg w-full">
+  <div class="bg-surface-900 text-white p-4 sm:p-6 rounded-lg shadow-lg w-full">
     <div class="flex flex-row justify-between items-center mb-4">
       <h2 class="text-lg md:text-2xl font-bold text-white flex items-center">
-        <i class="pi pi-history mr-2 text-blue-400 text-base md:text-xl"></i>
+        <i class="pi pi-history mr-2 text-primary-400 text-base md:text-xl"></i>
         {{ $t('orders.orderHistory') }}
       </h2>
 
       <button
         @click="refreshData"
         :disabled="isRefreshing"
-        class="p-2 bg-gray-800 border border-gray-700 rounded-lg text-gray-400 hover:text-white hover:border-gray-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0"
+        class="p-2 bg-surface-800 border border-surface-700 rounded-lg text-surface-400 hover:text-white hover:border-surface-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0"
       >
         <i :class="['pi pi-refresh h-5 w-5', isRefreshing ? 'animate-spin' : '']"></i>
       </button>
     </div>
 
-    <div class="flex border-b border-gray-700 mb-4 overflow-x-auto">
+    <div class="flex border-b border-surface-700 mb-4 overflow-x-auto">
       <button
         v-for="tab in tabs"
         :key="tab.key"
@@ -23,8 +23,8 @@
         :class="[
           'py-2 px-4 text-sm font-medium transition-colors whitespace-nowrap',
           activeTab === tab.key
-            ? 'border-b-2 border-blue-500 text-white'
-            : 'text-gray-400 hover:text-gray-200 border-b-2 border-transparent',
+            ? 'border-b-2 border-primary-500 text-white'
+            : 'text-surface-400 hover:text-surface-200 border-b-2 border-transparent',
         ]"
       >
         {{ tab.label }}

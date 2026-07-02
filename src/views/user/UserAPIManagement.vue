@@ -119,38 +119,38 @@ const getStatusSeverity = (status) => {
       <Button
         label="Create New API Key"
         @click="showCreateDialog = true"
-        class="bg-green-600 hover:bg-green-700 text-white font-semibold"
+        class="bg-primary-600 hover:bg-primary-700 text-on-primary font-semibold"
         icon="pi pi-plus"
       />
     </div>
 
     <!-- API Keys List -->
-    <section class="mb-8 p-6 bg-gray-700/50 rounded-lg">
+    <section class="mb-8 p-6 bg-surface-700/50 rounded-lg">
       <h2 class="text-xl font-semibold mb-1">Your API Keys</h2>
-      <p class="text-gray-400 text-sm mb-6">
+      <p class="text-surface-400 text-sm mb-6">
         Manage your API keys to integrate with third-party applications and trading bots.
       </p>
 
       <DataTable
         :value="apiKeys"
-        class="bg-gray-800"
+        class="bg-surface-800"
         :pt="{
-          root: { class: 'bg-gray-800' },
-          header: { class: 'bg-gray-700 text-white' },
-          bodyRow: { class: 'bg-gray-800 hover:bg-gray-700 text-white' },
+          root: { class: 'bg-surface-800' },
+          header: { class: 'bg-surface-700 text-white' },
+          bodyRow: { class: 'bg-surface-800 hover:bg-surface-700 text-white' },
         }"
       >
         <Column field="name" header="Name" class="text-white"></Column>
         <Column field="key" header="API Key" class="text-white">
           <template #body="slotProps">
             <div class="flex items-center">
-              <code class="text-sm text-gray-400 mr-2">{{ slotProps.data.key }}</code>
+              <code class="text-sm text-surface-400 mr-2">{{ slotProps.data.key }}</code>
               <Button
                 icon="pi pi-eye"
                 text
                 rounded
                 @click="viewKey(slotProps.data)"
-                class="p-button-sm text-blue-400 hover:text-blue-300"
+                class="p-button-sm text-primary-400 hover:text-primary-300"
               />
             </div>
           </template>
@@ -205,58 +205,58 @@ const getStatusSeverity = (status) => {
     </section>
 
     <!-- API Documentation Section -->
-    <section class="mb-8 p-6 bg-gray-700/50 rounded-lg">
+    <section class="mb-8 p-6 bg-surface-700/50 rounded-lg">
       <h2 class="text-xl font-semibold mb-1 flex items-center">
-        <i class="pi pi-book mr-2 text-blue-400"></i>
+        <i class="pi pi-book mr-2 text-primary-400"></i>
         API Documentation
       </h2>
-      <p class="text-gray-400 text-sm mb-4">
+      <p class="text-surface-400 text-sm mb-4">
         Learn how to integrate our API into your applications.
       </p>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <a
           href="#"
-          class="p-4 bg-gray-800/50 rounded hover:bg-gray-800 transition-colors flex items-center justify-between group"
+          class="p-4 bg-surface-800/50 rounded hover:bg-surface-800 transition-colors flex items-center justify-between group"
         >
           <div>
-            <h3 class="font-medium mb-1 group-hover:text-blue-400">Getting Started Guide</h3>
-            <p class="text-sm text-gray-400">Quick start guide for API integration</p>
+            <h3 class="font-medium mb-1 group-hover:text-primary-400">Getting Started Guide</h3>
+            <p class="text-sm text-surface-400">Quick start guide for API integration</p>
           </div>
-          <i class="pi pi-arrow-right text-gray-400 group-hover:text-blue-400"></i>
+          <i class="pi pi-arrow-right text-surface-400 group-hover:text-primary-400"></i>
         </a>
 
         <a
           href="#"
-          class="p-4 bg-gray-800/50 rounded hover:bg-gray-800 transition-colors flex items-center justify-between group"
+          class="p-4 bg-surface-800/50 rounded hover:bg-surface-800 transition-colors flex items-center justify-between group"
         >
           <div>
-            <h3 class="font-medium mb-1 group-hover:text-blue-400">API Reference</h3>
-            <p class="text-sm text-gray-400">Complete API endpoint documentation</p>
+            <h3 class="font-medium mb-1 group-hover:text-primary-400">API Reference</h3>
+            <p class="text-sm text-surface-400">Complete API endpoint documentation</p>
           </div>
-          <i class="pi pi-arrow-right text-gray-400 group-hover:text-blue-400"></i>
+          <i class="pi pi-arrow-right text-surface-400 group-hover:text-primary-400"></i>
         </a>
 
         <a
           href="#"
-          class="p-4 bg-gray-800/50 rounded hover:bg-gray-800 transition-colors flex items-center justify-between group"
+          class="p-4 bg-surface-800/50 rounded hover:bg-surface-800 transition-colors flex items-center justify-between group"
         >
           <div>
-            <h3 class="font-medium mb-1 group-hover:text-blue-400">Code Examples</h3>
-            <p class="text-sm text-gray-400">Sample code in multiple languages</p>
+            <h3 class="font-medium mb-1 group-hover:text-primary-400">Code Examples</h3>
+            <p class="text-sm text-surface-400">Sample code in multiple languages</p>
           </div>
-          <i class="pi pi-arrow-right text-gray-400 group-hover:text-blue-400"></i>
+          <i class="pi pi-arrow-right text-surface-400 group-hover:text-primary-400"></i>
         </a>
 
         <a
           href="#"
-          class="p-4 bg-gray-800/50 rounded hover:bg-gray-800 transition-colors flex items-center justify-between group"
+          class="p-4 bg-surface-800/50 rounded hover:bg-surface-800 transition-colors flex items-center justify-between group"
         >
           <div>
-            <h3 class="font-medium mb-1 group-hover:text-blue-400">Webhooks Guide</h3>
-            <p class="text-sm text-gray-400">Set up real-time event notifications</p>
+            <h3 class="font-medium mb-1 group-hover:text-primary-400">Webhooks Guide</h3>
+            <p class="text-sm text-surface-400">Set up real-time event notifications</p>
           </div>
-          <i class="pi pi-arrow-right text-gray-400 group-hover:text-blue-400"></i>
+          <i class="pi pi-arrow-right text-surface-400 group-hover:text-primary-400"></i>
         </a>
       </div>
     </section>
@@ -268,30 +268,30 @@ const getStatusSeverity = (status) => {
       :modal="true"
       :style="{ width: '600px' }"
       :pt="{
-        root: { class: 'bg-gray-800 text-white' },
-        header: { class: 'bg-gray-700 text-white border-b border-gray-600' },
-        content: { class: 'bg-gray-800' },
+        root: { class: 'bg-surface-800 text-white' },
+        header: { class: 'bg-surface-700 text-white border-b border-surface-600' },
+        content: { class: 'bg-surface-800' },
       }"
     >
       <div class="space-y-6 py-4">
         <div class="flex flex-col">
-          <label for="key-name" class="text-sm font-medium mb-2 text-gray-300">API Key Name</label>
+          <label for="key-name" class="text-sm font-medium mb-2 text-surface-300">API Key Name</label>
           <InputText
             id="key-name"
             v-model="newApiKey.name"
             placeholder="e.g., Production Trading Bot"
-            class="bg-gray-700 border-gray-600 text-white"
+            class="bg-surface-700 border-surface-600 text-white"
           />
-          <small class="text-gray-400 mt-1">Give your API key a descriptive name</small>
+          <small class="text-surface-400 mt-1">Give your API key a descriptive name</small>
         </div>
 
         <div class="flex flex-col">
-          <label class="text-sm font-medium mb-3 text-gray-300">Permissions</label>
+          <label class="text-sm font-medium mb-3 text-surface-300">Permissions</label>
           <div class="space-y-3">
             <div
               v-for="perm in availablePermissions"
               :key="perm.value"
-              class="flex items-start p-3 bg-gray-700/50 rounded hover:bg-gray-700"
+              class="flex items-start p-3 bg-surface-700/50 rounded hover:bg-surface-700"
             >
               <Checkbox
                 v-model="newApiKey.permissions"
@@ -301,7 +301,7 @@ const getStatusSeverity = (status) => {
               />
               <label :for="perm.value" class="flex-1 cursor-pointer">
                 <div class="font-medium">{{ perm.label }}</div>
-                <div class="text-sm text-gray-400">{{ perm.description }}</div>
+                <div class="text-sm text-surface-400">{{ perm.description }}</div>
               </label>
             </div>
           </div>
@@ -312,7 +312,7 @@ const getStatusSeverity = (status) => {
             <i class="pi pi-exclamation-triangle text-yellow-400 mr-3 mt-1"></i>
             <div class="text-sm">
               <p class="font-medium mb-1 text-yellow-400">Security Warning</p>
-              <p class="text-gray-300">
+              <p class="text-surface-300">
                 API keys are sensitive credentials. Only grant necessary permissions and never share your keys publicly.
               </p>
             </div>
@@ -324,13 +324,13 @@ const getStatusSeverity = (status) => {
         <Button
           label="Cancel"
           @click="showCreateDialog = false; resetNewKeyForm()"
-          class="p-button-text text-gray-400 hover:text-white"
+          class="p-button-text text-surface-400 hover:text-white"
         />
         <Button
           label="Create API Key"
           @click="createApiKey"
           :disabled="!newApiKey.name || newApiKey.permissions.length === 0"
-          class="bg-green-600 hover:bg-green-700 text-white font-semibold"
+          class="bg-primary-600 hover:bg-primary-700 text-on-primary font-semibold"
           icon="pi pi-check"
         />
       </template>
@@ -343,33 +343,33 @@ const getStatusSeverity = (status) => {
       :modal="true"
       :style="{ width: '600px' }"
       :pt="{
-        root: { class: 'bg-gray-800 text-white' },
-        header: { class: 'bg-gray-700 text-white border-b border-gray-600' },
-        content: { class: 'bg-gray-800' },
+        root: { class: 'bg-surface-800 text-white' },
+        header: { class: 'bg-surface-700 text-white border-b border-surface-600' },
+        content: { class: 'bg-surface-800' },
       }"
     >
       <div v-if="selectedKey" class="space-y-6 py-4">
         <div>
-          <h3 class="text-sm font-medium text-gray-400 mb-2">API Key Name</h3>
+          <h3 class="text-sm font-medium text-surface-400 mb-2">API Key Name</h3>
           <p class="text-lg font-semibold">{{ selectedKey.name }}</p>
         </div>
 
         <div>
-          <h3 class="text-sm font-medium text-gray-400 mb-2">API Key</h3>
-          <div class="flex items-center p-3 bg-gray-700 rounded font-mono text-sm">
+          <h3 class="text-sm font-medium text-surface-400 mb-2">API Key</h3>
+          <div class="flex items-center p-3 bg-surface-700 rounded font-mono text-sm">
             <code class="flex-1 break-all">{{ selectedKey.key }}</code>
             <Button
               icon="pi pi-copy"
               text
               @click="copyToClipboard(selectedKey.key)"
-              class="ml-2 text-blue-400 hover:text-blue-300"
+              class="ml-2 text-primary-400 hover:text-primary-300"
             />
           </div>
-          <small class="text-gray-400 mt-1">Make sure to copy your API key now. You won't be able to see it again!</small>
+          <small class="text-surface-400 mt-1">Make sure to copy your API key now. You won't be able to see it again!</small>
         </div>
 
         <div>
-          <h3 class="text-sm font-medium text-gray-400 mb-2">Permissions</h3>
+          <h3 class="text-sm font-medium text-surface-400 mb-2">Permissions</h3>
           <div class="flex gap-2 flex-wrap">
             <Tag
               v-for="perm in selectedKey.permissions"
@@ -382,21 +382,21 @@ const getStatusSeverity = (status) => {
 
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <h3 class="text-sm font-medium text-gray-400 mb-1">Created</h3>
+            <h3 class="text-sm font-medium text-surface-400 mb-1">Created</h3>
             <p>{{ selectedKey.created }}</p>
           </div>
           <div>
-            <h3 class="text-sm font-medium text-gray-400 mb-1">Last Used</h3>
+            <h3 class="text-sm font-medium text-surface-400 mb-1">Last Used</h3>
             <p>{{ selectedKey.lastUsed }}</p>
           </div>
         </div>
 
-        <div class="p-4 bg-blue-900/20 border border-blue-500/50 rounded">
+        <div class="p-4 bg-primary-900/20 border border-primary-500/50 rounded">
           <div class="flex items-start">
-            <i class="pi pi-info-circle text-blue-400 mr-3 mt-1"></i>
-            <div class="text-sm text-gray-300">
+            <i class="pi pi-info-circle text-primary-400 mr-3 mt-1"></i>
+            <div class="text-sm text-surface-300">
               <p class="font-medium mb-1">Keep your API key secure</p>
-              <ul class="list-disc list-inside space-y-1 text-gray-400">
+              <ul class="list-disc list-inside space-y-1 text-surface-400">
                 <li>Never share your API key in public repositories</li>
                 <li>Rotate keys regularly for better security</li>
                 <li>Revoke keys immediately if compromised</li>
@@ -411,7 +411,7 @@ const getStatusSeverity = (status) => {
         <Button
           label="Close"
           @click="showViewDialog = false"
-          class="bg-gray-600 hover:bg-gray-700 text-white"
+          class="bg-surface-600 hover:bg-surface-700 text-white"
         />
       </template>
     </Dialog>

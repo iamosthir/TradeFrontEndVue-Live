@@ -345,7 +345,7 @@ const submitWithdraw = async () => {
     <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
       <div>
         <h1 class="text-3xl font-bold text-white">Withdraw Funds</h1>
-        <p class="text-sm text-gray-400 mt-1">
+        <p class="text-sm text-surface-400 mt-1">
           Move funds out of your trading account in just a few steps
         </p>
       </div>
@@ -354,26 +354,26 @@ const submitWithdraw = async () => {
       <div class="flex items-center gap-2">
         <div
           class="flex items-center gap-2 px-3 py-2 rounded-lg transition-all"
-          :class="step === 1 ? 'bg-blue-600/20 ring-1 ring-blue-500' : 'bg-gray-800/60'"
+          :class="step === 1 ? 'bg-primary-600/20 ring-1 ring-primary-500' : 'bg-surface-800/60'"
         >
           <span
             class="w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold"
-            :class="step === 1 ? 'bg-blue-500 text-white' : 'bg-gray-600 text-gray-300'"
+            :class="step === 1 ? 'bg-primary-500 text-on-primary' : 'bg-surface-600 text-surface-300'"
           >1</span>
-          <span class="text-sm" :class="step === 1 ? 'text-white font-medium' : 'text-gray-400'">
+          <span class="text-sm" :class="step === 1 ? 'text-white font-medium' : 'text-surface-400'">
             Method
           </span>
         </div>
-        <i class="pi pi-angle-right text-gray-500"></i>
+        <i class="pi pi-angle-right text-surface-500"></i>
         <div
           class="flex items-center gap-2 px-3 py-2 rounded-lg transition-all"
-          :class="step === 2 ? 'bg-blue-600/20 ring-1 ring-blue-500' : 'bg-gray-800/60'"
+          :class="step === 2 ? 'bg-primary-600/20 ring-1 ring-primary-500' : 'bg-surface-800/60'"
         >
           <span
             class="w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold"
-            :class="step === 2 ? 'bg-blue-500 text-white' : 'bg-gray-600 text-gray-300'"
+            :class="step === 2 ? 'bg-primary-500 text-on-primary' : 'bg-surface-600 text-surface-300'"
           >2</span>
-          <span class="text-sm" :class="step === 2 ? 'text-white font-medium' : 'text-gray-400'">
+          <span class="text-sm" :class="step === 2 ? 'text-white font-medium' : 'text-surface-400'">
             Details
           </span>
         </div>
@@ -382,15 +382,15 @@ const submitWithdraw = async () => {
 
     <!-- Available Balance -->
     <div
-      class="mb-8 p-6 rounded-2xl bg-gradient-to-r from-blue-600/20 via-indigo-600/15 to-purple-600/20 border border-blue-500/30 relative overflow-hidden"
+      class="mb-8 p-6 rounded-2xl bg-gradient-to-r from-primary-600/20 via-primary-600/15 to-primary-600/20 border border-primary-500/30 relative overflow-hidden"
     >
-      <div class="absolute -end-10 -top-10 w-40 h-40 rounded-full bg-blue-500/10 blur-3xl"></div>
+      <div class="absolute -end-10 -top-10 w-40 h-40 rounded-full bg-primary-500/10 blur-3xl"></div>
       <div class="flex items-center justify-between relative">
         <div>
-          <p class="text-sm text-gray-300 mb-1">Available Balance</p>
+          <p class="text-sm text-surface-300 mb-1">Available Balance</p>
           <p class="text-3xl sm:text-4xl font-bold text-white">${{ availableBalance.toFixed(2) }}</p>
         </div>
-        <i class="pi pi-wallet text-5xl text-blue-300/40"></i>
+        <i class="pi pi-wallet text-5xl text-primary-300/40"></i>
       </div>
     </div>
 
@@ -398,7 +398,7 @@ const submitWithdraw = async () => {
     <section v-if="step === 1" id="methods-section">
       <div class="mb-4 flex items-center justify-between">
         <h2 class="text-xl font-semibold text-white">Select a Withdrawal Method</h2>
-        <span v-if="methods.length" class="text-xs text-gray-400">
+        <span v-if="methods.length" class="text-xs text-surface-400">
           {{ methods.length }} method{{ methods.length === 1 ? '' : 's' }} available
         </span>
       </div>
@@ -407,7 +407,7 @@ const submitWithdraw = async () => {
         <div
           v-for="n in 3"
           :key="n"
-          class="h-40 rounded-2xl bg-gray-800/60 animate-pulse border border-gray-700"
+          class="h-40 rounded-2xl bg-surface-800/60 animate-pulse border border-surface-700"
         ></div>
       </div>
 
@@ -428,19 +428,19 @@ const submitWithdraw = async () => {
           class="group relative text-start p-5 rounded-2xl border-2 transition-all duration-200 overflow-hidden"
           :class="
             selectedMethod?.id === method.id
-              ? 'border-blue-500 bg-gradient-to-br from-blue-600/20 to-purple-600/10 shadow-lg shadow-blue-500/20'
-              : 'border-gray-700 bg-gray-800/60 hover:border-blue-400/60 hover:bg-gray-800'
+              ? 'border-primary-500 bg-gradient-to-br from-primary-600/20 to-primary-600/10 shadow-lg shadow-primary-500/20'
+              : 'border-surface-700 bg-surface-800/60 hover:border-primary-400/60 hover:bg-surface-800'
           "
         >
           <div
             v-if="selectedMethod?.id === method.id"
-            class="absolute top-3 end-3 w-7 h-7 rounded-full bg-blue-500 flex items-center justify-center shadow-lg"
+            class="absolute top-3 end-3 w-7 h-7 rounded-full bg-primary-500 flex items-center justify-center shadow-lg"
           >
             <i class="pi pi-check text-white text-xs font-bold"></i>
           </div>
 
           <div
-            class="w-16 h-16 rounded-xl bg-gray-900/70 ring-1 ring-gray-700 flex items-center justify-center overflow-hidden mb-4"
+            class="w-16 h-16 rounded-xl bg-surface-900/70 ring-1 ring-surface-700 flex items-center justify-center overflow-hidden mb-4"
           >
             <img
               v-if="isImageUrl(method.icon)"
@@ -449,11 +449,11 @@ const submitWithdraw = async () => {
               class="w-full h-full object-cover"
               @error="(e) => (e.target.style.display = 'none')"
             />
-            <i v-else :class="['pi', resolveIconClass(method), 'text-2xl text-blue-400']"></i>
+            <i v-else :class="['pi', resolveIconClass(method), 'text-2xl text-primary-400']"></i>
           </div>
 
           <h3 class="text-lg font-semibold text-white">{{ method.name }}</h3>
-          <p class="text-xs text-gray-400 mt-1 uppercase tracking-wide">{{ method.slug }}</p>
+          <p class="text-xs text-surface-400 mt-1 uppercase tracking-wide">{{ method.slug }}</p>
 
           <div class="mt-3 flex items-center gap-2">
             <span
@@ -469,7 +469,7 @@ const submitWithdraw = async () => {
               <i class="pi pi-exclamation-circle text-[10px]"></i> Complete details
             </span>
             <span
-              class="inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-md bg-gray-900/60 text-gray-300 border border-gray-700"
+              class="inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-md bg-surface-900/60 text-surface-300 border border-surface-700"
             >
               Fee:
               {{
@@ -482,11 +482,11 @@ const submitWithdraw = async () => {
 
           <div
             v-if="!method.is_filled"
-            class="mt-4 pt-3 border-t border-gray-700/60 flex items-center justify-between"
+            class="mt-4 pt-3 border-t border-surface-700/60 flex items-center justify-between"
           >
-            <span class="text-xs text-gray-400">Setup required</span>
+            <span class="text-xs text-surface-400">Setup required</span>
             <span
-              class="text-xs text-blue-300 font-medium inline-flex items-center gap-1"
+              class="text-xs text-primary-300 font-medium inline-flex items-center gap-1"
               @click.stop="openDetailsDialog(method)"
             >
               Fill now <i class="pi pi-arrow-right text-[10px]"></i>
@@ -505,8 +505,8 @@ const submitWithdraw = async () => {
           class="px-8 py-3 font-semibold"
           :class="
             selectedMethod
-              ? 'bg-gradient-to-r from-blue-600 to-purple-600 border-0 hover:opacity-90'
-              : 'bg-gray-700 border-gray-700 opacity-50'
+              ? 'bg-gradient-to-r from-primary-600 to-primary-600 border-0 hover:opacity-90'
+              : 'bg-surface-700 border-surface-700 opacity-50'
           "
         />
       </div>
@@ -515,18 +515,18 @@ const submitWithdraw = async () => {
     <!-- STEP 2: Details + form -->
     <section v-else id="withdraw-details" class="space-y-6">
       <div
-        class="relative overflow-hidden rounded-2xl border border-gray-700 bg-gradient-to-br from-gray-800 via-gray-800/80 to-gray-900 p-6 sm:p-8"
+        class="relative overflow-hidden rounded-2xl border border-surface-700 bg-gradient-to-br from-surface-800 via-surface-800/80 to-surface-900 p-6 sm:p-8"
       >
         <div
-          class="absolute -top-20 -end-20 w-64 h-64 rounded-full bg-blue-500/10 blur-3xl pointer-events-none"
+          class="absolute -top-20 -end-20 w-64 h-64 rounded-full bg-primary-500/10 blur-3xl pointer-events-none"
         ></div>
         <div
-          class="absolute -bottom-20 -start-20 w-64 h-64 rounded-full bg-purple-500/10 blur-3xl pointer-events-none"
+          class="absolute -bottom-20 -start-20 w-64 h-64 rounded-full bg-primary-500/10 blur-3xl pointer-events-none"
         ></div>
 
         <div class="relative flex flex-col sm:flex-row gap-6 items-start">
           <div
-            class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-2xl bg-gray-900 ring-1 ring-gray-700 overflow-hidden flex items-center justify-center"
+            class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-2xl bg-surface-900 ring-1 ring-surface-700 overflow-hidden flex items-center justify-center"
           >
             <img
               v-if="isImageUrl(selectedMethod.icon)"
@@ -534,14 +534,14 @@ const submitWithdraw = async () => {
               :alt="selectedMethod.name"
               class="w-full h-full object-cover"
             />
-            <i v-else :class="['pi', resolveIconClass(selectedMethod), 'text-3xl text-blue-400']"></i>
+            <i v-else :class="['pi', resolveIconClass(selectedMethod), 'text-3xl text-primary-400']"></i>
           </div>
 
           <div class="flex-1 min-w-0">
             <div class="flex items-start justify-between gap-3 flex-wrap">
               <div>
                 <h2 class="text-2xl font-bold text-white">{{ selectedMethod.name }}</h2>
-                <p class="text-xs text-gray-400 mt-1 uppercase tracking-wider">
+                <p class="text-xs text-surface-400 mt-1 uppercase tracking-wider">
                   {{ selectedMethod.slug }}
                 </p>
               </div>
@@ -550,13 +550,13 @@ const submitWithdraw = async () => {
                   label="Edit details"
                   icon="pi pi-pencil"
                   @click="openDetailsDialog(selectedMethod)"
-                  class="p-button-text p-button-sm text-gray-300 hover:text-white"
+                  class="p-button-text p-button-sm text-surface-300 hover:text-white"
                 />
                 <Button
                   label="Change"
                   icon="pi pi-arrow-left"
                   @click="goBack"
-                  class="p-button-text p-button-sm text-gray-300 hover:text-white"
+                  class="p-button-text p-button-sm text-surface-300 hover:text-white"
                 />
               </div>
             </div>
@@ -564,12 +564,12 @@ const submitWithdraw = async () => {
             <div
               class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm"
             >
-              <div class="p-3 bg-gray-900/60 rounded-lg border border-gray-700/70">
-                <div class="text-[11px] uppercase tracking-wider text-gray-400">Fee type</div>
+              <div class="p-3 bg-surface-900/60 rounded-lg border border-surface-700/70">
+                <div class="text-[11px] uppercase tracking-wider text-surface-400">Fee type</div>
                 <div class="mt-1 text-white font-semibold capitalize">{{ withdrawalFee.fee_type }}</div>
               </div>
-              <div class="p-3 bg-gray-900/60 rounded-lg border border-gray-700/70">
-                <div class="text-[11px] uppercase tracking-wider text-gray-400">Fee value</div>
+              <div class="p-3 bg-surface-900/60 rounded-lg border border-surface-700/70">
+                <div class="text-[11px] uppercase tracking-wider text-surface-400">Fee value</div>
                 <div class="mt-1 text-white font-semibold">
                   {{
                     withdrawalFee.fee_type === 'percentage'
@@ -578,8 +578,8 @@ const submitWithdraw = async () => {
                   }}
                 </div>
               </div>
-              <div class="p-3 bg-gray-900/60 rounded-lg border border-gray-700/70">
-                <div class="text-[11px] uppercase tracking-wider text-gray-400">Status</div>
+              <div class="p-3 bg-surface-900/60 rounded-lg border border-surface-700/70">
+                <div class="text-[11px] uppercase tracking-wider text-surface-400">Status</div>
                 <div class="mt-1 font-semibold" :class="selectedMethod.is_filled ? 'text-green-400' : 'text-amber-400'">
                   {{ selectedMethod.is_filled ? 'Ready' : 'Details needed' }}
                 </div>
@@ -594,14 +594,14 @@ const submitWithdraw = async () => {
               <div
                 v-for="field in selectedMethod.fields"
                 :key="field.key"
-                class="p-3 bg-gray-900/60 rounded-lg border border-gray-700/70"
+                class="p-3 bg-surface-900/60 rounded-lg border border-surface-700/70"
               >
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-surface-400">
                   {{ field.label }}
                   <span v-if="field.required" class="text-red-400">*</span>
                 </div>
                 <div class="mt-1 font-mono text-sm break-all"
-                  :class="selectedMethod.details?.[field.key] ? 'text-white' : 'text-gray-500 italic font-sans'"
+                  :class="selectedMethod.details?.[field.key] ? 'text-white' : 'text-surface-500 italic font-sans'"
                 >
                   {{ selectedMethod.details?.[field.key] || 'Not provided' }}
                 </div>
@@ -622,15 +622,15 @@ const submitWithdraw = async () => {
       </div>
 
       <!-- Withdraw Form -->
-      <div class="rounded-2xl border border-gray-700 bg-gray-800/60 p-6 sm:p-8">
+      <div class="rounded-2xl border border-surface-700 bg-surface-800/60 p-6 sm:p-8">
         <h3 class="text-lg font-semibold text-white mb-5 flex items-center gap-2">
-          <i class="pi pi-send text-blue-400"></i>
+          <i class="pi pi-send text-primary-400"></i>
           Withdrawal Request
         </h3>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div class="md:col-span-2">
-            <label class="text-sm font-medium mb-2 block text-gray-300">
+            <label class="text-sm font-medium mb-2 block text-surface-300">
               Amount <span class="text-red-400">*</span>
             </label>
             <InputNumber
@@ -641,10 +641,10 @@ const submitWithdraw = async () => {
               placeholder="Enter amount to withdraw"
               class="w-full"
               :pt="{
-                input: { class: 'bg-gray-900 border-gray-600 text-white w-full text-lg font-semibold' },
+                input: { class: 'bg-surface-900 border-surface-600 text-white w-full text-lg font-semibold' },
               }"
             />
-            <p class="text-xs text-gray-400 mt-2">
+            <p class="text-xs text-surface-400 mt-2">
               Available: <span class="text-white font-medium">${{ availableBalance.toFixed(2) }}</span>
             </p>
           </div>
@@ -654,18 +654,18 @@ const submitWithdraw = async () => {
         <!-- Fee Preview -->
         <div
           v-if="withdrawForm.amount"
-          class="mt-6 p-4 rounded-xl bg-gradient-to-r from-blue-900/20 to-indigo-900/20 border border-blue-500/30"
+          class="mt-6 p-4 rounded-xl bg-gradient-to-r from-primary-900/20 to-primary-900/20 border border-primary-500/30"
         >
-          <p class="font-semibold text-blue-200 mb-3">Transaction Summary</p>
+          <p class="font-semibold text-primary-200 mb-3">Transaction Summary</p>
           <div class="space-y-2 text-sm">
             <div class="flex justify-between">
-              <span class="text-gray-300">Withdrawal amount</span>
+              <span class="text-surface-300">Withdrawal amount</span>
               <span class="font-semibold text-white">${{ parseFloat(withdrawForm.amount).toFixed(2) }}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-gray-300">
+              <span class="text-surface-300">
                 Fee
-                <span class="text-xs text-gray-500">
+                <span class="text-xs text-surface-500">
                   ({{
                     withdrawalFee.fee_type === 'percentage'
                       ? `${withdrawalFee.fee_value}%`
@@ -675,8 +675,8 @@ const submitWithdraw = async () => {
               </span>
               <span class="font-semibold text-red-400">+ ${{ calculatedFee.toFixed(2) }}</span>
             </div>
-            <div class="flex justify-between pt-2 border-t border-gray-700">
-              <span class="text-gray-200 font-medium">Total deducted</span>
+            <div class="flex justify-between pt-2 border-t border-surface-700">
+              <span class="text-surface-200 font-medium">Total deducted</span>
               <span class="font-bold text-orange-400 text-lg">${{ totalDeduct.toFixed(2) }}</span>
             </div>
             <div
@@ -694,7 +694,7 @@ const submitWithdraw = async () => {
             label="Back"
             icon="pi pi-arrow-left"
             @click="goBack"
-            class="p-button-outlined text-gray-300 border-gray-600"
+            class="p-button-outlined text-surface-300 border-surface-600"
           />
           <Button
             label="Submit Withdrawal"
@@ -706,8 +706,8 @@ const submitWithdraw = async () => {
             class="px-8 py-3 font-semibold"
             :class="
               canSubmit && !submitting && totalDeduct <= availableBalance
-                ? 'bg-gradient-to-r from-green-500 to-emerald-600 border-0 hover:opacity-90'
-                : 'bg-gray-700 border-gray-700 opacity-60'
+                ? 'bg-gradient-to-r from-primary-500 to-primary-600 border-0 hover:opacity-90'
+                : 'bg-surface-700 border-surface-700 opacity-60'
             "
           />
         </div>
@@ -723,25 +723,25 @@ const submitWithdraw = async () => {
       :header="detailsTarget ? `${detailsTarget.name} — Payment Details` : 'Payment Details'"
       :style="{ width: '32rem' }"
       :pt="{
-        root: { class: 'bg-gray-900' },
-        header: { class: 'bg-gray-900 text-white border-b border-gray-700' },
-        content: { class: 'bg-gray-900 text-white' },
+        root: { class: 'bg-surface-900' },
+        header: { class: 'bg-surface-900 text-white border-b border-surface-700' },
+        content: { class: 'bg-surface-900 text-white' },
       }"
     >
       <div v-if="detailsTarget" class="space-y-4">
-        <p class="text-sm text-gray-400">
+        <p class="text-sm text-surface-400">
           Provide the details below so we know where to send your funds.
         </p>
 
         <div v-for="field in detailsTarget.fields || []" :key="field.key">
-          <label class="text-sm font-medium mb-1.5 block text-gray-300">
+          <label class="text-sm font-medium mb-1.5 block text-surface-300">
             {{ field.label }}
             <span v-if="field.required" class="text-red-400">*</span>
           </label>
           <InputText
             v-model="detailsValues[field.key]"
             :placeholder="field.label"
-            class="w-full bg-gray-800 border-gray-600 text-white"
+            class="w-full bg-surface-800 border-surface-600 text-white"
           />
           <p v-if="detailsErrors[field.key]" class="text-xs text-red-400 mt-1">
             {{ detailsErrors[field.key] }}
@@ -754,7 +754,7 @@ const submitWithdraw = async () => {
           <Button
             label="Cancel"
             @click="detailsDialog = false"
-            class="p-button-text text-gray-300"
+            class="p-button-text text-surface-300"
             :disabled="savingDetails"
           />
           <Button
@@ -762,7 +762,7 @@ const submitWithdraw = async () => {
             icon="pi pi-check"
             :loading="savingDetails"
             @click="saveDetails"
-            class="bg-gradient-to-r from-blue-600 to-purple-600 border-0 font-semibold"
+            class="bg-gradient-to-r from-primary-600 to-primary-600 border-0 font-semibold"
           />
         </div>
       </template>

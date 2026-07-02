@@ -1,5 +1,5 @@
 .auth_page_bg {
-  @apply bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900;
+  @apply bg-gradient-to-br from-surface-900 via-surface-800 to-surface-900;
   /* Make sure this path is correct relative to your CSS file */
   background-image: url(../assets/img/bg/bg-sing-form.png);
 }
@@ -48,25 +48,25 @@
 :deep(.p-inputtext),
 :deep(.p-password input),
 :deep(.p-calendar .p-inputtext) {
-  @apply w-full bg-gray-700 border-gray-600 text-white rounded-lg shadow-sm;
-  @apply focus:border-blue-500 focus:ring-1 focus:ring-blue-500;
+  @apply w-full bg-surface-700 border-surface-600 text-white rounded-lg shadow-sm;
+  @apply focus:border-primary-500 focus:ring-1 focus:ring-primary-500;
   @apply text-base py-3 px-4;
 }
 :deep(.p-select) {
-  @apply bg-gray-700 py-[4px];
+  @apply bg-surface-700 py-[4px];
 }
 :deep(.p-dropdown) {
-  @apply w-full bg-gray-700 border-gray-600 text-white rounded-lg shadow-sm;
+  @apply w-full bg-surface-700 border-surface-600 text-white rounded-lg shadow-sm;
   @apply text-base;
 }
 :deep(.p-dropdown .p-dropdown-label) {
   @apply py-3 px-4;
 }
 :deep(.p-dropdown.p-focus) {
-  @apply border-blue-500 ring-1 ring-blue-500;
+  @apply border-primary-500 ring-1 ring-primary-500;
 }
 :deep(.p-float-label > label) {
-  @apply text-gray-400;
+  @apply text-surface-400;
   left: 1rem !important;
 }
 :deep(.p-float-label input:focus ~ label),
@@ -75,25 +75,25 @@
 :deep(.p-float-label .p-dropdown.p-dropdown-filled ~ label),
 :deep(.p-float-label .p-calendar.p-calendar-open ~ label),
 :deep(.p-float-label .p-calendar .p-inputtext.p-filled ~ label) {
-  @apply text-blue-400;
+  @apply text-primary-400;
   transform: translateY(-0.75rem) scale(0.85);
-  background-color: #1f2937; /* Replaced theme('colors.gray-800') with hex value to fix build error */
+  background-color: #1f2937; /* Replaced theme('colors.surface-800') with hex value to fix build error */
   padding: 0 0.25rem;
   left: 0.75rem !important;
 }
 :deep(.p-inputtext::placeholder),
 :deep(.p-password input::placeholder) {
-  @apply text-gray-500;
+  @apply text-surface-500;
 }
 :deep(.p-password input) {
   @apply w-full;
 }
 :deep(.p-password-toggle-mask) {
-  @apply text-gray-400;
+  @apply text-surface-400;
 }
 :deep(.p-dropdown-panel),
 :deep(.p-datepicker) {
-  @apply bg-gray-800 border-gray-700;
+  @apply bg-surface-800 border-surface-700;
 }
 :deep(.p-dropdown-item),
 :deep(.p-datepicker-header),
@@ -106,22 +106,22 @@
 :deep(.p-datepicker-day:hover),
 :deep(.p-datepicker-month:hover),
 :deep(.p-datepicker-year:hover) {
-  @apply bg-gray-700;
+  @apply bg-surface-700;
 }
 :deep(.p-dropdown-item.p-highlight) {
-  @apply bg-blue-600 text-white;
+  @apply bg-primary-600 text-white;
 }
 :deep(.p-checkbox .p-checkbox-box) {
-  @apply bg-gray-700 border-gray-600;
+  @apply bg-surface-700 border-surface-600;
 }
 :deep(.p-checkbox .p-checkbox-box.p-highlight) {
-  @apply bg-blue-600 border-blue-600;
+  @apply bg-primary-600 border-primary-600;
 }
 
 /* 4. ADDED STYLES FOR CLOCK LABELS */
 :deep(.clock-container .city-name) {
-  @apply text-gray-300 text-sm;
+  @apply text-surface-300 text-sm;
 }
 :deep(.clock-container .current-time) {
-  @apply text-gray-400 text-xs;
+  @apply text-surface-400 text-xs;
 }

@@ -158,9 +158,9 @@ const getStatusClass = (status) => {
     case 'pending':
       return 'bg-yellow-500/20 text-yellow-400'
     case 'closed':
-      return 'bg-gray-500/20 text-gray-400'
+      return 'bg-surface-500/20 text-surface-400'
     default:
-      return 'bg-gray-600 text-gray-300'
+      return 'bg-surface-600 text-surface-300'
   }
 }
 
@@ -168,7 +168,7 @@ const getPLClass = (pl) => {
   const plValue = parseFloat(pl)
   if (plValue > 0) return 'text-green-400'
   if (plValue < 0) return 'text-red-400'
-  return 'text-gray-400'
+  return 'text-surface-400'
 }
 
 // Get current price for an order from live price data
@@ -457,7 +457,7 @@ const handleCloseOrder = async () => {
 
 <template>
   <div>
-    <div class="hidden md:flex justify-between text-xs text-gray-400 mb-3 px-2">
+    <div class="hidden md:flex justify-between text-xs text-surface-400 mb-3 px-2">
       <span class="w-2/12">{{ $t('trade.symbol') }} / {{ $t('trade.type') }}</span>
       <span class="w-2/12">{{ $t('trade.lotsUnit') }}</span>
       <span class="w-2/12">{{ $t('trade.openDate') }}</span>
@@ -474,7 +474,7 @@ const handleCloseOrder = async () => {
       <div
         v-for="order in enhancedOrders"
         :key="order.id"
-        class="flex flex-col md:flex-row items-start md:items-center justify-between p-3 rounded-lg hover:bg-gray-800 border-b border-gray-700/50"
+        class="flex flex-col md:flex-row items-start md:items-center justify-between p-3 rounded-lg hover:bg-surface-800 border-b border-surface-700/50"
       >
         <!-- Symbol / Type -->
         <div class="w-full md:w-2/12 flex items-center mb-2 md:mb-0">
@@ -488,29 +488,29 @@ const handleCloseOrder = async () => {
             <div class="font-semibold">
               {{ order.base_c }}{{ order.quote_c ? '/' + order.quote_c : '' }}
             </div>
-            <div class="text-sm text-blue-400">#{{ order.id }}</div>
+            <div class="text-sm text-primary-400">#{{ order.id }}</div>
           </div>
         </div>
 
         <!-- Lots/Unit -->
         <div class="w-full md:w-2/12 mb-2 md:mb-0">
-          <span class="text-gray-400 md:hidden mr-2">{{ $t('trade.lotsUnit') }}:</span>
+          <span class="text-surface-400 md:hidden mr-2">{{ $t('trade.lotsUnit') }}:</span>
           <span>{{ parseFloat(order.base_amount) }} Lots</span>
           <br />
-          <span class="text-[12px] text-blue-600"
+          <span class="text-[12px] text-primary-600"
             >( {{ order.number_of_unit * order.base_amount }} ) Units</span
           >
         </div>
 
         <!-- Open Date -->
-        <div class="w-full md:w-2/12 text-sm text-gray-400 mb-2 md:mb-0">
+        <div class="w-full md:w-2/12 text-sm text-surface-400 mb-2 md:mb-0">
           <span class="md:hidden mr-2">{{ $t('trade.openDate') }}:</span>
           {{ formatDate(order.start_trade_at) }}
         </div>
 
         <!-- Open Price -->
         <div class="w-full md:w-2/12 mb-2 md:mb-0">
-          <span class="text-gray-400 md:hidden mr-2">{{ $t('trade.openPrice') }}:</span>
+          <span class="text-surface-400 md:hidden mr-2">{{ $t('trade.openPrice') }}:</span>
           <span class="text-[12px]"
             >${{
               parseFloat(order.buying_price).toLocaleString(undefined, {
@@ -523,10 +523,10 @@ const handleCloseOrder = async () => {
 
         <!-- Current Price -->
         <div class="w-full md:w-2/12 mb-2 md:mb-0">
-          <span class="text-gray-400 md:hidden mr-2">{{ $t('trade.currentPrice') }}:</span>
+          <span class="text-surface-400 md:hidden mr-2">{{ $t('trade.currentPrice') }}:</span>
           <span
             class="text-[12px]"
-            :class="order.currentPrice > 0 ? 'text-blue-400' : 'text-gray-500'"
+            :class="order.currentPrice > 0 ? 'text-primary-400' : 'text-surface-500'"
           >
             {{
               order.currentPrice > 0
@@ -538,7 +538,7 @@ const handleCloseOrder = async () => {
 
         <!-- P/L -->
         <div class="w-full md:w-2/12 mb-2 md:mb-0">
-          <span class="text-gray-400 md:hidden mr-2">{{ $t('trade.profitLoss') }}:</span>
+          <span class="text-surface-400 md:hidden mr-2">{{ $t('trade.profitLoss') }}:</span>
           <span :class="getPLClass(order.calculatedPL)" class="font-bold">
             ${{ order.calculatedPL.toFixed(2) }}
           </span>
@@ -546,7 +546,7 @@ const handleCloseOrder = async () => {
 
         <!-- Close Price -->
         <div class="w-full md:w-2/12 mb-2 md:mb-0">
-          <span class="text-gray-400 md:hidden mr-2">{{ $t('trade.closePrice') }}:</span>
+          <span class="text-surface-400 md:hidden mr-2">{{ $t('trade.closePrice') }}:</span>
           <span
             >${{
               parseFloat(order.closed_amount || 0).toLocaleString(undefined, {
@@ -559,26 +559,26 @@ const handleCloseOrder = async () => {
 
         <!-- TP/SL -->
         <div class="w-full md:w-1/12 mb-2 md:mb-0 text-sm">
-          <span class="text-gray-400 md:hidden mr-2">{{ $t('trade.tpSl') }}:</span>
+          <span class="text-surface-400 md:hidden mr-2">{{ $t('trade.tpSl') }}:</span>
           <div class="flex flex-col gap-1">
             <!-- Take Profit -->
             <div
-              class="flex items-center gap-1 group cursor-pointer hover:bg-gray-700/50 px-1 py-0.5 rounded transition-colors"
+              class="flex items-center gap-1 group cursor-pointer hover:bg-surface-700/50 px-1 py-0.5 rounded transition-colors"
               @click="openEditTP(order)"
             >
               <span class="text-green-400">{{ order.profit_rate || '-' }}</span>
               <i
-                class="pi pi-pencil text-[10px] text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                class="pi pi-pencil text-[10px] text-surface-500 opacity-0 group-hover:opacity-100 transition-opacity"
               ></i>
             </div>
             <!-- Stop Loss -->
             <div
-              class="flex items-center gap-1 group cursor-pointer hover:bg-gray-700/50 px-1 py-0.5 rounded transition-colors"
+              class="flex items-center gap-1 group cursor-pointer hover:bg-surface-700/50 px-1 py-0.5 rounded transition-colors"
               @click="openEditSL(order)"
             >
               <span class="text-red-400">{{ order.loss_rate || '-' }}</span>
               <i
-                class="pi pi-pencil text-[10px] text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                class="pi pi-pencil text-[10px] text-surface-500 opacity-0 group-hover:opacity-100 transition-opacity"
               ></i>
             </div>
           </div>
@@ -605,7 +605,7 @@ const handleCloseOrder = async () => {
         </div>
       </div>
 
-      <div v-if="enhancedOrders.length === 0" class="text-center text-gray-500 p-8">
+      <div v-if="enhancedOrders.length === 0" class="text-center text-surface-500 p-8">
         {{ $t('orders.noActiveOrders') }}
       </div>
     </div>
@@ -613,10 +613,10 @@ const handleCloseOrder = async () => {
     <!-- Total Active P/L Display -->
     <div
       v-if="enhancedOrders.length > 0"
-      class="mt-4 p-4 bg-gray-800 rounded-lg border border-gray-700"
+      class="mt-4 p-4 bg-surface-800 rounded-lg border border-surface-700"
     >
       <div class="flex justify-between items-center">
-        <span class="text-gray-300 font-medium">{{ $t('trade.totalActivePL') }}</span>
+        <span class="text-surface-300 font-medium">{{ $t('trade.totalActivePL') }}</span>
         <span
           :class="[
             'text-xl font-bold',
@@ -624,7 +624,7 @@ const handleCloseOrder = async () => {
               ? 'text-green-400'
               : tradeDashboard.totalActivePL < 0
                 ? 'text-red-400'
-                : 'text-gray-400',
+                : 'text-surface-400',
           ]"
         >
           ${{ tradeDashboard.totalActivePL.toFixed(2) }}
@@ -648,7 +648,7 @@ const handleCloseOrder = async () => {
       </template>
 
       <div class="py-4">
-        <label class="text-gray-700 dark:text-gray-300 text-sm font-medium mb-2 block">
+        <label class="text-surface-700 dark:text-surface-300 text-sm font-medium mb-2 block">
           Take Profit Rate
         </label>
         <InputNumber
@@ -666,12 +666,12 @@ const handleCloseOrder = async () => {
             root: { class: 'w-full' },
             input: {
               class:
-                'bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-center w-full',
+                'bg-surface-100 dark:bg-surface-700 border-surface-300 dark:border-surface-600 text-surface-900 dark:text-white text-center w-full',
             },
             incrementButton: {
-              class: 'bg-green-600 hover:bg-green-500 border-gray-600 text-white',
+              class: 'bg-green-600 hover:bg-green-500 border-surface-600 text-white',
             },
-            decrementButton: { class: 'bg-red-600 hover:bg-red-500 border-gray-600 text-white' },
+            decrementButton: { class: 'bg-red-600 hover:bg-red-500 border-surface-600 text-white' },
           }"
         />
       </div>
@@ -681,7 +681,7 @@ const handleCloseOrder = async () => {
           <Button
             label="Cancel"
             @click="showEditTPDialog = false"
-            class="flex-1 bg-gray-600 hover:bg-gray-700 text-white px-4 py-2"
+            class="flex-1 bg-surface-600 hover:bg-surface-700 text-white px-4 py-2"
           />
           <Button
             label="Update"
@@ -710,7 +710,7 @@ const handleCloseOrder = async () => {
       </template>
 
       <div class="py-4">
-        <label class="text-gray-700 dark:text-gray-300 text-sm font-medium mb-2 block">
+        <label class="text-surface-700 dark:text-surface-300 text-sm font-medium mb-2 block">
           Stop Loss Rate
         </label>
         <InputNumber
@@ -728,12 +728,12 @@ const handleCloseOrder = async () => {
             root: { class: 'w-full' },
             input: {
               class:
-                'bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-center w-full',
+                'bg-surface-100 dark:bg-surface-700 border-surface-300 dark:border-surface-600 text-surface-900 dark:text-white text-center w-full',
             },
             incrementButton: {
-              class: 'bg-green-600 hover:bg-green-500 border-gray-600 text-white',
+              class: 'bg-green-600 hover:bg-green-500 border-surface-600 text-white',
             },
-            decrementButton: { class: 'bg-red-600 hover:bg-red-500 border-gray-600 text-white' },
+            decrementButton: { class: 'bg-red-600 hover:bg-red-500 border-surface-600 text-white' },
           }"
         />
       </div>
@@ -743,7 +743,7 @@ const handleCloseOrder = async () => {
           <Button
             label="Cancel"
             @click="showEditSLDialog = false"
-            class="flex-1 bg-gray-600 hover:bg-gray-700 text-white px-4 py-2"
+            class="flex-1 bg-surface-600 hover:bg-surface-700 text-white px-4 py-2"
           />
           <Button
             label="Update"
@@ -772,27 +772,27 @@ const handleCloseOrder = async () => {
       </template>
 
       <div class="py-4" v-if="closingOrder">
-        <p class="text-gray-700 dark:text-gray-300 mb-4">
+        <p class="text-surface-700 dark:text-surface-300 mb-4">
           Are you sure you want to close this order?
         </p>
-        <div class="bg-gray-100 dark:bg-gray-800 p-4 rounded-lg space-y-2">
+        <div class="bg-surface-100 dark:bg-surface-800 p-4 rounded-lg space-y-2">
           <div class="flex justify-between">
-            <span class="text-gray-600 dark:text-gray-400">Symbol:</span>
+            <span class="text-surface-600 dark:text-surface-400">Symbol:</span>
             <span class="font-semibold dark:text-white"
               >{{ closingOrder.base_c
               }}{{ closingOrder.quote_c ? '/' + closingOrder.quote_c : '' }}</span
             >
           </div>
           <div class="flex justify-between">
-            <span class="text-gray-600 dark:text-gray-400">Type:</span>
+            <span class="text-surface-600 dark:text-surface-400">Type:</span>
             <span class="font-semibold uppercase dark:text-white">{{ closingOrder.type }}</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-gray-600 dark:text-gray-400">Lots:</span>
+            <span class="text-surface-600 dark:text-surface-400">Lots:</span>
             <span class="font-semibold dark:text-white">{{ closingOrder.base_amount }}</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-gray-600 dark:text-gray-400">Current P/L:</span>
+            <span class="text-surface-600 dark:text-surface-400">Current P/L:</span>
             <span
               class="font-bold text-lg"
               :class="
@@ -800,7 +800,7 @@ const handleCloseOrder = async () => {
                   ? 'text-green-500'
                   : closingOrder.calculatedPL < 0
                     ? 'text-red-500'
-                    : 'text-gray-500'
+                    : 'text-surface-500'
               "
             >
               ${{ closingOrder.calculatedPL.toFixed(2) }}
@@ -814,7 +814,7 @@ const handleCloseOrder = async () => {
           <Button
             label="Cancel"
             @click="showCloseOrderDialog = false"
-            class="flex-1 bg-gray-600 hover:bg-gray-700 text-white px-4 py-2"
+            class="flex-1 bg-surface-600 hover:bg-surface-700 text-white px-4 py-2"
           />
           <Button
             label="Close Order"

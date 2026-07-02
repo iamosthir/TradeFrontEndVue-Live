@@ -91,7 +91,7 @@ onMounted(() => {
 
 <template>
   <div
-    class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900"
+    class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-surface-900 via-surface-800 to-surface-900"
   >
     <div class="max-w-md w-full">
       <div v-if="isValidating" class="text-center">
@@ -100,15 +100,15 @@ onMounted(() => {
           <div class="relative inline-block">
             <!-- Outer rotating ring -->
             <div
-              class="w-24 h-24 border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin"
+              class="w-24 h-24 border-4 border-primary-500/30 border-t-primary-500 rounded-full animate-spin"
             ></div>
             <!-- Inner pulsing circle -->
             <div class="absolute inset-0 flex items-center justify-center">
-              <div class="w-16 h-16 bg-blue-500/20 rounded-full animate-pulse"></div>
+              <div class="w-16 h-16 bg-primary-500/20 rounded-full animate-pulse"></div>
             </div>
             <!-- Center icon -->
             <div class="absolute inset-0 flex items-center justify-center">
-              <i class="pi pi-lock text-blue-400 text-2xl"></i>
+              <i class="pi pi-lock text-primary-400 text-2xl"></i>
             </div>
           </div>
         </div>
@@ -123,19 +123,19 @@ onMounted(() => {
               <span class="animate-pulse delay-200">.</span>
             </span>
           </h2>
-          <p class="text-gray-400 text-lg">Please wait while we validate your access</p>
+          <p class="text-surface-400 text-lg">Please wait while we validate your access</p>
         </div>
 
         <!-- Progress bar -->
-        <div class="mt-8 w-full bg-gray-700 rounded-full h-2 overflow-hidden">
+        <div class="mt-8 w-full bg-surface-700 rounded-full h-2 overflow-hidden">
           <div
-            class="h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full animate-progress"
+            class="h-full bg-gradient-to-r from-primary-500 to-primary-500 rounded-full animate-progress"
           ></div>
         </div>
       </div>
 
       <!-- Error State -->
-      <div v-else class="text-center bg-gray-800 rounded-xl p-8 shadow-2xl">
+      <div v-else class="text-center bg-surface-800 rounded-xl p-8 shadow-2xl">
         <div class="mb-6">
           <div
             class="w-20 h-20 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto"
@@ -144,10 +144,10 @@ onMounted(() => {
           </div>
         </div>
         <h2 class="text-2xl font-bold text-white mb-4">Validation Failed</h2>
-        <p class="text-gray-400 mb-6">{{ errorMessage }}</p>
+        <p class="text-surface-400 mb-6">{{ errorMessage }}</p>
         <button
           @click="router.push({ name: 'login' })"
-          class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
+          class="px-6 py-3 bg-primary-600 hover:bg-primary-700 text-on-primary rounded-lg transition-colors"
         >
           Go to Login
         </button>

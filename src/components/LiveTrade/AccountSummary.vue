@@ -35,7 +35,7 @@ const getStatusClass = (status) => {
     case 'failed':
       return 'bg-red-500/20 text-red-400'
     default:
-      return 'bg-gray-600 text-gray-300'
+      return 'bg-surface-600 text-surface-300'
   }
 }
 </script>
@@ -49,8 +49,8 @@ const getStatusClass = (status) => {
         :class="[
           'px-4 py-2 rounded-lg font-medium transition-all',
           activeTab === 'deposits'
-            ? 'bg-blue-600 text-white'
-            : 'bg-gray-800 text-gray-400 hover:bg-gray-700',
+            ? 'bg-primary-600 text-on-primary'
+            : 'bg-surface-800 text-surface-400 hover:bg-surface-700',
         ]"
       >
         {{ $t('finance.deposits') }} ({{ deposits.length }})
@@ -60,8 +60,8 @@ const getStatusClass = (status) => {
         :class="[
           'px-4 py-2 rounded-lg font-medium transition-all',
           activeTab === 'withdrawals'
-            ? 'bg-blue-600 text-white'
-            : 'bg-gray-800 text-gray-400 hover:bg-gray-700',
+            ? 'bg-primary-600 text-on-primary'
+            : 'bg-surface-800 text-surface-400 hover:bg-surface-700',
         ]"
       >
         {{ $t('finance.withdrawals') }} ({{ withdrawals.length }})
@@ -70,7 +70,7 @@ const getStatusClass = (status) => {
 
     <!-- Deposits Table -->
     <div v-if="activeTab === 'deposits'">
-      <div class="hidden md:flex justify-between text-xs text-gray-400 mb-3 px-2">
+      <div class="hidden md:flex justify-between text-xs text-surface-400 mb-3 px-2">
         <span class="w-2/12">{{ $t('finance.amount') }}</span>
         <span class="w-2/12">{{ $t('finance.paymentMode') }}</span>
         <span class="w-2/12">{{ $t('common.status') }}</span>
@@ -82,22 +82,22 @@ const getStatusClass = (status) => {
         <div
           v-for="deposit in deposits"
           :key="deposit.id"
-          class="flex flex-col md:flex-row items-start md:items-center justify-between p-3 rounded-lg hover:bg-gray-800 mb-2 border-b border-gray-700/50"
+          class="flex flex-col md:flex-row items-start md:items-center justify-between p-3 rounded-lg hover:bg-surface-800 mb-2 border-b border-surface-700/50"
         >
           <div class="w-full md:w-2/12 mb-2 md:mb-0">
-            <span class="text-gray-400 md:hidden mr-2">{{ $t('finance.amount') }}:</span>
+            <span class="text-surface-400 md:hidden mr-2">{{ $t('finance.amount') }}:</span>
             <span class="font-bold text-lg text-green-400">
               ${{ parseFloat(deposit.amount).toLocaleString() }}
             </span>
           </div>
 
           <div class="w-full md:w-2/12 mb-2 md:mb-0">
-            <span class="text-gray-400 md:hidden mr-2">{{ $t('finance.paymentMode') }}:</span>
-            <span class="text-gray-300">{{ deposit.payment_mode }}</span>
+            <span class="text-surface-400 md:hidden mr-2">{{ $t('finance.paymentMode') }}:</span>
+            <span class="text-surface-300">{{ deposit.payment_mode }}</span>
           </div>
 
           <div class="w-full md:w-2/12 mb-2 md:mb-0">
-            <span class="text-gray-400 md:hidden mr-2">{{ $t('common.status') }}:</span>
+            <span class="text-surface-400 md:hidden mr-2">{{ $t('common.status') }}:</span>
             <span
               class="text-xs font-medium py-1 px-3 rounded-full inline-block"
               :class="getStatusClass(deposit.status)"
@@ -106,18 +106,18 @@ const getStatusClass = (status) => {
             </span>
           </div>
 
-          <div class="w-full md:w-3/12 text-sm text-gray-400 mb-2 md:mb-0">
+          <div class="w-full md:w-3/12 text-sm text-surface-400 mb-2 md:mb-0">
             <span class="md:hidden mr-2">{{ $t('finance.date') }}:</span>
             {{ formatDate(deposit.created_at) }}
           </div>
 
-          <div class="w-full md:w-3/12 text-sm text-gray-400">
+          <div class="w-full md:w-3/12 text-sm text-surface-400">
             <span class="md:hidden mr-2">{{ $t('finance.transactionId') }}:</span>
             {{ deposit.txn_id || 'N/A' }}
           </div>
         </div>
 
-        <div v-if="deposits.length === 0" class="text-center text-gray-500 p-8">
+        <div v-if="deposits.length === 0" class="text-center text-surface-500 p-8">
           {{ $t('finance.noDepositsFound') }}
         </div>
       </div>
@@ -125,7 +125,7 @@ const getStatusClass = (status) => {
 
     <!-- Withdrawals Table -->
     <div v-if="activeTab === 'withdrawals'">
-      <div class="hidden md:flex justify-between text-xs text-gray-400 mb-3 px-2">
+      <div class="hidden md:flex justify-between text-xs text-surface-400 mb-3 px-2">
         <span class="w-2/12">{{ $t('finance.amount') }}</span>
         <span class="w-2/12">{{ $t('finance.toDeduct') }}</span>
         <span class="w-2/12">{{ $t('finance.paymentMode') }}</span>
@@ -138,29 +138,29 @@ const getStatusClass = (status) => {
         <div
           v-for="withdrawal in withdrawals"
           :key="withdrawal.id"
-          class="flex flex-col md:flex-row items-start md:items-center justify-between p-3 rounded-lg hover:bg-gray-800 mb-2 border-b border-gray-700/50"
+          class="flex flex-col md:flex-row items-start md:items-center justify-between p-3 rounded-lg hover:bg-surface-800 mb-2 border-b border-surface-700/50"
         >
           <div class="w-full md:w-2/12 mb-2 md:mb-0">
-            <span class="text-gray-400 md:hidden mr-2">{{ $t('finance.amount') }}:</span>
+            <span class="text-surface-400 md:hidden mr-2">{{ $t('finance.amount') }}:</span>
             <span class="font-bold text-lg text-red-400">
               ${{ parseFloat(withdrawal.amount).toLocaleString() }}
             </span>
           </div>
 
           <div class="w-full md:w-2/12 mb-2 md:mb-0">
-            <span class="text-gray-400 md:hidden mr-2">{{ $t('finance.toDeduct') }}:</span>
-            <span class="text-gray-300"
+            <span class="text-surface-400 md:hidden mr-2">{{ $t('finance.toDeduct') }}:</span>
+            <span class="text-surface-300"
               >${{ parseFloat(withdrawal.to_deduct).toLocaleString() }}</span
             >
           </div>
 
           <div class="w-full md:w-2/12 mb-2 md:mb-0">
-            <span class="text-gray-400 md:hidden mr-2">{{ $t('finance.paymentMode') }}:</span>
-            <span class="text-gray-300">{{ withdrawal.payment_mode }}</span>
+            <span class="text-surface-400 md:hidden mr-2">{{ $t('finance.paymentMode') }}:</span>
+            <span class="text-surface-300">{{ withdrawal.payment_mode }}</span>
           </div>
 
           <div class="w-full md:w-2/12 mb-2 md:mb-0">
-            <span class="text-gray-400 md:hidden mr-2">{{ $t('common.status') }}:</span>
+            <span class="text-surface-400 md:hidden mr-2">{{ $t('common.status') }}:</span>
             <span
               class="text-xs font-medium py-1 px-3 rounded-full inline-block"
               :class="getStatusClass(withdrawal.status)"
@@ -169,18 +169,18 @@ const getStatusClass = (status) => {
             </span>
           </div>
 
-          <div class="w-full md:w-2/12 text-sm text-gray-400 mb-2 md:mb-0">
+          <div class="w-full md:w-2/12 text-sm text-surface-400 mb-2 md:mb-0">
             <span class="md:hidden mr-2">{{ $t('finance.date') }}:</span>
             {{ formatDate(withdrawal.created_at) }}
           </div>
 
-          <div class="w-full md:w-2/12 text-sm text-gray-400">
+          <div class="w-full md:w-2/12 text-sm text-surface-400">
             <span class="md:hidden mr-2">{{ $t('finance.transactionId') }}:</span>
             {{ withdrawal.txn_id || 'N/A' }}
           </div>
         </div>
 
-        <div v-if="withdrawals.length === 0" class="text-center text-gray-500 p-8">
+        <div v-if="withdrawals.length === 0" class="text-center text-surface-500 p-8">
           {{ $t('finance.noWithdrawalsFound') }}
         </div>
       </div>

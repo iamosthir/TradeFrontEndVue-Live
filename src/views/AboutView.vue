@@ -104,7 +104,7 @@ const bottomBody =
 
 <style scoped>
 .auth_page_bg {
-  @apply bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900;
+  @apply bg-gradient-to-br from-surface-900 via-surface-800 to-surface-900;
   /* Make sure this path is correct relative to your CSS file */
   background-image: url(../assets/img/bg/bg-sing-form.png);
 }

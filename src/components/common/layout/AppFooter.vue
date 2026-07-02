@@ -16,11 +16,11 @@ const currentYear = computed(() => new Date().getFullYear())
 
 <template>
   <!-- Main footer container with dark background -->
-  <footer class="bg-gray-800 text-gray-400">
+  <footer class="bg-surface-800 text-surface-400">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
       <!-- Top Section: Logo and Download Links -->
       <div
-        class="flex flex-col lg:flex-row justify-between items-center gap-8 pb-12 border-b border-gray-800"
+        class="flex flex-col lg:flex-row justify-between items-center gap-8 pb-12 border-b border-surface-800"
       >
         <!-- Logo -->
         <a href="#" class="flex items-center gap-3">
@@ -38,7 +38,7 @@ const currentYear = computed(() => new Date().getFullYear())
         <div class="flex flex-wrap justify-center gap-3">
           <a
             href="#"
-            class="flex items-center gap-2 bg-gray-900 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition-colors"
+            class="flex items-center gap-2 bg-surface-900 hover:bg-surface-700 text-white px-4 py-2 rounded-lg transition-colors"
           >
             <!-- Windows Icon -->
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -53,7 +53,7 @@ const currentYear = computed(() => new Date().getFullYear())
           </a>
           <a
             href="#"
-            class="flex items-center gap-2 bg-gray-900 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition-colors"
+            class="flex items-center gap-2 bg-surface-900 hover:bg-surface-700 text-white px-4 py-2 rounded-lg transition-colors"
           >
             <!-- Apple Icon -->
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -68,7 +68,7 @@ const currentYear = computed(() => new Date().getFullYear())
           </a>
           <a
             href="#"
-            class="flex items-center gap-2 bg-gray-900 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition-colors"
+            class="flex items-center gap-2 bg-surface-900 hover:bg-surface-700 text-white px-4 py-2 rounded-lg transition-colors"
           >
             <!-- App Store Icon -->
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -83,7 +83,7 @@ const currentYear = computed(() => new Date().getFullYear())
           </a>
           <a
             href="#"
-            class="flex items-center gap-2 bg-gray-900 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition-colors"
+            class="flex items-center gap-2 bg-surface-900 hover:bg-surface-700 text-white px-4 py-2 rounded-lg transition-colors"
           >
             <!-- Google Play Icon -->
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -157,12 +157,12 @@ const currentYear = computed(() => new Date().getFullYear())
               type="email"
               id="email"
               placeholder="Enter your email"
-              class="flex-grow bg-gray-800 border border-gray-700 text-white px-4 py-3 rounded-l-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              class="flex-grow bg-surface-800 border border-surface-700 text-white px-4 py-3 rounded-l-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
             />
             <button
               type="submit"
               aria-label="Subscribe"
-              class="bg-indigo-600 hover:bg-indigo-700 text-white p-3 rounded-r-md"
+              class="bg-primary-600 hover:bg-primary-700 text-on-primary p-3 rounded-r-md"
             >
               <!-- Send Icon -->
               <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
@@ -174,7 +174,7 @@ const currentYear = computed(() => new Date().getFullYear())
           <h4 class="text-white font-semibold mt-10 mb-5">We accept following payment systems</h4>
           <div class="flex flex-wrap gap-4">
             <!-- PayPal -->
-            <div class="bg-gray-800 p-3 rounded-lg flex items-center justify-center">
+            <div class="bg-surface-800 p-3 rounded-lg flex items-center justify-center">
               <svg class="w-20 h-8" fill="currentColor" viewBox="0 0 86 25">
                 <path
                   d="M22.51 7.62c0-1.21-.4-2.14-1.22-2.82-.82-.67-1.92-1-3.3-1H10.9c-.69 0-1.34.09-1.95.28-.61.19-1.17.47-1.68.85-.51.38-.93.84-1.28 1.37-.35.53-.52 1.1-.52 1.73 0 .63.17 1.2.52 1.73.35.53.77.99 1.28 1.37.51.38 1.07.66 1.68.85.61.19 1.26.28 1.95.28h3.9c.52 0 .98-.03 1.38-.08.4-.05.74-.12 1.03-.21.29-.09.53-.2.71-.34.19-.14.33-.3.42-.48.09-.18.14-.38.14-.61 0-.16-.03-.3-.08-.43-.05-.13-.13-.24-.23-.33-.1-.09-.22-.17-.37-.22-.15-.05-.33-.08-.53-.08h-2.22c-.22 0-.42.02-.6.05-.18.03-.33.08-.44.14-.11.06-.19.14-.24.23-.05.09-.08.2-.08.33 0 .2.06.35.19.46.13.11.3.16.52.16h.63c1.07 0 2.02-.13 2.85-.4.83-.27 1.5-.66 2.02-1.18.52-.52.88-1.13 1.08-1.84.2-.71.3-1.47.3-2.28zm-4.14 1.32c-.06.26-.14.5-.24.7-.1.2-.23.38-.37.53-.15.15-.3.28-.47.38-.17.1-.35.18-.54.23-.19.05-.38.08-.57.08h-.63c-.55 0-1.02-.09-1.41-.28-.39-.19-.7-.47-.92-.85-.22-.38-.33-.83-.33-1.37 0-.53.11-.99.33-1.37.22-.38.53-.68.92-.89.39-.21.86-.31 1.41-.31h.57c.32 0 .6.03.82.08.22.05.42.12.59.21.17.09.31.2.42.34.11.14.19.29.24.46.05.17.08.35.08.55 0 .3-.05.58-.14.83zM34.34 7.62c0-1.21-.4-2.14-1.22-2.82-.82-.67-1.92-1-3.3-1h-6.09c-.69 0-1.34.09-1.95.28-.61.19-1.17.47-1.68.85-.51.38-.93.84-1.28 1.37-.35.53-.52 1.1-.52 1.73 0 .63.17 1.2.52 1.73.35.53.77.99 1.28 1.37.51.38 1.07.66 1.68.85.61.19 1.26.28 1.95.28h3.9c.52 0 .98-.03 1.38-.08.4-.05.74-.12 1.03-.21.29-.09.53-.2.71-.34.19-.14.33-.3.42-.48.09-.18.14-.38.14-.61 0-.16-.03-.3-.08-.43-.05-.13-.13-.24-.23-.33-.1-.09-.22-.17-.37-.22-.15-.05-.33-.08-.53-.08h-2.22c-.22 0-.42.02-.6.05-.18.03-.33.08-.44.14-.11.06-.19.14-.24.23-.05.09-.08.2-.08.33 0 .2.06.35.19.46.13.11.3.16.52.16h.63c1.07 0 2.02-.13 2.85-.4.83-.27 1.5-.66 2.02-1.18.52-.52.88-1.13 1.08-1.84.2-.71.3-1.47.3-2.28zm-4.14 1.32c-.06.26-.14.5-.24.7-.1.2-.23.38-.37.53-.15.15-.3.28-.47.38-.17.1-.35.18-.54.23-.19.05-.38.08-.57.08h-.63c-.55 0-1.02-.09-1.41-.28-.39-.19-.7-.47-.92-.85-.22-.38-.33-.83-.33-1.37 0-.53.11-.99.33-1.37.22-.38.53-.68.92-.89.39-.21.86-.31 1.41-.31h.57c.32 0 .6.03.82.08.22.05.42.12.59.21.17.09.31.2.42.34.11.14.19.29.24.46.05.17.08.35.08.55 0 .3-.05.58-.14.83zM40.24 4.07h-3.32v6.86h-2.1v-6.86h-3.32V2.21h8.74v1.86zM50.22 4.07h-3.32v6.86h-2.1v-6.86h-3.32V2.21h8.74v1.86zM54.13 4.07l-2.02 5.03-2.02-5.03h-2.29l3.24 7.64h.16l3.24-7.64h-2.31zM60.67 7.72c0-1.29-.44-2.27-1.32-2.94-.88-.67-2.02-1-3.41-1h-2.92v6.86h2.1V8.58h.82c.58 0 1.07.08 1.47.23.4.15.71.39.92.7.21.31.32.7.32 1.15 0 .4-.09.76-.28 1.08-.19.32-.47.57-.84.75.37.15.68.39.92.7.24.31.37.7.37 1.15 0 .5-.13.93-.4 1.3-.27.37-.64.66-1.12.87s-1.03.31-1.65.31h-1.47v1.86h1.61c.98 0 1.83-.17 2.55-.52.72-.35 1.28-.84 1.68-1.47.4-.63.6-1.37.6-2.23 0-.5-.1-.96-.3-1.37-.2-.41-.5-.76-.9-1.04.37-.25.66-.56.88-.93.22-.37.33-.8.33-1.29zm-4.32-.97h.82c.38 0 .7.05 1 .16s.5.28.62.52c.12.24.19.52.19.85 0 .38-.08.7-.24 1-.16.3-.42.52-.78.67h-1.61V6.75zM72.1 4.07h-2.04l-3.24 7.64h2.29l.6-1.58h3.38l.6 1.58h2.29l-3.24-7.64zm-.9 4.3l1.32-3.41 1.32 3.41h-2.64zM77.12 7.62c0-1.21-.4-2.14-1.22-2.82-.82-.67-1.92-1-3.3-1h-6.09c-.69 0-1.34.09-1.95.28-.61.19-1.17.47-1.68.85-.51.38-.93.84-1.28 1.37-.35.53-.52 1.1-.52 1.73 0 .63.17 1.2.52 1.73.35.53.77.99 1.28 1.37.51.38 1.07.66 1.68.85.61.19 1.26.28 1.95.28h3.9c.52 0 .98-.03 1.38-.08.4-.05.74-.12 1.03-.21.29-.09.53-.2.71-.34.19-.14.33-.3.42-.48.09-.18.14-.38.14-.61 0-.16-.03-.3-.08-.43-.05-.13-.13-.24-.23-.33-.1-.09-.22-.17-.37-.22-.15-.05-.33-.08-.53-.08h-2.22c-.22 0-.42.02-.6.05-.18.03-.33.08-.44.14-.11.06-.19.14-.24.23-.05.09-.08.2-.08.33 0 .2.06.35.19.46.13.11.3.16.52.16h.63c1.07 0 2.02-.13 2.85-.4.83-.27 1.5-.66 2.02-1.18.52-.52.88-1.13 1.08-1.84.2-.71.3-1.47.3-2.28zm-4.14 1.32c-.06.26-.14.5-.24.7-.1.2-.23.38-.37.53-.15.15-.3.28-.47.38-.17.1-.35.18-.54.23-.19.05-.38.08-.57.08h-.63c-.55 0-1.02-.09-1.41-.28-.39-.19-.7-.47-.92-.85-.22-.38-.33-.83-.33-1.37 0-.53.11-.99.33-1.37.22-.38.53-.68.92-.89.39-.21.86-.31 1.41-.31h.57c.32 0 .6.03.82.08.22.05.42.12.59.21.17.09.31.2.42.34.11.14.19.29.24.46.05.17.08.35.08.55 0 .3-.05.58-.14.83z"
@@ -182,7 +182,7 @@ const currentYear = computed(() => new Date().getFullYear())
               </svg>
             </div>
             <!-- Mastercard -->
-            <div class="bg-gray-800 p-3 rounded-lg flex items-center justify-center">
+            <div class="bg-surface-800 p-3 rounded-lg flex items-center justify-center">
               <svg class="w-12 h-8" viewBox="0 0 38 24">
                 <path
                   d="M34.6 10.3H3.4C1.5 10.3 0 11.9 0 13.8v6.7c0 1.9 1.5 3.4 3.4 3.4h31.2c1.9 0 3.4-1.5 3.4-3.4v-6.7c0-1.9-1.5-3.4-3.4-3.4z"
@@ -203,7 +203,7 @@ const currentYear = computed(() => new Date().getFullYear())
               </svg>
             </div>
             <!-- Bitcoin -->
-            <div class="bg-gray-800 p-3 rounded-lg flex items-center justify-center">
+            <div class="bg-surface-800 p-3 rounded-lg flex items-center justify-center">
               <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
                 <path
                   d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-12h2v2h-2v-2zm-1 4h-1.5c-.28 0-.5.22-.5.5v1c0 .28.22.5.5.5h.5v2h-1.5c-.28 0-.5.22-.5.5v1c0 .28.22.5.5.5h2.5v2h1v-2h1.5c.28 0 .5-.22.5-.5v-1c0-.28-.22-.5-.5-.5h-.5v-2h1.5c.28 0 .5-.22.5-.5v-1c0-.28-.22-.5-.5-.5h-2.5V8h-1v4zm1.5 3h.5v1h-.5v-1zm-.5-2h-.5v1h.5v-1z"
@@ -211,7 +211,7 @@ const currentYear = computed(() => new Date().getFullYear())
               </svg>
             </div>
             <!-- Visa/Card -->
-            <div class="bg-gray-800 p-3 rounded-lg flex items-center justify-center">
+            <div class="bg-surface-800 p-3 rounded-lg flex items-center justify-center">
               <svg class="w-12 h-8" fill="none" viewBox="0 0 40 25">
                 <path
                   d="M0 3.125C0 1.4 1.4 0 3.125 0h33.75C38.6 0 40 1.4 40 3.125v18.75C40 23.6 38.6 25 36.875 25H3.125C1.4 25 0 23.6 0 21.875V3.125z"
@@ -230,7 +230,7 @@ const currentYear = computed(() => new Date().getFullYear())
 
       <!-- Bottom Bar: Copyright, Links, Socials -->
       <div
-        class="flex flex-col md:flex-row justify-between items-center gap-6 mt-16 pt-8 border-t border-gray-800"
+        class="flex flex-col md:flex-row justify-between items-center gap-6 mt-16 pt-8 border-t border-surface-800"
       >
         <!-- Copyright -->
         <div class="text-sm text-center md:text-left">

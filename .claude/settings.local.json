@@ -5,7 +5,8 @@
       "Bash(npm install moment)",
       "Bash(npm install:*)",
       "Bash(npm run lint:eslint:*)",
-      "Bash(npm run lint:oxlint:*)"
+      "Bash(npm run lint:oxlint:*)",
+      "Bash(npm run *)"
     ],
     "deny": [],
     "ask": []

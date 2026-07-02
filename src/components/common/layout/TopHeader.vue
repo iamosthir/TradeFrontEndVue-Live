@@ -9,6 +9,7 @@ import Button from 'primevue/button'
 import Dropdown from 'primevue/dropdown'
 import Menu from 'primevue/menu'
 import { RouterLink } from 'vue-router'
+import ThemeSwitcher from './ThemeSwitcher.vue'
 
 // Initialize router, auth store, site settings, and i18n
 const router = useRouter()
@@ -32,6 +33,7 @@ const isMobileMenuVisible = ref(false)
 const navItems = ref([
   { label: t('common.home'), to: '/' },
   { label: t('common.packages'), to: '/packages' },
+  { label: t('common.aiTechnology'), to: '/ai-technology' },
   { label: t('common.support'), to: '/support' },
 ])
 
@@ -118,7 +120,7 @@ const userMenuItems = ref([
       authStore.clearAuth()
       router.push({ name: 'login' })
     },
-    class: 'text-red-500 hover:bg-gray-700',
+    class: 'text-red-500 hover:bg-surface-700',
   },
 ])
 
@@ -132,7 +134,7 @@ const toggleUserMenu = (event) => {
 </script>
 
 <template>
-  <nav class="bg-gray-800 text-white shadow-lg">
+  <nav class="bg-surface-800 text-white shadow-lg">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16">
         <div class="flex-shrink-0">
@@ -148,17 +150,19 @@ const toggleUserMenu = (event) => {
             v-for="item in navItems"
             :key="item.label"
             :to="item.to"
-            class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors"
+            class="text-surface-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors"
           >
             {{ item.label }}
           </router-link>
         </div>
 
         <div class="hidden md:flex items-center space-x-4">
+          <ThemeSwitcher />
+
           <router-link
             v-if="!authStore.isLoggedIn"
             to="/login"
-            class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
+            class="bg-primary-600 hover:bg-primary-700 text-on-primary px-4 py-2 rounded-md text-sm font-medium transition-colors"
           >
             {{ $t('common.login') }}
           </router-link>
@@ -166,17 +170,17 @@ const toggleUserMenu = (event) => {
           <router-link
             v-if="authStore.isLoggedIn"
             to="/live-trade"
-            class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors ml-5"
+            class="bg-primary-600 hover:bg-primary-700 text-on-primary px-4 py-2 rounded-md text-sm font-medium transition-colors ml-5"
           >
             {{ $t('common.liveTrade') }}
           </router-link>
 
           <div v-if="authStore.isLoggedIn" class="flex items-center space-x-2">
-            <span class="text-gray-300 text-sm font-medium">{{ authStore.getUserName }}</span>
+            <span class="text-surface-300 text-sm font-medium">{{ authStore.getUserName }}</span>
             <Button
               type="button"
               icon="pi pi-user"
-              class="p-button-rounded p-button-text p-button-lg text-gray-300 hover:text-white"
+              class="p-button-rounded p-button-text p-button-lg text-surface-300 hover:text-white"
               @click="toggleUserMenu"
               aria-controls="user_menu"
               aria-haspopup="true"
@@ -187,10 +191,10 @@ const toggleUserMenu = (event) => {
               :model="userMenuItems"
               :popup="true"
               :pt="{
-                root: { class: 'bg-gray-800 border-gray-700 shadow-xl' },
+                root: { class: 'bg-surface-800 border-surface-700 shadow-xl' },
                 menu: { class: 'text-white' },
-                menuitem: { class: 'hover:bg-gray-700' },
-                separator: { class: 'border-t border-gray-700 my-1' },
+                menuitem: { class: 'hover:bg-surface-700' },
+                separator: { class: 'border-t border-surface-700 my-1' },
               }"
             />
           </div>
@@ -204,12 +208,12 @@ const toggleUserMenu = (event) => {
               root: { class: 'bg-transparent border-none shadow-none w-auto' },
               input: {
                 class:
-                  'text-gray-300 hover:text-white transition-colors py-2 px-0 !pl-0 text-sm font-medium',
+                  'text-surface-300 hover:text-white transition-colors py-2 px-0 !pl-0 text-sm font-medium',
               },
-              trigger: { class: 'text-gray-300' },
-              panel: { class: 'bg-gray-800 border-gray-700 shadow-lg' },
-              item: { class: 'text-white hover:bg-gray-700' },
-              header: { class: 'bg-gray-800 border-gray-700' },
+              trigger: { class: 'text-surface-300' },
+              panel: { class: 'bg-surface-800 border-surface-700 shadow-lg' },
+              item: { class: 'text-white hover:bg-surface-700' },
+              header: { class: 'bg-surface-800 border-surface-700' },
             }"
           >
             <template #value="slotProps">
@@ -217,7 +221,7 @@ const toggleUserMenu = (event) => {
                 <i class="pi pi-globe mr-1.5"></i>
                 <span class="text-sm font-medium uppercase">{{ slotProps.value.code }}</span>
               </div>
-              <span v-else class="text-gray-300">
+              <span v-else class="text-surface-300">
                 {{ slotProps.placeholder }}
               </span>
             </template>
@@ -234,7 +238,7 @@ const toggleUserMenu = (event) => {
             icon="pi pi-bars"
             text
             rounded
-            class="text-gray-300 hover:text-white"
+            class="text-surface-300 hover:text-white"
             aria-label="Toggle menu"
             @click="isMobileMenuVisible = true"
           />
@@ -246,7 +250,7 @@ const toggleUserMenu = (event) => {
   <Sidebar
     v-model:visible="isMobileMenuVisible"
     position="right"
-    class="bg-gray-900 text-white w-full sm:w-80"
+    class="bg-surface-900 text-white w-full sm:w-80"
   >
     <div class="p-4 flex flex-col h-full">
       <h3 class="text-xl font-semibold mb-6">{{ $t('common.menu') }}</h3>
@@ -257,7 +261,7 @@ const toggleUserMenu = (event) => {
           v-for="item in navItems"
           :key="item.label"
           :to="item.to"
-          class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
+          class="text-surface-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
           @click="isMobileMenuVisible = false"
         >
           {{ item.label }}
@@ -266,21 +270,21 @@ const toggleUserMenu = (event) => {
 
       <div
         v-if="authStore.isLoggedIn"
-        class="flex flex-col space-y-3 mb-6 border-t border-gray-700 pt-6"
+        class="flex flex-col space-y-3 mb-6 border-t border-surface-700 pt-6"
       >
         <router-link
           to="/live-trade"
-          class="bg-blue-600 hover:bg-blue-700 text-white text-center px-4 py-3 rounded-md text-base font-medium transition-colors"
+          class="bg-primary-600 hover:bg-primary-700 text-on-primary text-center px-4 py-3 rounded-md text-base font-medium transition-colors"
           @click="isMobileMenuVisible = false"
         >
           {{ $t('common.liveTrade') }}
         </router-link>
 
-        <h4 class="text-sm font-bold text-gray-400">{{ $t('common.account') }}</h4>
+        <h4 class="text-sm font-bold text-surface-400">{{ $t('common.account') }}</h4>
 
         <router-link
           :to="{ name: 'user.settings' }"
-          class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
+          class="text-surface-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
           @click="isMobileMenuVisible = false"
         >
           <i :class="[userMenuItems[0].items[0].icon, 'mr-2']"></i>
@@ -288,17 +292,17 @@ const toggleUserMenu = (event) => {
         </router-link>
         <router-link
           :to="{ name: 'user.payment-settings' }"
-          class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
+          class="text-surface-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
           @click="isMobileMenuVisible = false"
         >
           <i :class="[userMenuItems[0].items[1].icon, 'mr-2']"></i>
           {{ userMenuItems[0].items[1].label }}
         </router-link>
 
-        <h4 class="text-sm font-bold text-gray-400">{{ $t('common.finance') }}</h4>
+        <h4 class="text-sm font-bold text-surface-400">{{ $t('common.finance') }}</h4>
         <router-link
           :to="{ name: 'user.deposit' }"
-          class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
+          class="text-surface-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
           @click="isMobileMenuVisible = false"
         >
           <i :class="[userMenuItems[1].items[0].icon, 'mr-2']"></i>
@@ -306,7 +310,7 @@ const toggleUserMenu = (event) => {
         </router-link>
         <router-link
           :to="{ name: 'user.withdraw' }"
-          class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
+          class="text-surface-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
           @click="isMobileMenuVisible = false"
         >
           <i :class="[userMenuItems[1].items[1].icon, 'mr-2']"></i>
@@ -315,7 +319,7 @@ const toggleUserMenu = (event) => {
 
         <a
           href="#"
-          class="text-red-400 hover:text-red-300 px-3 py-2 rounded-md text-base font-medium transition-colors border-t border-gray-700 mt-3 pt-3"
+          class="text-red-400 hover:text-red-300 px-3 py-2 rounded-md text-base font-medium transition-colors border-t border-surface-700 mt-3 pt-3"
           @click.prevent="
             () => {
               authStore.clearAuth()
@@ -328,23 +332,25 @@ const toggleUserMenu = (event) => {
         </a>
       </div>
 
-      <div class="flex flex-col space-y-3 mt-auto border-t border-gray-700 pt-6">
+      <div class="flex flex-col space-y-3 mt-auto border-t border-surface-700 pt-6">
         <template v-if="!authStore.isLoggedIn">
           <router-link
             to="/login"
-            class="bg-gray-800 hover:bg-gray-700 text-white text-center px-4 py-3 rounded-md text-sm font-medium transition-colors"
+            class="bg-surface-800 hover:bg-surface-700 text-white text-center px-4 py-3 rounded-md text-sm font-medium transition-colors"
             @click="isMobileMenuVisible = false"
           >
             {{ $t('common.signIn') }}
           </router-link>
           <router-link
             to="/login"
-            class="bg-green-600 hover:bg-green-700 text-white text-center px-4 py-3 rounded-md text-sm font-medium transition-colors"
+            class="bg-primary-600 hover:bg-primary-700 text-on-primary text-center px-4 py-3 rounded-md text-sm font-medium transition-colors"
             @click="isMobileMenuVisible = false"
           >
             {{ $t('common.signUp') }}
           </router-link>
         </template>
+
+        <ThemeSwitcher inline />
 
         <Dropdown
           v-model="selectedLanguage"
@@ -352,12 +358,12 @@ const toggleUserMenu = (event) => {
           optionLabel="name"
           placeholder="Select Language"
           :pt="{
-            root: { class: 'w-full bg-gray-800 border-gray-700 rounded-md' },
-            input: { class: 'text-gray-300 py-3 px-4' },
-            trigger: { class: 'text-gray-300' },
-            panel: { class: 'bg-gray-800 border-gray-700' },
-            item: { class: 'text-white hover:bg-gray-700' },
-            header: { class: 'bg-gray-800 border-gray-700' },
+            root: { class: 'w-full bg-surface-800 border-surface-700 rounded-md' },
+            input: { class: 'text-surface-300 py-3 px-4' },
+            trigger: { class: 'text-surface-300' },
+            panel: { class: 'bg-surface-800 border-surface-700' },
+            item: { class: 'text-white hover:bg-surface-700' },
+            header: { class: 'bg-surface-800 border-surface-700' },
           }"
         >
           <template #value="slotProps">
@@ -365,7 +371,7 @@ const toggleUserMenu = (event) => {
               <i class="pi pi-globe mr-1.5"></i>
               <span class="text-sm font-medium uppercase">{{ slotProps.value.name }}</span>
             </div>
-            <span v-else class="flex items-center justify-center text-gray-300">
+            <span v-else class="flex items-center justify-center text-surface-300">
               {{ slotProps.placeholder }}
             </span>
           </template>

@@ -181,7 +181,7 @@ const submitDeposit = async () => {
     <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
       <div>
         <h1 class="text-3xl font-bold text-white">{{ t('userDeposit.title') || 'Deposit Funds' }}</h1>
-        <p class="text-sm text-gray-400 mt-1">
+        <p class="text-sm text-surface-400 mt-1">
           Add funds to your trading account in just a few steps
         </p>
       </div>
@@ -190,30 +190,30 @@ const submitDeposit = async () => {
       <div class="flex items-center gap-2">
         <div
           class="flex items-center gap-2 px-3 py-2 rounded-lg transition-all"
-          :class="step === 1 ? 'bg-blue-600/20 ring-1 ring-blue-500' : 'bg-gray-800/60'"
+          :class="step === 1 ? 'bg-primary-600/20 ring-1 ring-primary-500' : 'bg-surface-800/60'"
         >
           <span
             class="w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold"
-            :class="step === 1 ? 'bg-blue-500 text-white' : 'bg-gray-600 text-gray-300'"
+            :class="step === 1 ? 'bg-primary-500 text-on-primary' : 'bg-surface-600 text-surface-300'"
           >
             1
           </span>
-          <span class="text-sm" :class="step === 1 ? 'text-white font-medium' : 'text-gray-400'">
+          <span class="text-sm" :class="step === 1 ? 'text-white font-medium' : 'text-surface-400'">
             Method
           </span>
         </div>
-        <i class="pi pi-angle-right text-gray-500"></i>
+        <i class="pi pi-angle-right text-surface-500"></i>
         <div
           class="flex items-center gap-2 px-3 py-2 rounded-lg transition-all"
-          :class="step === 2 ? 'bg-blue-600/20 ring-1 ring-blue-500' : 'bg-gray-800/60'"
+          :class="step === 2 ? 'bg-primary-600/20 ring-1 ring-primary-500' : 'bg-surface-800/60'"
         >
           <span
             class="w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold"
-            :class="step === 2 ? 'bg-blue-500 text-white' : 'bg-gray-600 text-gray-300'"
+            :class="step === 2 ? 'bg-primary-500 text-on-primary' : 'bg-surface-600 text-surface-300'"
           >
             2
           </span>
-          <span class="text-sm" :class="step === 2 ? 'text-white font-medium' : 'text-gray-400'">
+          <span class="text-sm" :class="step === 2 ? 'text-white font-medium' : 'text-surface-400'">
             Details
           </span>
         </div>
@@ -226,7 +226,7 @@ const submitDeposit = async () => {
         <h2 class="text-xl font-semibold text-white">
           {{ t('userDeposit.selectPaymentMethod') || 'Select a Payment Method' }}
         </h2>
-        <span v-if="paymentMethods.length" class="text-xs text-gray-400">
+        <span v-if="paymentMethods.length" class="text-xs text-surface-400">
           {{ paymentMethods.length }} method{{ paymentMethods.length === 1 ? '' : 's' }} available
         </span>
       </div>
@@ -236,7 +236,7 @@ const submitDeposit = async () => {
         <div
           v-for="n in 3"
           :key="n"
-          class="h-40 rounded-2xl bg-gray-800/60 animate-pulse border border-gray-700"
+          class="h-40 rounded-2xl bg-surface-800/60 animate-pulse border border-surface-700"
         ></div>
       </div>
 
@@ -259,21 +259,21 @@ const submitDeposit = async () => {
           class="group relative text-start p-5 rounded-2xl border-2 transition-all duration-200 overflow-hidden"
           :class="
             selectedMethod?.id === method.id
-              ? 'border-blue-500 bg-gradient-to-br from-blue-600/20 to-purple-600/10 shadow-lg shadow-blue-500/20'
-              : 'border-gray-700 bg-gray-800/60 hover:border-blue-400/60 hover:bg-gray-800'
+              ? 'border-primary-500 bg-gradient-to-br from-primary-600/20 to-primary-600/10 shadow-lg shadow-primary-500/20'
+              : 'border-surface-700 bg-surface-800/60 hover:border-primary-400/60 hover:bg-surface-800'
           "
         >
           <!-- Selected check -->
           <div
             v-if="selectedMethod?.id === method.id"
-            class="absolute top-3 end-3 w-7 h-7 rounded-full bg-blue-500 flex items-center justify-center shadow-lg"
+            class="absolute top-3 end-3 w-7 h-7 rounded-full bg-primary-500 flex items-center justify-center shadow-lg"
           >
             <i class="pi pi-check text-white text-xs font-bold"></i>
           </div>
 
           <!-- Logo -->
           <div
-            class="w-16 h-16 rounded-xl bg-gray-900/70 ring-1 ring-gray-700 flex items-center justify-center overflow-hidden mb-4"
+            class="w-16 h-16 rounded-xl bg-surface-900/70 ring-1 ring-surface-700 flex items-center justify-center overflow-hidden mb-4"
           >
             <img
               v-if="method.icon_url"
@@ -282,11 +282,11 @@ const submitDeposit = async () => {
               class="w-full h-full object-cover"
               @error="(e) => (e.target.style.display = 'none')"
             />
-            <i v-else class="pi pi-wallet text-2xl text-blue-400"></i>
+            <i v-else class="pi pi-wallet text-2xl text-primary-400"></i>
           </div>
 
           <h3 class="text-lg font-semibold text-white">{{ method.label }}</h3>
-          <p class="text-xs text-gray-400 mt-1 uppercase tracking-wide">{{ method.slug }}</p>
+          <p class="text-xs text-surface-400 mt-1 uppercase tracking-wide">{{ method.slug }}</p>
         </button>
       </div>
 
@@ -301,8 +301,8 @@ const submitDeposit = async () => {
           class="px-8 py-3 font-semibold"
           :class="
             selectedMethod
-              ? 'bg-gradient-to-r from-blue-600 to-purple-600 border-0 hover:opacity-90'
-              : 'bg-gray-700 border-gray-700 opacity-50'
+              ? 'bg-gradient-to-r from-primary-600 to-primary-600 border-0 hover:opacity-90'
+              : 'bg-surface-700 border-surface-700 opacity-50'
           "
         />
       </div>
@@ -312,20 +312,20 @@ const submitDeposit = async () => {
     <section v-else id="deposit-details" class="space-y-6">
       <!-- Selected Method Wide Box -->
       <div
-        class="relative overflow-hidden rounded-2xl border border-gray-700 bg-gradient-to-br from-gray-800 via-gray-800/80 to-gray-900 p-6 sm:p-8"
+        class="relative overflow-hidden rounded-2xl border border-surface-700 bg-gradient-to-br from-surface-800 via-surface-800/80 to-surface-900 p-6 sm:p-8"
       >
         <!-- Decorative gradient blob -->
         <div
-          class="absolute -top-20 -end-20 w-64 h-64 rounded-full bg-blue-500/10 blur-3xl pointer-events-none"
+          class="absolute -top-20 -end-20 w-64 h-64 rounded-full bg-primary-500/10 blur-3xl pointer-events-none"
         ></div>
         <div
-          class="absolute -bottom-20 -start-20 w-64 h-64 rounded-full bg-purple-500/10 blur-3xl pointer-events-none"
+          class="absolute -bottom-20 -start-20 w-64 h-64 rounded-full bg-primary-500/10 blur-3xl pointer-events-none"
         ></div>
 
         <div class="relative flex flex-col sm:flex-row gap-6 items-start">
           <!-- Logo -->
           <div
-            class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-2xl bg-gray-900 ring-1 ring-gray-700 overflow-hidden flex items-center justify-center"
+            class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-2xl bg-surface-900 ring-1 ring-surface-700 overflow-hidden flex items-center justify-center"
           >
             <img
               v-if="selectedMethod.icon_url"
@@ -333,7 +333,7 @@ const submitDeposit = async () => {
               :alt="selectedMethod.label"
               class="w-full h-full object-cover"
             />
-            <i v-else class="pi pi-wallet text-3xl text-blue-400"></i>
+            <i v-else class="pi pi-wallet text-3xl text-primary-400"></i>
           </div>
 
           <!-- Title + meta -->
@@ -341,7 +341,7 @@ const submitDeposit = async () => {
             <div class="flex items-start justify-between gap-3 flex-wrap">
               <div>
                 <h2 class="text-2xl font-bold text-white">{{ selectedMethod.label }}</h2>
-                <p class="text-xs text-gray-400 mt-1 uppercase tracking-wider">
+                <p class="text-xs text-surface-400 mt-1 uppercase tracking-wider">
                   {{ selectedMethod.slug }}
                 </p>
               </div>
@@ -349,18 +349,18 @@ const submitDeposit = async () => {
                 label="Change"
                 icon="pi pi-arrow-left"
                 @click="goBack"
-                class="p-button-text p-button-sm text-gray-300 hover:text-white"
+                class="p-button-text p-button-sm text-surface-300 hover:text-white"
               />
             </div>
 
             <!-- Instructions -->
             <div
               v-if="selectedMethod.instructions"
-              class="mt-4 p-4 bg-blue-900/20 border border-blue-500/30 rounded-lg"
+              class="mt-4 p-4 bg-primary-900/20 border border-primary-500/30 rounded-lg"
             >
               <div class="flex items-start gap-3">
-                <i class="pi pi-info-circle text-blue-400 mt-0.5"></i>
-                <div class="text-sm text-gray-200 whitespace-pre-line">
+                <i class="pi pi-info-circle text-primary-400 mt-0.5"></i>
+                <div class="text-sm text-surface-200 whitespace-pre-line">
                   {{ selectedMethod.instructions }}
                 </div>
               </div>
@@ -374,15 +374,15 @@ const submitDeposit = async () => {
               <div
                 v-for="field in selectedMethod.fields"
                 :key="field.key"
-                class="p-3 bg-gray-900/60 rounded-lg border border-gray-700/70"
+                class="p-3 bg-surface-900/60 rounded-lg border border-surface-700/70"
               >
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-surface-400">
                   {{ field.label }}
                 </div>
                 <div class="mt-1 flex items-center gap-2">
                   <span
                     class="font-mono text-sm text-white break-all flex-1"
-                    :class="!field.value && 'text-gray-500 font-sans italic'"
+                    :class="!field.value && 'text-surface-500 font-sans italic'"
                   >
                     {{ field.value || field.placeholder || '—' }}
                   </span>
@@ -390,7 +390,7 @@ const submitDeposit = async () => {
                     v-if="field.value"
                     type="button"
                     @click="copyToClipboard(field.value)"
-                    class="shrink-0 w-8 h-8 rounded-md bg-gray-800 hover:bg-blue-600 text-gray-300 hover:text-white flex items-center justify-center transition-colors"
+                    class="shrink-0 w-8 h-8 rounded-md bg-surface-800 hover:bg-primary-600 text-surface-300 hover:text-on-primary flex items-center justify-center transition-colors"
                     title="Copy"
                   >
                     <i class="pi pi-copy text-xs"></i>
@@ -414,16 +414,16 @@ const submitDeposit = async () => {
       </div>
 
       <!-- Submit Form -->
-      <div class="rounded-2xl border border-gray-700 bg-gray-800/60 p-6 sm:p-8">
+      <div class="rounded-2xl border border-surface-700 bg-surface-800/60 p-6 sm:p-8">
         <h3 class="text-lg font-semibold text-white mb-5 flex items-center gap-2">
-          <i class="pi pi-pencil text-blue-400"></i>
+          <i class="pi pi-pencil text-primary-400"></i>
           Submit Deposit Request
         </h3>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           <!-- Amount -->
           <div class="md:col-span-2">
-            <label class="text-sm font-medium mb-2 block text-gray-300">
+            <label class="text-sm font-medium mb-2 block text-surface-300">
               Amount <span class="text-red-400">*</span>
             </label>
             <InputNumber
@@ -434,36 +434,36 @@ const submitDeposit = async () => {
               placeholder="Enter amount to deposit"
               class="w-full"
               :pt="{
-                input: { class: 'bg-gray-900 border-gray-600 text-white w-full text-lg font-semibold' },
+                input: { class: 'bg-surface-900 border-surface-600 text-white w-full text-lg font-semibold' },
               }"
             />
           </div>
 
           <!-- Transaction ID -->
           <div class="md:col-span-2">
-            <label class="text-sm font-medium mb-2 block text-gray-300">
-              Transaction ID <span class="text-gray-500 text-xs">(optional)</span>
+            <label class="text-sm font-medium mb-2 block text-surface-300">
+              Transaction ID <span class="text-surface-500 text-xs">(optional)</span>
             </label>
             <InputText
               v-model="depositForm.txn_id"
               placeholder="e.g. TX0xabc123..."
-              class="w-full bg-gray-900 border-gray-600 text-white"
+              class="w-full bg-surface-900 border-surface-600 text-white"
               maxlength="255"
             />
           </div>
 
           <!-- Payment Proof -->
           <div class="md:col-span-2">
-            <label class="text-sm font-medium mb-2 block text-gray-300">
+            <label class="text-sm font-medium mb-2 block text-surface-300">
               Payment Proof <span class="text-red-400">*</span>
             </label>
-            <p class="text-xs text-gray-500 mb-3">
+            <p class="text-xs text-surface-500 mb-3">
               Upload your receipt — JPG, JPEG, PNG, or PDF (max 5MB)
             </p>
 
             <div
               v-if="!depositForm.payment_proof"
-              class="border-2 border-dashed border-gray-600 hover:border-blue-500 transition-colors rounded-xl p-6 text-center"
+              class="border-2 border-dashed border-surface-600 hover:border-primary-500 transition-colors rounded-xl p-6 text-center"
             >
               <FileUpload
                 mode="basic"
@@ -476,11 +476,11 @@ const submitDeposit = async () => {
                 :pt="{
                   chooseButton: {
                     class:
-                      'bg-gradient-to-r from-blue-600 to-purple-600 border-0 text-white px-6 py-2 font-semibold',
+                      'bg-gradient-to-r from-primary-600 to-primary-600 border-0 text-on-primary px-6 py-2 font-semibold',
                   },
                 }"
               />
-              <p class="text-xs text-gray-500 mt-3">or drop your file in this area</p>
+              <p class="text-xs text-surface-500 mt-3">or drop your file in this area</p>
             </div>
 
             <div
@@ -495,7 +495,7 @@ const submitDeposit = async () => {
                 </div>
                 <div class="min-w-0">
                   <p class="text-sm font-medium text-white truncate">{{ fileLabel }}</p>
-                  <p class="text-xs text-gray-400">
+                  <p class="text-xs text-surface-400">
                     {{ Math.round((depositForm.payment_proof.size / 1024) * 10) / 10 }} KB
                   </p>
                 </div>
@@ -516,7 +516,7 @@ const submitDeposit = async () => {
             label="Back"
             icon="pi pi-arrow-left"
             @click="goBack"
-            class="p-button-outlined text-gray-300 border-gray-600"
+            class="p-button-outlined text-surface-300 border-surface-600"
           />
           <Button
             label="Submit Deposit"
@@ -528,8 +528,8 @@ const submitDeposit = async () => {
             class="px-8 py-3 font-semibold"
             :class="
               canSubmit && !submitting
-                ? 'bg-gradient-to-r from-green-500 to-emerald-600 border-0 hover:opacity-90'
-                : 'bg-gray-700 border-gray-700 opacity-60'
+                ? 'bg-gradient-to-r from-primary-500 to-primary-600 border-0 hover:opacity-90'
+                : 'bg-surface-700 border-surface-700 opacity-60'
             "
           />
         </div>

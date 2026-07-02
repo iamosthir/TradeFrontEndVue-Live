@@ -98,31 +98,31 @@ const handleManage = (row) => {
   <div class="w-full">
     <!-- Top heading (Arabic like in screenshot) -->
     <div class="flex items-center justify-between">
-      <h2 class="text-xl font-semibold text-gray-200">{{ $t('subTrade.title') }}</h2>
+      <h2 class="text-xl font-semibold text-surface-200">{{ $t('subTrade.title') }}</h2>
     </div>
 
     <!-- Account Manager Card -->
     <section
-      class="bg-gray-800/80 rounded-xl shadow-lg p-6 md:p-8 flex flex-col md:flex-row md:items-center md:justify-between"
+      class="bg-surface-800/80 rounded-xl shadow-lg p-6 md:p-8 flex flex-col md:flex-row md:items-center md:justify-between"
     >
       <div class="max-w-3xl">
         <h1 class="text-2xl md:text-3xl font-bold mb-3 text-white">
           {{ $t('subTrade.accountManager') }}
         </h1>
-        <p class="text-gray-300 mb-2">{{ $t('subTrade.noTime') }}</p>
-        <p class="text-gray-400 mb-2">
+        <p class="text-surface-300 mb-2">{{ $t('subTrade.noTime') }}</p>
+        <p class="text-surface-400 mb-2">
           {{ $t('subTrade.serviceDesc') }}
         </p>
-        <p class="text-gray-500 text-sm mb-1">{{ $t('subTrade.termsApply') }}</p>
-        <p class="text-gray-500 text-sm">
+        <p class="text-surface-500 text-sm mb-1">{{ $t('subTrade.termsApply') }}</p>
+        <p class="text-surface-500 text-sm">
           {{ $t('subTrade.contactUs') }}
-          <span class="text-blue-400">contact@mashreqsecurities.net</span>
+          <span class="text-primary-400">contact@mashreqsecurities.net</span>
         </p>
 
         <div class="flex flex-wrap gap-4 mt-6">
           <Button
             :label="$t('subTrade.subscribeNow')"
-            class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2 rounded-lg"
+            class="bg-primary-600 hover:bg-primary-700 text-on-primary font-semibold px-5 py-2 rounded-lg"
             @click="handleSubscribe"
           />
           <Button
@@ -135,26 +135,26 @@ const handleManage = (row) => {
     </section>
 
     <!-- MT4 List Card -->
-    <section class="bg-gray-800/80 rounded-xl shadow-lg p-6 md:p-8">
+    <section class="bg-surface-800/80 rounded-xl shadow-lg p-6 md:p-8">
       <!-- Header row -->
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
         <div>
           <h2 class="text-xl font-semibold text-white mb-1">{{ $t('subTrade.myMT4List') }}</h2>
-          <p class="text-sm text-gray-400">
+          <p class="text-sm text-surface-400">
             {{ $t('subTrade.viewManage') }}
           </p>
         </div>
 
         <!-- Search -->
         <div class="flex items-center gap-2">
-          <span class="text-sm text-gray-400 mr-2 hidden md:inline-block"
+          <span class="text-sm text-surface-400 mr-2 hidden md:inline-block"
             >{{ $t('subTrade.search') }}:</span
           >
           <span class="p-input-icon-left w-full md:w-64">
             <InputText
               v-model="search"
               :placeholder="$t('subTrade.searchAccounts')"
-              class="w-full bg-gray-900 border-gray-700 text-gray-100"
+              class="w-full bg-surface-900 border-surface-700 text-surface-100"
             />
           </span>
         </div>

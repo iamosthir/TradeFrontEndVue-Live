@@ -5,6 +5,38 @@
 @layer base {
   :root {
     --bg-success: #57b846;
+
+    /* Default brand palette (Blue). The theme store overrides these on <html>
+       at runtime; these values are the fallback before JS runs. RGB channels
+       (space-separated) so Tailwind opacity modifiers work. */
+    --color-primary-50: 239 246 255;
+    --color-primary-100: 219 234 254;
+    --color-primary-200: 191 219 254;
+    --color-primary-300: 147 197 253;
+    --color-primary-400: 96 165 250;
+    --color-primary-500: 59 130 246;
+    --color-primary-600: 37 99 235;
+    --color-primary-700: 29 78 216;
+    --color-primary-800: 30 64 175;
+    --color-primary-900: 30 58 138;
+    --color-primary-950: 23 37 84;
+
+    /* Text color on top of a primary fill (default white). */
+    --color-on-primary: 255 255 255;
+
+    /* Default surface ramp (Blue -> slate). The theme store overrides these on
+       <html> at runtime; these are the fallback before JS runs. */
+    --color-surface-50: 248 250 252;
+    --color-surface-100: 241 245 249;
+    --color-surface-200: 226 232 240;
+    --color-surface-300: 203 213 225;
+    --color-surface-400: 148 163 184;
+    --color-surface-500: 100 116 139;
+    --color-surface-600: 71 85 105;
+    --color-surface-700: 51 65 85;
+    --color-surface-800: 30 41 59;
+    --color-surface-900: 15 23 42;
+    --color-surface-950: 2 6 23;
   }
 
   html,
@@ -13,7 +45,7 @@
   }
 
   body {
-    @apply bg-gray-900 text-gray-100;
+    @apply bg-surface-900 text-surface-100;
   }
 }
 
@@ -29,7 +61,7 @@
   padding-right: 0 !important;
 }
 :deep(.p-dropdown .p-dropdown-label.p-placeholder) {
-  color: #d1d5db; /* text-gray-300 */
+  color: #d1d5db; /* text-surface-300 */
 }
 :deep(.p-dropdown:not(.p-disabled):hover .p-dropdown-label) {
   color: #ffffff; /* hover:text-white */

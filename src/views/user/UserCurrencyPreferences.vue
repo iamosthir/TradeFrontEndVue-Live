@@ -84,21 +84,21 @@ const resetToDefaults = () => {
       <Button
         label="Reset to Defaults"
         @click="resetToDefaults"
-        class="p-button-text text-gray-400 hover:text-white"
+        class="p-button-text text-surface-400 hover:text-white"
         icon="pi pi-refresh"
       />
     </div>
 
     <!-- Currency Settings -->
-    <section class="mb-8 p-6 bg-gray-700/50 rounded-lg">
+    <section class="mb-8 p-6 bg-surface-700/50 rounded-lg">
       <h2 class="text-xl font-semibold mb-1">Currency Settings</h2>
-      <p class="text-gray-400 text-sm mb-6">
+      <p class="text-surface-400 text-sm mb-6">
         Choose your preferred currency for displaying prices and account balances.
       </p>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="flex flex-col">
-          <label for="currency" class="text-sm font-medium mb-2 text-gray-300">Base Currency</label>
+          <label for="currency" class="text-sm font-medium mb-2 text-surface-300">Base Currency</label>
           <Dropdown
             id="currency"
             v-model="preferences.baseCurrency"
@@ -107,9 +107,9 @@ const resetToDefaults = () => {
             placeholder="Select Currency"
             class="w-full"
             :pt="{
-              root: { class: 'bg-gray-800 border-gray-600' },
+              root: { class: 'bg-surface-800 border-surface-600' },
               input: { class: 'text-white' },
-              trigger: { class: 'text-gray-300' },
+              trigger: { class: 'text-surface-300' },
             }"
           >
             <template #value="slotProps">
@@ -128,10 +128,10 @@ const resetToDefaults = () => {
         </div>
 
         <div class="flex flex-col">
-          <label class="text-sm font-medium mb-2 text-gray-300">Preview</label>
-          <div class="bg-gray-800 border border-gray-600 rounded p-3 flex items-center">
+          <label class="text-sm font-medium mb-2 text-surface-300">Preview</label>
+          <div class="bg-surface-800 border border-surface-600 rounded p-3 flex items-center">
             <div>
-              <p class="text-sm text-gray-400">Sample Amount:</p>
+              <p class="text-sm text-surface-400">Sample Amount:</p>
               <p class="text-xl font-bold text-white">
                 {{ preferences.baseCurrency.symbol }}12,345.67
               </p>
@@ -142,14 +142,14 @@ const resetToDefaults = () => {
     </section>
 
     <!-- Timezone Settings -->
-    <section class="mb-8 p-6 bg-gray-700/50 rounded-lg">
+    <section class="mb-8 p-6 bg-surface-700/50 rounded-lg">
       <h2 class="text-xl font-semibold mb-1">Timezone Settings</h2>
-      <p class="text-gray-400 text-sm mb-6">
+      <p class="text-surface-400 text-sm mb-6">
         Set your local timezone for accurate time displays throughout the platform.
       </p>
 
       <div class="flex flex-col">
-        <label for="timezone" class="text-sm font-medium mb-2 text-gray-300">Timezone</label>
+        <label for="timezone" class="text-sm font-medium mb-2 text-surface-300">Timezone</label>
         <Dropdown
           id="timezone"
           v-model="preferences.timezone"
@@ -159,18 +159,18 @@ const resetToDefaults = () => {
           filter
           class="w-full"
           :pt="{
-            root: { class: 'bg-gray-800 border-gray-600' },
+            root: { class: 'bg-surface-800 border-surface-600' },
             input: { class: 'text-white' },
-            trigger: { class: 'text-gray-300' },
+            trigger: { class: 'text-surface-300' },
           }"
         />
       </div>
     </section>
 
     <!-- Date Format Settings -->
-    <section class="mb-8 p-6 bg-gray-700/50 rounded-lg">
+    <section class="mb-8 p-6 bg-surface-700/50 rounded-lg">
       <h2 class="text-xl font-semibold mb-1">Date Format</h2>
-      <p class="text-gray-400 text-sm mb-6">
+      <p class="text-surface-400 text-sm mb-6">
         Choose how dates should be displayed across the platform.
       </p>
 
@@ -178,7 +178,7 @@ const resetToDefaults = () => {
         <div
           v-for="format in dateFormats"
           :key="format.value"
-          class="flex items-center justify-between p-3 bg-gray-800/50 rounded hover:bg-gray-800 cursor-pointer"
+          class="flex items-center justify-between p-3 bg-surface-800/50 rounded hover:bg-surface-800 cursor-pointer"
           @click="preferences.dateFormat = format.value"
         >
           <div class="flex items-center">
@@ -193,15 +193,15 @@ const resetToDefaults = () => {
               <span class="font-medium">{{ format.label }}</span>
             </label>
           </div>
-          <span class="text-gray-400 text-sm">Example: {{ format.example }}</span>
+          <span class="text-surface-400 text-sm">Example: {{ format.example }}</span>
         </div>
       </div>
     </section>
 
     <!-- Number Format Settings -->
-    <section class="mb-8 p-6 bg-gray-700/50 rounded-lg">
+    <section class="mb-8 p-6 bg-surface-700/50 rounded-lg">
       <h2 class="text-xl font-semibold mb-1">Number Format</h2>
-      <p class="text-gray-400 text-sm mb-6">
+      <p class="text-surface-400 text-sm mb-6">
         Choose how numbers and decimal points should be displayed.
       </p>
 
@@ -209,7 +209,7 @@ const resetToDefaults = () => {
         <div
           v-for="format in numberFormats"
           :key="format.value"
-          class="flex items-center p-3 bg-gray-800/50 rounded hover:bg-gray-800 cursor-pointer"
+          class="flex items-center p-3 bg-surface-800/50 rounded hover:bg-surface-800 cursor-pointer"
           @click="preferences.numberFormat = format.value"
         >
           <RadioButton
@@ -226,11 +226,11 @@ const resetToDefaults = () => {
       </div>
     </section>
 
-    <div class="flex justify-end pt-4 border-t border-gray-700">
+    <div class="flex justify-end pt-4 border-t border-surface-700">
       <Button
         label="Save Preferences"
         @click="savePreferences"
-        class="bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+        class="bg-primary-600 hover:bg-primary-700 text-on-primary font-semibold"
         icon="pi pi-check"
       />
     </div>

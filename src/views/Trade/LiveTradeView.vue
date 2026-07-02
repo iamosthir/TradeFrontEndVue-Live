@@ -44,7 +44,7 @@ const statsCards = computed(() => {
     {
       name: t('trade.balance'),
       price: `$${userData.user_balance.toFixed(2)}`,
-      gradient: 'from-blue-500 to-blue-600',
+      gradient: 'from-primary-500 to-primary-600',
       icon: 'pi pi-wallet',
     },
     {
@@ -56,27 +56,27 @@ const statsCards = computed(() => {
     {
       name: t('trade.freeMargin'),
       price: `$${userData.free_margin.toFixed(2)}`,
-      gradient: 'from-gray-500 to-gray-600',
+      gradient: 'from-surface-500 to-surface-600',
       icon: 'pi pi-money-bill',
     },
     {
       name: t('trade.activePL'),
       price: `$${activePL.toFixed(2)}`,
-      gradient: 'from-purple-500 to-purple-600',
+      gradient: 'from-primary-500 to-primary-600',
       icon: 'pi pi-chart-line',
       priceColor: activePL > 0 ? 'text-green-400' : activePL < 0 ? 'text-red-400' : 'text-white',
     },
     {
       name: t('trade.closedPL'),
       price: `$${closedPL.toFixed(2)}`,
-      gradient: 'from-green-500 to-emerald-500',
+      gradient: 'from-primary-500 to-primary-600',
       icon: 'pi pi-check-circle',
       priceColor: closedPL > 0 ? 'text-green-400' : closedPL < 0 ? 'text-red-400' : 'text-white',
     },
     {
       name: t('trade.usedMargin'),
       price: `$${userData.used_margin.toFixed(2)}`,
-      gradient: 'from-pink-500 to-rose-500',
+      gradient: 'from-primary-500 to-rose-500',
       icon: 'pi pi-percentage',
     },
     {
@@ -85,7 +85,7 @@ const statsCards = computed(() => {
         userData.used_margin > 0
           ? `${((userData.user_balance / userData.used_margin) * 100).toFixed(1)}%`
           : '0%',
-      gradient: 'from-cyan-500 to-blue-500',
+      gradient: 'from-primary-500 to-primary-500',
       icon: 'pi pi-shield',
     },
   ]
@@ -99,14 +99,14 @@ const statsCards = computed(() => {
   <!-- Show actual content when loaded -->
   <div
     v-else
-    class="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 p-4 md:p-6 overflow-x-hidden"
+    class="min-h-screen bg-gradient-to-br from-surface-900 via-surface-800 to-surface-900 p-4 md:p-6 overflow-x-hidden"
   >
     <div class="max-w-[1800px] mx-auto w-full">
       <!-- Verification Alert -->
       <Message
         v-if="showKycAlert"
         :severity="isUnderReview ? 'info' : 'warn'"
-        :class="['mb-6 border-l-4', isUnderReview ? 'border-blue-500' : 'border-yellow-500']"
+        :class="['mb-6 border-l-4', isUnderReview ? 'border-primary-500' : 'border-yellow-500']"
         :closable="false"
       >
         <div class="flex items-center">
@@ -131,7 +131,7 @@ const statsCards = computed(() => {
                   to="/user/kyc"
                   :class="[
                     'font-semibold underline ml-1',
-                    isUnderReview ? 'hover:text-blue-300' : 'hover:text-yellow-300',
+                    isUnderReview ? 'hover:text-primary-300' : 'hover:text-yellow-300',
                   ]"
                 >
                   {{ $t('trade.checkStatusHere') }}
@@ -159,7 +159,7 @@ const statsCards = computed(() => {
             <!-- Open Stats Button -->
             <button
               @click="showStatsDialog = true"
-              class="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold py-3 px-6 rounded-xl shadow-lg transition-all duration-300 flex items-center justify-center gap-2 hover:shadow-purple-500/50"
+              class="w-full bg-gradient-to-r from-primary-600 to-primary-600 hover:from-primary-700 hover:to-primary-700 text-on-primary font-semibold py-3 px-6 rounded-xl shadow-lg transition-all duration-300 flex items-center justify-center gap-2 hover:shadow-primary-500/50"
             >
               <i class="pi pi-chart-bar text-lg"></i>
               <span>{{ $t('trade.stats') || 'Open Stats' }}</span>
@@ -168,7 +168,7 @@ const statsCards = computed(() => {
             <!-- Search Symbol Button -->
             <button
               @click="showTradingDialog = true"
-              class="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-semibold py-3 px-6 rounded-xl shadow-lg transition-all duration-300 flex items-center justify-center gap-2 hover:shadow-blue-500/50"
+              class="w-full bg-gradient-to-r from-primary-600 to-primary-600 hover:from-primary-700 hover:to-primary-700 text-on-primary font-semibold py-3 px-6 rounded-xl shadow-lg transition-all duration-300 flex items-center justify-center gap-2 hover:shadow-primary-500/50"
             >
               <i class="pi pi-search text-lg"></i>
               <span>{{ $t('trade.searchSymbol') || 'Search Symbol...' }}</span>
@@ -180,7 +180,7 @@ const statsCards = computed(() => {
             <div
               v-for="(stat, index) in statsCards"
               :key="stat.name"
-              class="group relative bg-gray-800/50 backdrop-blur-lg border border-gray-700 rounded-2xl p-5 hover:border-gray-600 transition-all duration-300 hover:scale-105 overflow-hidden"
+              class="group relative bg-surface-800/50 backdrop-blur-lg border border-surface-700 rounded-2xl p-5 hover:border-surface-600 transition-all duration-300 hover:scale-105 overflow-hidden"
               :style="{ animationDelay: `${index * 50}ms` }"
             >
               <!-- Gradient Background on Hover -->
@@ -192,7 +192,7 @@ const statsCards = computed(() => {
               <!-- Content -->
               <div class="relative z-10">
                 <div class="flex items-center justify-between mb-3">
-                  <span class="text-gray-400 text-sm font-medium">{{ stat.name }}</span>
+                  <span class="text-surface-400 text-sm font-medium">{{ stat.name }}</span>
                   <div
                     class="w-10 h-10 rounded-lg bg-gradient-to-br flex items-center justify-center transform group-hover:rotate-12 transition-transform"
                     :class="stat.gradient"
@@ -209,7 +209,7 @@ const statsCards = computed(() => {
 
                 <!-- Mini Sparkline SVG -->
                 <svg
-                  class="absolute bottom-3 right-3 w-20 h-8 text-gray-600 group-hover:text-gray-500 transition-colors opacity-30"
+                  class="absolute bottom-3 right-3 w-20 h-8 text-surface-600 group-hover:text-surface-500 transition-colors opacity-30"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 100 40"
@@ -225,22 +225,22 @@ const statsCards = computed(() => {
 
           <!-- Trading Chart -->
           <div
-            class="bg-gray-800/50 backdrop-blur-lg border border-gray-700 rounded-2xl p-1 md:p-6 shadow-xl"
+            class="bg-surface-800/50 backdrop-blur-lg border border-surface-700 rounded-2xl p-1 md:p-6 shadow-xl"
           >
             <div class="flex items-center justify-between mb-4">
               <h2 class="text-xl font-bold text-white flex items-center">
-                <i class="pi pi-chart-line mr-2 text-blue-400"></i>
+                <i class="pi pi-chart-line mr-2 text-primary-400"></i>
                 {{ $t('trade.liveTradingChart') }}
               </h2>
             </div>
-            <div class="bg-gray-800 rounded-xl overflow-hidden">
+            <div class="bg-surface-800 rounded-xl overflow-hidden">
               <TradingViewChart />
             </div>
           </div>
 
           <!-- Order History -->
           <div
-            class="bg-gray-800/50 backdrop-blur-lg border border-gray-700 rounded-2xl p-1 md:p-6 shadow-xl"
+            class="bg-surface-800/50 backdrop-blur-lg border border-surface-700 rounded-2xl p-1 md:p-6 shadow-xl"
           >
             <OrderHistory />
           </div>
@@ -250,14 +250,14 @@ const statsCards = computed(() => {
         <div class="hidden lg:block lg:col-span-3 space-y-6 min-w-0">
           <!-- Search Symbol -->
           <div
-            class="bg-gray-800/50 backdrop-blur-lg border border-gray-700 rounded-2xl p-1 md:p-6 shadow-xl"
+            class="bg-surface-800/50 backdrop-blur-lg border border-surface-700 rounded-2xl p-1 md:p-6 shadow-xl"
           >
             <SearchSymbol />
           </div>
 
           <!-- Buy/Sell Form -->
           <div
-            class="bg-gray-800/50 backdrop-blur-lg border border-gray-700 rounded-2xl p-1 md:p-6 shadow-xl sticky top-6"
+            class="bg-surface-800/50 backdrop-blur-lg border border-surface-700 rounded-2xl p-1 md:p-6 shadow-xl sticky top-6"
           >
             <BuySellForm />
           </div>
@@ -288,7 +288,7 @@ const statsCards = computed(() => {
     >
       <template #header>
         <div class="flex items-center gap-2">
-          <i class="pi pi-chart-bar text-blue-400 text-xl"></i>
+          <i class="pi pi-chart-bar text-primary-400 text-xl"></i>
           <span class="text-xl font-bold text-white">{{
             $t('trade.accountStats') || 'Account Statistics'
           }}</span>
@@ -300,7 +300,7 @@ const statsCards = computed(() => {
           <div
             v-for="(stat, index) in statsCards"
             :key="stat.name"
-            class="group relative bg-gray-800/50 backdrop-blur-lg border border-gray-700 rounded-2xl p-5 hover:border-gray-600 transition-all duration-300 hover:scale-105 overflow-hidden"
+            class="group relative bg-surface-800/50 backdrop-blur-lg border border-surface-700 rounded-2xl p-5 hover:border-surface-600 transition-all duration-300 hover:scale-105 overflow-hidden"
             :style="{ animationDelay: `${index * 50}ms` }"
           >
             <!-- Gradient Background on Hover -->
@@ -312,7 +312,7 @@ const statsCards = computed(() => {
             <!-- Content -->
             <div class="relative z-10">
               <div class="flex items-center justify-between mb-3">
-                <span class="text-gray-400 text-sm font-medium">{{ stat.name }}</span>
+                <span class="text-surface-400 text-sm font-medium">{{ stat.name }}</span>
                 <div
                   class="w-10 h-10 rounded-lg bg-gradient-to-br flex items-center justify-center transform group-hover:rotate-12 transition-transform"
                   :class="stat.gradient"
@@ -329,7 +329,7 @@ const statsCards = computed(() => {
 
               <!-- Mini Sparkline SVG -->
               <svg
-                class="absolute bottom-3 right-3 w-20 h-8 text-gray-600 group-hover:text-gray-500 transition-colors opacity-30"
+                class="absolute bottom-3 right-3 w-20 h-8 text-surface-600 group-hover:text-surface-500 transition-colors opacity-30"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 100 40"
@@ -368,7 +368,7 @@ const statsCards = computed(() => {
     >
       <template #header>
         <div class="flex items-center gap-2">
-          <i class="pi pi-search text-blue-400 text-xl"></i>
+          <i class="pi pi-search text-primary-400 text-xl"></i>
           <span class="text-xl font-bold text-white">{{ $t('trade.trading') || 'Trading' }}</span>
         </div>
       </template>
@@ -376,14 +376,14 @@ const statsCards = computed(() => {
       <div class="h-full overflow-y-auto p-2 md:p-4 pb-6 space-y-4 md:space-y-6">
         <!-- Search Symbol -->
         <div
-          class="bg-gray-800/50 backdrop-blur-lg border border-gray-700 rounded-2xl p-2 md:p-6 shadow-xl"
+          class="bg-surface-800/50 backdrop-blur-lg border border-surface-700 rounded-2xl p-2 md:p-6 shadow-xl"
         >
           <SearchSymbol />
         </div>
 
         <!-- Buy/Sell Form -->
         <div
-          class="bg-gray-800/50 backdrop-blur-lg border border-gray-700 rounded-2xl p-2 md:p-6 shadow-xl"
+          class="bg-surface-800/50 backdrop-blur-lg border border-surface-700 rounded-2xl p-2 md:p-6 shadow-xl"
         >
           <BuySellForm />
         </div>

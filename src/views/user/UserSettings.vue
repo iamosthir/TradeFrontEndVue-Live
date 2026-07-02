@@ -92,17 +92,17 @@ onMounted(() => {
     </div>
 
     <!-- Personal Information Section -->
-    <section class="mb-8 p-6 bg-gray-700/50 rounded-lg">
+    <section class="mb-8 p-6 bg-surface-700/50 rounded-lg">
       <h2 class="text-xl font-semibold mb-1">{{ $t('userSettings.personalInfo') }}</h2>
-      <p class="text-gray-400 text-sm mb-6">
+      <p class="text-surface-400 text-sm mb-6">
         {{ $t('userSettings.personalInfoDesc') }}
       </p>
-      <div class="mb-4 p-3 bg-blue-900/20 border border-blue-500/50 rounded">
+      <div class="mb-4 p-3 bg-primary-900/20 border border-primary-500/50 rounded">
         <div class="flex items-start">
-          <i class="pi pi-info-circle text-blue-400 mr-3 mt-1"></i>
-          <div class="text-sm text-gray-300">
+          <i class="pi pi-info-circle text-primary-400 mr-3 mt-1"></i>
+          <div class="text-sm text-surface-300">
             <p class="font-medium">Profile Information</p>
-            <p class="text-gray-400">
+            <p class="text-surface-400">
               Your profile information is read-only. If you need to make changes, please contact
               support.
             </p>
@@ -113,13 +113,13 @@ onMounted(() => {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- First Name -->
         <div class="flex flex-col">
-          <label for="first-name" class="text-sm font-medium mb-2 text-gray-300">
+          <label for="first-name" class="text-sm font-medium mb-2 text-surface-300">
             {{ $t('userSettings.firstName') }}
           </label>
           <InputText
             id="first-name"
             v-model="profile.firstName"
-            class="bg-gray-800 border-gray-600 text-white"
+            class="bg-surface-800 border-surface-600 text-white"
             placeholder="Enter first name"
             readonly
           />
@@ -127,13 +127,13 @@ onMounted(() => {
 
         <!-- Last Name -->
         <div class="flex flex-col">
-          <label for="last-name" class="text-sm font-medium mb-2 text-gray-300">
+          <label for="last-name" class="text-sm font-medium mb-2 text-surface-300">
             {{ $t('userSettings.lastName') }}
           </label>
           <InputText
             id="last-name"
             v-model="profile.lastName"
-            class="bg-gray-800 border-gray-600 text-white"
+            class="bg-surface-800 border-surface-600 text-white"
             placeholder="Enter last name"
             readonly
           />
@@ -141,14 +141,14 @@ onMounted(() => {
 
         <!-- Email -->
         <div class="flex flex-col">
-          <label for="email" class="text-sm font-medium mb-2 text-gray-300">
+          <label for="email" class="text-sm font-medium mb-2 text-surface-300">
             {{ $t('userSettings.email') }}
           </label>
           <InputText
             id="email"
             v-model="profile.email"
             type="email"
-            class="bg-gray-800 border-gray-600 text-white"
+            class="bg-surface-800 border-surface-600 text-white"
             placeholder="Enter email address"
             readonly
           />
@@ -156,13 +156,13 @@ onMounted(() => {
 
         <!-- Phone Number -->
         <div class="flex flex-col">
-          <label for="phone" class="text-sm font-medium mb-2 text-gray-300">
+          <label for="phone" class="text-sm font-medium mb-2 text-surface-300">
             {{ $t('userSettings.phoneNumber') }}
           </label>
           <InputText
             id="phone"
             v-model="profile.phone"
-            class="bg-gray-800 border-gray-600 text-white"
+            class="bg-surface-800 border-surface-600 text-white"
             placeholder="Enter phone number"
             readonly
           />
@@ -170,7 +170,7 @@ onMounted(() => {
 
         <!-- Country -->
         <div class="flex flex-col md:col-span-2">
-          <label for="country" class="text-sm font-medium mb-2 text-gray-300">
+          <label for="country" class="text-sm font-medium mb-2 text-surface-300">
             {{ t('userSettings.country') }}
           </label>
           <Dropdown
@@ -185,24 +185,24 @@ onMounted(() => {
             class="w-full"
             disabled
             :pt="{
-              root: { class: 'bg-gray-800 border-gray-600' },
+              root: { class: 'bg-surface-800 border-surface-600' },
               input: { class: 'text-white' },
-              trigger: { class: 'text-gray-300' },
-              filterInput: { class: 'bg-gray-700 text-white border-gray-600' },
+              trigger: { class: 'text-surface-300' },
+              filterInput: { class: 'bg-surface-700 text-white border-surface-600' },
             }"
           />
         </div>
 
         <!-- Address -->
         <div class="flex flex-col md:col-span-2">
-          <label for="address" class="text-sm font-medium mb-2 text-gray-300">
+          <label for="address" class="text-sm font-medium mb-2 text-surface-300">
             {{ $t('userSettings.address') }}
           </label>
           <Textarea
             id="address"
             v-model="profile.address"
             rows="4"
-            class="bg-gray-800 border-gray-600 text-white"
+            class="bg-surface-800 border-surface-600 text-white"
             :placeholder="$t('userSettings.enterAddress')"
             readonly
             :pt="{
@@ -215,7 +215,7 @@ onMounted(() => {
 
     <!-- Footer Information -->
     <div
-      class="flex justify-between items-center text-sm text-gray-400 pt-4 border-t border-gray-700"
+      class="flex justify-between items-center text-sm text-surface-400 pt-4 border-t border-surface-700"
     >
       <p v-if="accountCreatedDate">{{ $t('user.accountCreated') }} {{ accountCreatedDate }}</p>
       <p v-else>{{ $t('user.accountCreatedNotAvailable') }}</p>
@@ -223,7 +223,7 @@ onMounted(() => {
         <Button
           label="Change Password"
           @click="$router.push('/user/security')"
-          class="bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+          class="bg-primary-600 hover:bg-primary-700 text-on-primary font-semibold"
           icon="pi pi-key"
         />
       </div>

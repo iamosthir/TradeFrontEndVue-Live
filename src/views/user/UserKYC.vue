@@ -279,10 +279,10 @@ onMounted(async () => {
     <!-- Status Info -->
     <div
       v-if="verificationStatus !== 'pending'"
-      class="mb-8 p-6 bg-gray-700/50 rounded-lg border-l-4"
+      class="mb-8 p-6 bg-surface-700/50 rounded-lg border-l-4"
       :class="{
         'border-green-500': verificationStatus === 'verified',
-        'border-blue-500': verificationStatus === 'in-review',
+        'border-primary-500': verificationStatus === 'in-review',
         'border-red-500': verificationStatus === 'rejected',
       }"
     >
@@ -292,7 +292,7 @@ onMounted(async () => {
             'text-3xl mr-4',
             {
               'pi pi-check-circle text-green-400': verificationStatus === 'verified',
-              'pi pi-clock text-blue-400': verificationStatus === 'in-review',
+              'pi pi-clock text-primary-400': verificationStatus === 'in-review',
               'pi pi-times-circle text-red-400': verificationStatus === 'rejected',
             },
           ]"
@@ -307,7 +307,7 @@ onMounted(async () => {
                   : 'Verification Rejected'
             }}
           </h3>
-          <p class="text-gray-400">
+          <p class="text-surface-400">
             {{
               verificationStatus === 'verified'
                 ? 'Your identity has been successfully verified. You now have full access to all platform features.'
@@ -326,22 +326,22 @@ onMounted(async () => {
     </div>
 
     <!-- Step 1: Personal Information -->
-    <section v-if="!isKycVerified && currentStep === 0" class="mb-8 p-6 bg-gray-700/50 rounded-lg">
+    <section v-if="!isKycVerified && currentStep === 0" class="mb-8 p-6 bg-surface-700/50 rounded-lg">
       <h2 class="text-xl font-semibold mb-1">Personal Information</h2>
-      <p class="text-gray-400 text-sm mb-6">
+      <p class="text-surface-400 text-sm mb-6">
         Please provide your personal details exactly as they appear on your identity document.
       </p>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="flex flex-col md:col-span-2">
-          <label for="full-name" class="text-sm font-medium mb-2 text-gray-300"
+          <label for="full-name" class="text-sm font-medium mb-2 text-surface-300"
             >Full Legal Name</label
           >
           <InputText
             id="full-name"
             v-model="kycData.fullName"
             placeholder="As shown on ID document"
-            class="bg-gray-800 border-gray-600 text-white"
+            class="bg-surface-800 border-surface-600 text-white"
             :class="{ 'border-red-500': getValidationError('full_name') }"
             @input="clearValidationError('full_name')"
           />
@@ -351,7 +351,7 @@ onMounted(async () => {
         </div>
 
         <div class="flex flex-col">
-          <label for="dob" class="text-sm font-medium mb-2 text-gray-300">Date of Birth</label>
+          <label for="dob" class="text-sm font-medium mb-2 text-surface-300">Date of Birth</label>
           <Calendar
             id="dob"
             v-model="kycData.dateOfBirth"
@@ -364,7 +364,7 @@ onMounted(async () => {
               root: { class: 'w-full' },
               input: {
                 class: [
-                  'bg-gray-800 border-gray-600 text-white w-full',
+                  'bg-surface-800 border-surface-600 text-white w-full',
                   { 'border-red-500': getValidationError('date_of_birth') },
                 ],
               },
@@ -376,7 +376,7 @@ onMounted(async () => {
         </div>
 
         <div class="flex flex-col">
-          <label for="nationality" class="text-sm font-medium mb-2 text-gray-300"
+          <label for="nationality" class="text-sm font-medium mb-2 text-surface-300"
             >Nationality</label
           >
           <Dropdown
@@ -387,15 +387,15 @@ onMounted(async () => {
             placeholder="Select Nationality"
             class="w-full"
             :pt="{
-              root: { class: 'bg-gray-800 border-gray-600' },
+              root: { class: 'bg-surface-800 border-surface-600' },
               input: { class: 'text-white' },
-              trigger: { class: 'text-gray-300' },
+              trigger: { class: 'text-surface-300' },
             }"
           />
         </div>
 
         <div class="flex flex-col">
-          <label for="id-type" class="text-sm font-medium mb-2 text-gray-300"
+          <label for="id-type" class="text-sm font-medium mb-2 text-surface-300"
             >ID Document Type</label
           >
           <Dropdown
@@ -409,12 +409,12 @@ onMounted(async () => {
             :pt="{
               root: {
                 class: [
-                  'bg-gray-800 border-gray-600',
+                  'bg-surface-800 border-surface-600',
                   { 'border-red-500': getValidationError('id_type') },
                 ],
               },
               input: { class: 'text-white' },
-              trigger: { class: 'text-gray-300' },
+              trigger: { class: 'text-surface-300' },
             }"
           />
           <small v-if="getValidationError('id_type')" class="text-red-400 mt-1">
@@ -423,12 +423,12 @@ onMounted(async () => {
         </div>
 
         <div class="flex flex-col">
-          <label for="id-number" class="text-sm font-medium mb-2 text-gray-300">ID Number</label>
+          <label for="id-number" class="text-sm font-medium mb-2 text-surface-300">ID Number</label>
           <InputText
             id="id-number"
             v-model="kycData.idNumber"
             placeholder="Enter ID number"
-            class="bg-gray-800 border-gray-600 text-white"
+            class="bg-surface-800 border-surface-600 text-white"
             :class="{ 'border-red-500': getValidationError('id_number') }"
             @input="clearValidationError('id_number')"
           />
@@ -438,47 +438,47 @@ onMounted(async () => {
         </div>
 
         <div class="flex flex-col md:col-span-2">
-          <label for="address" class="text-sm font-medium mb-2 text-gray-300">Street Address</label>
+          <label for="address" class="text-sm font-medium mb-2 text-surface-300">Street Address</label>
           <InputText
             id="address"
             v-model="kycData.address"
             placeholder="Street address, P.O. box"
-            class="bg-gray-800 border-gray-600 text-white"
+            class="bg-surface-800 border-surface-600 text-white"
           />
         </div>
 
         <div class="flex flex-col">
-          <label for="city" class="text-sm font-medium mb-2 text-gray-300">City</label>
+          <label for="city" class="text-sm font-medium mb-2 text-surface-300">City</label>
           <InputText
             id="city"
             v-model="kycData.city"
             placeholder="City"
-            class="bg-gray-800 border-gray-600 text-white"
+            class="bg-surface-800 border-surface-600 text-white"
           />
         </div>
 
         <div class="flex flex-col">
-          <label for="state" class="text-sm font-medium mb-2 text-gray-300">State / Province</label>
+          <label for="state" class="text-sm font-medium mb-2 text-surface-300">State / Province</label>
           <InputText
             id="state"
             v-model="kycData.state"
             placeholder="State or Province"
-            class="bg-gray-800 border-gray-600 text-white"
+            class="bg-surface-800 border-surface-600 text-white"
           />
         </div>
 
         <div class="flex flex-col">
-          <label for="postal" class="text-sm font-medium mb-2 text-gray-300">Postal Code</label>
+          <label for="postal" class="text-sm font-medium mb-2 text-surface-300">Postal Code</label>
           <InputText
             id="postal"
             v-model="kycData.postalCode"
             placeholder="Postal/ZIP code"
-            class="bg-gray-800 border-gray-600 text-white"
+            class="bg-surface-800 border-surface-600 text-white"
           />
         </div>
 
         <div class="flex flex-col">
-          <label for="country" class="text-sm font-medium mb-2 text-gray-300">Country</label>
+          <label for="country" class="text-sm font-medium mb-2 text-surface-300">Country</label>
           <Dropdown
             id="country"
             v-model="kycData.country"
@@ -487,9 +487,9 @@ onMounted(async () => {
             placeholder="Select Country"
             class="w-full"
             :pt="{
-              root: { class: 'bg-gray-800 border-gray-600' },
+              root: { class: 'bg-surface-800 border-surface-600' },
               input: { class: 'text-white' },
-              trigger: { class: 'text-gray-300' },
+              trigger: { class: 'text-surface-300' },
             }"
           />
         </div>
@@ -497,9 +497,9 @@ onMounted(async () => {
     </section>
 
     <!-- Step 2: Document Upload -->
-    <section v-if="!isKycVerified && currentStep === 1" class="mb-8 p-6 bg-gray-700/50 rounded-lg">
+    <section v-if="!isKycVerified && currentStep === 1" class="mb-8 p-6 bg-surface-700/50 rounded-lg">
       <h2 class="text-xl font-semibold mb-1">Document Upload</h2>
-      <p class="text-gray-400 text-sm mb-6">
+      <p class="text-surface-400 text-sm mb-6">
         Please upload clear, colored copies of the required documents. Accepted formats: JPG, PNG,
         PDF (max 5MB each).
       </p>
@@ -508,10 +508,10 @@ onMounted(async () => {
         <!-- ID Document -->
         <div>
           <h3 class="text-lg font-medium mb-2 flex items-center">
-            <i class="pi pi-id-card mr-2 text-blue-400"></i>
+            <i class="pi pi-id-card mr-2 text-primary-400"></i>
             Identity Document
           </h3>
-          <p class="text-sm text-gray-400 mb-3">
+          <p class="text-sm text-surface-400 mb-3">
             Upload both sides of your ID (passport, driver's license, or national ID card)
           </p>
           <FileUpload
@@ -522,7 +522,7 @@ onMounted(async () => {
             chooseLabel="Choose File"
             class="w-full"
             :pt="{
-              chooseButton: { class: 'bg-blue-600 hover:bg-blue-700 text-white w-full' },
+              chooseButton: { class: 'bg-primary-600 hover:bg-primary-700 text-on-primary w-full' },
             }"
           />
           <p v-if="kycData.idDocument" class="text-sm text-green-400 mt-2">
@@ -540,7 +540,7 @@ onMounted(async () => {
             <i class="pi pi-home mr-2 text-green-400"></i>
             Proof of Address
           </h3>
-          <p class="text-sm text-gray-400 mb-3">
+          <p class="text-sm text-surface-400 mb-3">
             Upload a recent utility bill, bank statement, or government document showing your
             address (not older than 3 months)
           </p>
@@ -552,7 +552,7 @@ onMounted(async () => {
             chooseLabel="Choose File"
             class="w-full"
             :pt="{
-              chooseButton: { class: 'bg-blue-600 hover:bg-blue-700 text-white w-full' },
+              chooseButton: { class: 'bg-primary-600 hover:bg-primary-700 text-on-primary w-full' },
             }"
           />
           <p v-if="kycData.proofOfAddress" class="text-sm text-green-400 mt-2">
@@ -567,10 +567,10 @@ onMounted(async () => {
         <!-- Selfie -->
         <div>
           <h3 class="text-lg font-medium mb-2 flex items-center">
-            <i class="pi pi-camera mr-2 text-purple-400"></i>
+            <i class="pi pi-camera mr-2 text-primary-400"></i>
             Selfie with ID
           </h3>
-          <p class="text-sm text-gray-400 mb-3">
+          <p class="text-sm text-surface-400 mb-3">
             Take a clear selfie holding your ID document next to your face
           </p>
           <FileUpload
@@ -581,7 +581,7 @@ onMounted(async () => {
             chooseLabel="Choose File"
             class="w-full"
             :pt="{
-              chooseButton: { class: 'bg-blue-600 hover:bg-blue-700 text-white w-full' },
+              chooseButton: { class: 'bg-primary-600 hover:bg-primary-700 text-on-primary w-full' },
             }"
           />
           <p v-if="kycData.selfie" class="text-sm text-green-400 mt-2">
@@ -596,40 +596,40 @@ onMounted(async () => {
     </section>
 
     <!-- Step 3: Review & Submit -->
-    <section v-if="!isKycVerified && currentStep === 2" class="mb-8 p-6 bg-gray-700/50 rounded-lg">
+    <section v-if="!isKycVerified && currentStep === 2" class="mb-8 p-6 bg-surface-700/50 rounded-lg">
       <h2 class="text-xl font-semibold mb-1">Review & Submit</h2>
-      <p class="text-gray-400 text-sm mb-6">
+      <p class="text-surface-400 text-sm mb-6">
         Please review your information before submitting. Make sure all details are accurate.
       </p>
 
       <div class="space-y-4">
-        <div class="p-4 bg-gray-800/50 rounded">
-          <h3 class="font-medium mb-3 text-blue-400">Personal Information</h3>
+        <div class="p-4 bg-surface-800/50 rounded">
+          <h3 class="font-medium mb-3 text-primary-400">Personal Information</h3>
           <div class="grid grid-cols-2 gap-3 text-sm">
             <div>
-              <span class="text-gray-400">Full Name:</span>
+              <span class="text-surface-400">Full Name:</span>
               <span class="ml-2">{{ kycData.fullName || 'Not provided' }}</span>
             </div>
             <div>
-              <span class="text-gray-400">Date of Birth:</span>
+              <span class="text-surface-400">Date of Birth:</span>
               <span class="ml-2">{{ kycData.dateOfBirth || 'Not provided' }}</span>
             </div>
             <div>
-              <span class="text-gray-400">Nationality:</span>
+              <span class="text-surface-400">Nationality:</span>
               <span class="ml-2">{{ kycData.nationality?.name || 'Not provided' }}</span>
             </div>
             <div>
-              <span class="text-gray-400">ID Type:</span>
+              <span class="text-surface-400">ID Type:</span>
               <span class="ml-2">{{ kycData.idType?.name || 'Not provided' }}</span>
             </div>
             <div class="col-span-2">
-              <span class="text-gray-400">Address:</span>
+              <span class="text-surface-400">Address:</span>
               <span class="ml-2">{{ kycData.address || 'Not provided' }}</span>
             </div>
           </div>
         </div>
 
-        <div class="p-4 bg-gray-800/50 rounded">
+        <div class="p-4 bg-surface-800/50 rounded">
           <h3 class="font-medium mb-3 text-green-400">Uploaded Documents</h3>
           <div class="space-y-2 text-sm">
             <div class="flex items-center">
@@ -679,12 +679,12 @@ onMounted(async () => {
           </div>
         </div>
 
-        <div class="p-4 bg-blue-900/20 border border-blue-500/50 rounded">
+        <div class="p-4 bg-primary-900/20 border border-primary-500/50 rounded">
           <div class="flex items-start">
-            <i class="pi pi-info-circle text-blue-400 mr-3 mt-1"></i>
-            <div class="text-sm text-gray-300">
+            <i class="pi pi-info-circle text-primary-400 mr-3 mt-1"></i>
+            <div class="text-sm text-surface-300">
               <p class="font-medium mb-1">Important Information</p>
-              <ul class="list-disc list-inside space-y-1 text-gray-400">
+              <ul class="list-disc list-inside space-y-1 text-surface-400">
                 <li>Verification typically takes 1-3 business days</li>
                 <li>You will receive an email notification once your verification is complete</li>
                 <li>Ensure all documents are clear and readable</li>
@@ -697,12 +697,12 @@ onMounted(async () => {
     </section>
 
     <!-- Navigation Buttons -->
-    <div v-if="!isKycVerified" class="flex justify-between pt-4 border-t border-gray-700">
+    <div v-if="!isKycVerified" class="flex justify-between pt-4 border-t border-surface-700">
       <Button
         v-if="currentStep > 0"
         label="Previous"
         @click="prevStep"
-        class="p-button-text text-gray-400 hover:text-white"
+        class="p-button-text text-surface-400 hover:text-white"
         icon="pi pi-arrow-left"
       />
       <div v-else></div>
@@ -711,7 +711,7 @@ onMounted(async () => {
         v-if="currentStep < 2"
         label="Next"
         @click="nextStep"
-        class="bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+        class="bg-primary-600 hover:bg-primary-700 text-on-primary font-semibold"
         iconPos="right"
         icon="pi pi-arrow-right"
       />
@@ -721,7 +721,7 @@ onMounted(async () => {
         @click="submitVerification"
         :disabled="isSubmitting"
         :loading="isSubmitting"
-        class="bg-green-600 hover:bg-green-700 text-white font-semibold"
+        class="bg-primary-600 hover:bg-primary-700 text-on-primary font-semibold"
         icon="pi pi-check"
       />
     </div>

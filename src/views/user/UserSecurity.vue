@@ -103,16 +103,16 @@ const changePassword = async () => {
     <h1 class="text-3xl font-bold mb-8">{{ $t('userSecurity.title') }}</h1>
 
     <!-- Change Password Section -->
-    <section class="p-6 bg-gray-700/50 rounded-lg">
+    <section class="p-6 bg-surface-700/50 rounded-lg">
       <h2 class="text-xl font-semibold mb-1">{{ $t('userSecurity.changePassword') }}</h2>
-      <p class="text-gray-400 text-sm mb-6">
+      <p class="text-surface-400 text-sm mb-6">
         {{ $t('userSecurity.changePasswordDesc') }}
       </p>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- Current Password -->
         <div class="flex flex-col md:col-span-2">
-          <label for="current-password" class="text-sm font-medium mb-2 text-gray-300">
+          <label for="current-password" class="text-sm font-medium mb-2 text-surface-300">
             {{ $t('userSecurity.currentPassword') }}
           </label>
           <Password
@@ -124,14 +124,14 @@ const changePassword = async () => {
             class="w-full"
             :pt="{
               root: { class: 'w-full' },
-              input: { class: 'bg-gray-800 border-gray-600 text-white w-full' },
+              input: { class: 'bg-surface-800 border-surface-600 text-white w-full' },
             }"
           />
         </div>
 
         <!-- New Password -->
         <div class="flex flex-col">
-          <label for="new-password" class="text-sm font-medium mb-2 text-gray-300">
+          <label for="new-password" class="text-sm font-medium mb-2 text-surface-300">
             {{ $t('userSecurity.newPassword') }}
           </label>
           <Password
@@ -142,14 +142,14 @@ const changePassword = async () => {
             class="w-full"
             :pt="{
               root: { class: 'w-full' },
-              input: { class: 'bg-gray-800 border-gray-600 text-white w-full' },
+              input: { class: 'bg-surface-800 border-surface-600 text-white w-full' },
             }"
           />
         </div>
 
         <!-- Confirm Password -->
         <div class="flex flex-col">
-          <label for="confirm-password" class="text-sm font-medium mb-2 text-gray-300">
+          <label for="confirm-password" class="text-sm font-medium mb-2 text-surface-300">
             {{ $t('userSecurity.confirmNewPassword') }}
           </label>
           <Password
@@ -161,19 +161,19 @@ const changePassword = async () => {
             class="w-full"
             :pt="{
               root: { class: 'w-full' },
-              input: { class: 'bg-gray-800 border-gray-600 text-white w-full' },
+              input: { class: 'bg-surface-800 border-surface-600 text-white w-full' },
             }"
           />
         </div>
       </div>
 
       <!-- Password Requirements Info -->
-      <div class="mt-4 p-4 bg-blue-900/20 border border-blue-500/50 rounded">
+      <div class="mt-4 p-4 bg-primary-900/20 border border-primary-500/50 rounded">
         <div class="flex items-start">
-          <i class="pi pi-info-circle text-blue-400 mr-3 mt-1"></i>
-          <div class="text-sm text-gray-300">
+          <i class="pi pi-info-circle text-primary-400 mr-3 mt-1"></i>
+          <div class="text-sm text-surface-300">
             <p class="font-medium mb-1">{{ $t('userSecurity.passwordRequirements') }}</p>
-            <ul class="list-disc list-inside space-y-1 text-gray-400">
+            <ul class="list-disc list-inside space-y-1 text-surface-400">
               <li>{{ $t('userSecurity.requirement1') }}</li>
               <li>{{ $t('userSecurity.requirement2') }}</li>
               <li>{{ $t('userSecurity.requirement3') }}</li>
@@ -188,7 +188,7 @@ const changePassword = async () => {
           @click="changePassword"
           :loading="loading"
           :disabled="loading"
-          class="bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+          class="bg-primary-600 hover:bg-primary-700 text-on-primary font-semibold"
           icon="pi pi-check"
         />
       </div>

@@ -142,7 +142,7 @@ const getDocumentColorClass = (color) => {
     green: 'bg-green-500/20 text-green-400 border-green-500/30',
     purple: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
   }
-  return colorClasses[color] || 'bg-gray-500/20 text-gray-400 border-gray-500/30'
+  return colorClasses[color] || 'bg-surface-500/20 text-surface-400 border-surface-500/30'
 }
 
 // Fetch data on component mount
@@ -157,7 +157,7 @@ onMounted(() => {
     <div class="flex justify-between items-center mb-8">
       <div>
         <h1 class="text-3xl font-bold">{{ t('verificationDocuments.title') }}</h1>
-        <p class="text-gray-400 mt-2">{{ t('verificationDocuments.description') }}</p>
+        <p class="text-surface-400 mt-2">{{ t('verificationDocuments.description') }}</p>
       </div>
 
       <!-- Refresh Button -->
@@ -166,7 +166,7 @@ onMounted(() => {
         icon="pi pi-refresh"
         @click="fetchVerificationDocuments"
         :loading="loading"
-        class="bg-gray-700 hover:bg-gray-600 text-white"
+        class="bg-surface-700 hover:bg-surface-600 text-white"
       />
     </div>
 
@@ -177,7 +177,7 @@ onMounted(() => {
         class="w-12 h-12"
         :aria-label="t('verificationDocuments.loading')"
       />
-      <span class="ml-3 text-gray-400">{{ t('verificationDocuments.loading') }}</span>
+      <span class="ml-3 text-surface-400">{{ t('verificationDocuments.loading') }}</span>
     </div>
 
     <!-- Error State -->
@@ -195,10 +195,10 @@ onMounted(() => {
       <div
         v-for="docType in documentTypes"
         :key="docType.key"
-        class="bg-gray-700/50 rounded-lg border border-gray-600/50 overflow-hidden transition-all duration-300 hover:shadow-lg hover:border-gray-500"
+        class="bg-surface-700/50 rounded-lg border border-surface-600/50 overflow-hidden transition-all duration-300 hover:shadow-lg hover:border-surface-500"
       >
         <!-- Document Card Header -->
-        <div class="p-4 border-b border-gray-600/50" :class="getDocumentColorClass(docType.color)">
+        <div class="p-4 border-b border-surface-600/50" :class="getDocumentColorClass(docType.color)">
           <div class="flex items-center gap-3">
             <i :class="['pi', docType.icon, 'text-2xl']"></i>
             <h3 class="font-semibold text-lg">{{ docType.label }}</h3>
@@ -209,7 +209,7 @@ onMounted(() => {
         <div class="p-4">
           <div v-if="isDocumentAvailable(docType)" class="space-y-4">
             <!-- Document Thumbnail -->
-            <div class="relative aspect-video bg-gray-800 rounded-lg overflow-hidden">
+            <div class="relative aspect-video bg-surface-800 rounded-lg overflow-hidden">
               <Image
                 v-if="getDocumentThumbnail(docType)"
                 :src="getDocumentThumbnail(docType)"
@@ -217,7 +217,7 @@ onMounted(() => {
                 class="w-full h-full object-contain"
                 preview
               />
-              <div v-else class="w-full h-full flex items-center justify-center text-gray-500">
+              <div v-else class="w-full h-full flex items-center justify-center text-surface-500">
                 <i class="pi pi-file text-4xl"></i>
               </div>
             </div>
@@ -238,14 +238,14 @@ onMounted(() => {
                 :label="t('verificationDocuments.openInNewTab')"
                 icon="pi pi-external-link"
                 @click="openDocumentInNewTab(docType)"
-                class="flex-1 bg-gray-600 hover:bg-gray-700 text-white"
+                class="flex-1 bg-surface-600 hover:bg-surface-700 text-white"
                 size="small"
               />
             </div>
           </div>
 
           <!-- No Document State -->
-          <div v-else class="text-center py-8 text-gray-500">
+          <div v-else class="text-center py-8 text-surface-500">
             <i class="pi pi-file-times text-4xl mb-3"></i>
             <p class="text-sm">{{ t('verificationDocuments.documentNotAvailable') }}</p>
           </div>
@@ -258,11 +258,11 @@ onMounted(() => {
       v-if="!loading && !error && !Object.values(documents).some((doc) => doc)"
       class="text-center py-20"
     >
-      <i class="pi pi-folder-open text-6xl text-gray-500 mb-4"></i>
-      <h3 class="text-xl font-semibold text-gray-400 mb-2">
+      <i class="pi pi-folder-open text-6xl text-surface-500 mb-4"></i>
+      <h3 class="text-xl font-semibold text-surface-400 mb-2">
         {{ t('verificationDocuments.noDocuments') }}
       </h3>
-      <p class="text-gray-500">You haven't submitted any verification documents yet.</p>
+      <p class="text-surface-500">You haven't submitted any verification documents yet.</p>
     </div>
 
     <!-- Document Preview Modal -->
@@ -281,7 +281,7 @@ onMounted(() => {
     >
       <div v-if="selectedDocument" class="space-y-4">
         <!-- Document Preview -->
-        <div class="bg-gray-800 rounded-lg p-4">
+        <div class="bg-surface-800 rounded-lg p-4">
           <Image
             v-if="selectedDocument.url"
             :src="selectedDocument.url"
@@ -289,19 +289,19 @@ onMounted(() => {
             class="w-full max-h-[60vh] object-contain"
             preview
           />
-          <div v-else class="text-center py-8 text-gray-500">
+          <div v-else class="text-center py-8 text-surface-500">
             <i class="pi pi-exclamation-triangle text-4xl mb-3"></i>
             <p>{{ t('verificationDocuments.failedToLoadDocument') }}</p>
           </div>
         </div>
 
         <!-- Modal Actions -->
-        <div class="flex justify-end gap-2 pt-4 border-t border-gray-700">
+        <div class="flex justify-end gap-2 pt-4 border-t border-surface-700">
           <Button
             :label="t('verificationDocuments.openInNewTab')"
             icon="pi pi-external-link"
             @click="openDocumentInNewTab(selectedDocument.type)"
-            class="bg-gray-600 hover:bg-gray-700 text-white"
+            class="bg-surface-600 hover:bg-surface-700 text-white"
           />
           <Button
             :label="t('verificationDocuments.close')"

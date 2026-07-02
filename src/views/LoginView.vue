@@ -292,7 +292,7 @@ onMounted(() => {
         <div class="flex flex-col items-center justify-center mb-4">
           <img v-if="logoUrl" :src="logoUrl" :alt="siteName" class="h-20 mb-3" />
           <h1 class="text-2xl font-bold text-white">{{ siteName }}</h1>
-          <p v-if="siteDescription" class="text-sm text-gray-400 mt-1">{{ siteDescription }}</p>
+          <p v-if="siteDescription" class="text-sm text-surface-400 mt-1">{{ siteDescription }}</p>
         </div>
       </div>
 
@@ -303,7 +303,7 @@ onMounted(() => {
           <!-- Login Header -->
           <div class="text-center mb-6">
             <h2 class="text-2xl font-bold text-white mb-2">{{ $t('auth.loginTitle') }}</h2>
-            <p class="text-gray-400 text-sm">{{ $t('auth.loginSubtitle') }}</p>
+            <p class="text-surface-400 text-sm">{{ $t('auth.loginSubtitle') }}</p>
           </div>
 
           <div class="space-y-4">
@@ -311,10 +311,11 @@ onMounted(() => {
               <InputText
                 id="login-email"
                 v-model="loginData.email"
-                type="email"
+                type="text"
+                autocomplete="username"
                 class="w-full"
                 :class="{ 'border-red-500': hasError(loginErrors, 'email') }"
-                :placeholder="$t('auth.email')"
+                :placeholder="$t('auth.accountIdOrEmail')"
               />
               <small v-if="hasError(loginErrors, 'email')" class="text-red-400">
                 {{ getErrorMessage(loginErrors, 'email') }}
@@ -340,11 +341,11 @@ onMounted(() => {
           <div class="flex items-center justify-between">
             <div class="flex items-center">
               <Checkbox id="remember-me" v-model="loginData.rememberMe" :binary="true" />
-              <label for="remember-me" class="ml-2 text-sm text-gray-300">{{
+              <label for="remember-me" class="ml-2 text-sm text-surface-300">{{
                 $t('auth.rememberMe')
               }}</label>
             </div>
-            <a href="#" class="text-sm text-blue-400 hover:text-blue-300 transition-colors">
+            <a href="#" class="text-sm text-primary-400 hover:text-primary-300 transition-colors">
               {{ $t('auth.forgotPassword') }}
             </a>
           </div>
@@ -353,16 +354,16 @@ onMounted(() => {
             type="submit"
             :label="$t('auth.signIn')"
             :loading="isLoggingIn"
-            class="w-full bg-blue-600 hover:bg-blue-700 border-blue-600"
+            class="w-full bg-primary-600 hover:bg-primary-700 border-primary-600"
           />
 
           <div class="text-center pt-2">
-            <p class="text-sm text-gray-400">
+            <p class="text-sm text-surface-400">
               {{ $t('auth.dontHaveAccount') }}
               <a
                 href="#"
                 @click.prevent="showRegister = true"
-                class="text-blue-400 hover:text-blue-300 font-semibold transition-colors"
+                class="text-primary-400 hover:text-primary-300 font-semibold transition-colors"
               >
                 {{ $t('auth.createOne') }}
               </a>
@@ -375,7 +376,7 @@ onMounted(() => {
           <!-- Register Header -->
           <div class="text-center mb-6">
             <h2 class="text-2xl font-bold text-white mb-2">{{ $t('auth.registerTitle') }}</h2>
-            <p class="text-gray-400 text-sm">{{ $t('auth.registerSubtitle') }}</p>
+            <p class="text-surface-400 text-sm">{{ $t('auth.registerSubtitle') }}</p>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -420,7 +421,7 @@ onMounted(() => {
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-300 mb-2">{{
+            <label class="block text-sm font-medium text-surface-300 mb-2">{{
               $t('auth.phoneNumber')
             }}</label>
             <div class="flex gap-2">
@@ -439,12 +440,12 @@ onMounted(() => {
                 >
                   <template #value="{ value, placeholder }">
                     <span v-if="value" class="text-sm">{{ value.dial_code }}</span>
-                    <span v-else class="text-gray-400">{{ placeholder }}</span>
+                    <span v-else class="text-surface-400">{{ placeholder }}</span>
                   </template>
                   <template #option="{ option }">
                     <div class="flex items-center gap-2">
                       <span class="font-medium">{{ option.dial_code }}</span>
-                      <span class="text-sm text-gray-500">{{ option.name }}</span>
+                      <span class="text-sm text-surface-500">{{ option.name }}</span>
                     </div>
                   </template>
                 </Dropdown>
@@ -462,7 +463,7 @@ onMounted(() => {
               </div>
             </div>
             <!-- Display full phone number -->
-            <div v-if="registerData.phone" class="mt-1 text-xs text-gray-400">
+            <div v-if="registerData.phone" class="mt-1 text-xs text-surface-400">
               {{ $t('auth.fullNumber') }} {{ registerData.phone }}
             </div>
             <small v-if="hasError(registerErrors, 'phone')" class="text-red-400">
@@ -557,16 +558,16 @@ onMounted(() => {
             type="submit"
             :label="$t('auth.register')"
             :loading="isRegistering"
-            class="w-full bg-green-600 hover:bg-green-700 border-green-600"
+            class="w-full bg-primary-600 hover:bg-primary-700 border-primary-600"
           />
 
           <div class="text-center pt-2">
-            <p class="text-sm text-gray-400">
+            <p class="text-sm text-surface-400">
               {{ $t('auth.alreadyHaveAccount') }}
               <a
                 href="#"
                 @click.prevent="showRegister = false"
-                class="text-blue-400 hover:text-blue-300 font-semibold transition-colors"
+                class="text-primary-400 hover:text-primary-300 font-semibold transition-colors"
               >
                 {{ $t('auth.signIn') }}
               </a>

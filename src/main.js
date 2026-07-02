@@ -12,6 +12,7 @@ window.API = API
 import App from './App.vue'
 import router from './router'
 import { useSiteSettingsStore } from './stores/siteSettings'
+import { useThemeStore } from './stores/theme'
 
 const app = createApp(App)
 
@@ -28,6 +29,11 @@ app.use(PrimeVue, {
   },
 })
 app.use(ToastService)
+
+// Apply the saved color theme before mount (PrimeVue is already registered,
+// so updatePrimaryPalette can run; CSS vars also get set on <html>).
+const themeStore = useThemeStore()
+themeStore.initializeTheme()
 
 app.mount('#app')
 

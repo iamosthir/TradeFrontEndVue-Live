@@ -1,14 +1,14 @@
 <template>
-  <div class="min-h-screen bg-gray-100">
+  <div class="min-h-screen bg-surface-100">
     <!-- Header -->
     <header class="bg-white shadow">
       <div class="container mx-auto px-4 py-4 flex items-center justify-between">
         <div class="flex items-center">
-          <i class="pi pi-chart-line text-3xl text-indigo-600 mr-3"></i>
-          <h1 class="text-2xl font-bold text-gray-800">TraderVue Dashboard</h1>
+          <i class="pi pi-chart-line text-3xl text-primary-600 mr-3"></i>
+          <h1 class="text-2xl font-bold text-surface-800">TraderVue Dashboard</h1>
         </div>
         <div class="flex items-center gap-4">
-          <span class="text-gray-700"> <i class="pi pi-user mr-2"></i>{{ userName }} </span>
+          <span class="text-surface-700"> <i class="pi pi-user mr-2"></i>{{ userName }} </span>
           <button
             @click="handleLogout"
             class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors"
@@ -26,17 +26,17 @@
         <div class="bg-white p-6 rounded-lg shadow">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-gray-600 text-sm">Total Trades</p>
-              <p class="text-3xl font-bold text-gray-800">{{ stats.totalTrades }}</p>
+              <p class="text-surface-600 text-sm">Total Trades</p>
+              <p class="text-3xl font-bold text-surface-800">{{ stats.totalTrades }}</p>
             </div>
-            <i class="pi pi-chart-bar text-4xl text-blue-500"></i>
+            <i class="pi pi-chart-bar text-4xl text-primary-500"></i>
           </div>
         </div>
 
         <div class="bg-white p-6 rounded-lg shadow">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-gray-600 text-sm">Win Rate</p>
+              <p class="text-surface-600 text-sm">Win Rate</p>
               <p class="text-3xl font-bold text-green-600">{{ stats.winRate }}%</p>
             </div>
             <i class="pi pi-percentage text-4xl text-green-500"></i>
@@ -46,7 +46,7 @@
         <div class="bg-white p-6 rounded-lg shadow">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-gray-600 text-sm">Total P&L</p>
+              <p class="text-surface-600 text-sm">Total P&L</p>
               <p
                 class="text-3xl font-bold"
                 :class="stats.totalPnL >= 0 ? 'text-green-600' : 'text-red-600'"
@@ -61,43 +61,43 @@
         <div class="bg-white p-6 rounded-lg shadow">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-gray-600 text-sm">Avg Trade</p>
-              <p class="text-3xl font-bold text-gray-800">${{ stats.avgTrade }}</p>
+              <p class="text-surface-600 text-sm">Avg Trade</p>
+              <p class="text-3xl font-bold text-surface-800">${{ stats.avgTrade }}</p>
             </div>
-            <i class="pi pi-calculator text-4xl text-purple-500"></i>
+            <i class="pi pi-calculator text-4xl text-primary-500"></i>
           </div>
         </div>
       </div>
 
       <!-- Recent Trades Table -->
       <div class="bg-white rounded-lg shadow p-6">
-        <h2 class="text-xl font-bold text-gray-800 mb-4">
+        <h2 class="text-xl font-bold text-surface-800 mb-4">
           <i class="pi pi-list mr-2"></i>Recent Trades
         </h2>
         <div class="overflow-x-auto">
           <table class="w-full">
-            <thead class="bg-gray-50">
+            <thead class="bg-surface-50">
               <tr>
-                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Date</th>
-                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Symbol</th>
-                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Type</th>
-                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Entry</th>
-                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Exit</th>
-                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">P&L</th>
-                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Status</th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-surface-700">Date</th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-surface-700">Symbol</th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-surface-700">Type</th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-surface-700">Entry</th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-surface-700">Exit</th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-surface-700">P&L</th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-surface-700">Status</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-gray-200">
-              <tr v-for="trade in recentTrades" :key="trade.id" class="hover:bg-gray-50">
-                <td class="px-4 py-3 text-sm text-gray-700">{{ trade.date }}</td>
-                <td class="px-4 py-3 text-sm font-semibold text-gray-800">{{ trade.symbol }}</td>
+            <tbody class="divide-y divide-surface-200">
+              <tr v-for="trade in recentTrades" :key="trade.id" class="hover:bg-surface-50">
+                <td class="px-4 py-3 text-sm text-surface-700">{{ trade.date }}</td>
+                <td class="px-4 py-3 text-sm font-semibold text-surface-800">{{ trade.symbol }}</td>
                 <td class="px-4 py-3 text-sm">
                   <span :class="trade.type === 'LONG' ? 'text-green-600' : 'text-red-600'">
                     {{ trade.type }}
                   </span>
                 </td>
-                <td class="px-4 py-3 text-sm text-gray-700">${{ trade.entry }}</td>
-                <td class="px-4 py-3 text-sm text-gray-700">${{ trade.exit }}</td>
+                <td class="px-4 py-3 text-sm text-surface-700">${{ trade.entry }}</td>
+                <td class="px-4 py-3 text-sm text-surface-700">${{ trade.exit }}</td>
                 <td
                   class="px-4 py-3 text-sm font-semibold"
                   :class="trade.pnl >= 0 ? 'text-green-600' : 'text-red-600'"

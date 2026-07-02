@@ -46,7 +46,7 @@ const statusPill = (status) => {
   if (s === 'rejected' || s === 'failed' || s === 'cancelled') {
     return 'bg-red-500/15 text-red-300 border border-red-500/30'
   }
-  return 'bg-gray-500/15 text-gray-300 border border-gray-500/30'
+  return 'bg-surface-500/15 text-surface-300 border border-surface-500/30'
 }
 
 const methodIconBySlug = (slug = '', label = '') => {
@@ -88,56 +88,56 @@ onMounted(() => {
     <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
       <div>
         <h1 class="text-3xl font-bold text-white">Transactions</h1>
-        <p class="text-sm text-gray-400 mt-1">Your deposit and withdrawal history</p>
+        <p class="text-sm text-surface-400 mt-1">Your deposit and withdrawal history</p>
       </div>
       <Button
         icon="pi pi-refresh"
         label="Refresh"
         :loading="refreshing"
         @click="refresh"
-        class="p-button-outlined text-gray-300 border-gray-600"
+        class="p-button-outlined text-surface-300 border-surface-600"
       />
     </div>
 
     <!-- Stats -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
       <div
-        class="p-4 rounded-2xl border border-gray-700 bg-gradient-to-br from-green-600/15 to-emerald-600/5"
+        class="p-4 rounded-2xl border border-surface-700 bg-gradient-to-br from-green-600/15 to-emerald-600/5"
       >
-        <div class="flex items-center gap-2 text-xs text-gray-400 uppercase tracking-wide">
+        <div class="flex items-center gap-2 text-xs text-surface-400 uppercase tracking-wide">
           <i class="pi pi-arrow-down text-green-400"></i> Deposited
         </div>
         <p class="mt-2 text-xl sm:text-2xl font-bold text-white">
           ${{ totalDeposited.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
         </p>
-        <p class="text-[11px] text-gray-500 mt-1">{{ deposits.length }} record{{ deposits.length === 1 ? '' : 's' }}</p>
+        <p class="text-[11px] text-surface-500 mt-1">{{ deposits.length }} record{{ deposits.length === 1 ? '' : 's' }}</p>
       </div>
 
       <div
-        class="p-4 rounded-2xl border border-gray-700 bg-gradient-to-br from-red-600/15 to-rose-600/5"
+        class="p-4 rounded-2xl border border-surface-700 bg-gradient-to-br from-red-600/15 to-rose-600/5"
       >
-        <div class="flex items-center gap-2 text-xs text-gray-400 uppercase tracking-wide">
+        <div class="flex items-center gap-2 text-xs text-surface-400 uppercase tracking-wide">
           <i class="pi pi-arrow-up text-red-400"></i> Withdrawn
         </div>
         <p class="mt-2 text-xl sm:text-2xl font-bold text-white">
           ${{ totalWithdrawn.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
         </p>
-        <p class="text-[11px] text-gray-500 mt-1">{{ withdrawals.length }} record{{ withdrawals.length === 1 ? '' : 's' }}</p>
+        <p class="text-[11px] text-surface-500 mt-1">{{ withdrawals.length }} record{{ withdrawals.length === 1 ? '' : 's' }}</p>
       </div>
 
       <div
-        class="p-4 rounded-2xl border border-gray-700 bg-gradient-to-br from-amber-600/15 to-yellow-600/5"
+        class="p-4 rounded-2xl border border-surface-700 bg-gradient-to-br from-amber-600/15 to-yellow-600/5"
       >
-        <div class="flex items-center gap-2 text-xs text-gray-400 uppercase tracking-wide">
+        <div class="flex items-center gap-2 text-xs text-surface-400 uppercase tracking-wide">
           <i class="pi pi-clock text-amber-400"></i> Pending Deposits
         </div>
         <p class="mt-2 text-xl sm:text-2xl font-bold text-white">{{ pendingDepositsCount }}</p>
       </div>
 
       <div
-        class="p-4 rounded-2xl border border-gray-700 bg-gradient-to-br from-amber-600/15 to-yellow-600/5"
+        class="p-4 rounded-2xl border border-surface-700 bg-gradient-to-br from-amber-600/15 to-yellow-600/5"
       >
-        <div class="flex items-center gap-2 text-xs text-gray-400 uppercase tracking-wide">
+        <div class="flex items-center gap-2 text-xs text-surface-400 uppercase tracking-wide">
           <i class="pi pi-clock text-amber-400"></i> Pending Withdrawals
         </div>
         <p class="mt-2 text-xl sm:text-2xl font-bold text-white">{{ pendingWithdrawalsCount }}</p>
@@ -145,15 +145,15 @@ onMounted(() => {
     </div>
 
     <!-- Tabs -->
-    <div class="rounded-2xl border border-gray-700 bg-gray-800/50 p-2 mb-6 inline-flex">
+    <div class="rounded-2xl border border-surface-700 bg-surface-800/50 p-2 mb-6 inline-flex">
       <button
         type="button"
         @click="activeTab = 'deposits'"
         class="px-4 py-2 rounded-xl font-medium transition-all flex items-center gap-2"
         :class="
           activeTab === 'deposits'
-            ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow'
-            : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
+            ? 'bg-gradient-to-r from-primary-600 to-primary-600 text-on-primary shadow'
+            : 'text-surface-400 hover:text-white hover:bg-surface-700/50'
         "
       >
         <i class="pi pi-arrow-down"></i> Deposits
@@ -165,8 +165,8 @@ onMounted(() => {
         class="px-4 py-2 rounded-xl font-medium transition-all flex items-center gap-2"
         :class="
           activeTab === 'withdrawals'
-            ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow'
-            : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
+            ? 'bg-gradient-to-r from-primary-600 to-primary-600 text-on-primary shadow'
+            : 'text-surface-400 hover:text-white hover:bg-surface-700/50'
         "
       >
         <i class="pi pi-arrow-up"></i> Withdrawals
@@ -180,16 +180,16 @@ onMounted(() => {
     <section v-if="activeTab === 'deposits'">
       <div
         v-if="deposits.length === 0"
-        class="p-10 rounded-2xl border border-gray-700 bg-gray-800/40 text-center"
+        class="p-10 rounded-2xl border border-surface-700 bg-surface-800/40 text-center"
       >
-        <i class="pi pi-inbox text-4xl text-gray-500"></i>
-        <p class="text-gray-400 mt-3">No deposit records yet.</p>
+        <i class="pi pi-inbox text-4xl text-surface-500"></i>
+        <p class="text-surface-400 mt-3">No deposit records yet.</p>
       </div>
 
       <div v-else class="space-y-3">
         <!-- Desktop header -->
         <div
-          class="hidden lg:grid grid-cols-12 gap-4 px-5 py-3 text-xs uppercase tracking-wider text-gray-400 border-b border-gray-700"
+          class="hidden lg:grid grid-cols-12 gap-4 px-5 py-3 text-xs uppercase tracking-wider text-surface-400 border-b border-surface-700"
         >
           <div class="col-span-3">Method</div>
           <div class="col-span-2">Amount</div>
@@ -202,18 +202,18 @@ onMounted(() => {
         <div
           v-for="d in deposits"
           :key="d.id"
-          class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 p-4 lg:px-5 lg:py-4 rounded-xl border border-gray-700 bg-gray-800/50 hover:bg-gray-800 transition-colors"
+          class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 p-4 lg:px-5 lg:py-4 rounded-xl border border-surface-700 bg-surface-800/50 hover:bg-surface-800 transition-colors"
         >
           <!-- Method -->
           <div class="lg:col-span-3 flex items-center gap-3">
             <div
-              class="w-10 h-10 rounded-lg bg-gray-900 ring-1 ring-gray-700 flex items-center justify-center shrink-0"
+              class="w-10 h-10 rounded-lg bg-surface-900 ring-1 ring-surface-700 flex items-center justify-center shrink-0"
             >
               <i
                 :class="[
                   'pi',
                   methodIconBySlug(d.payment_method?.slug, d.payment_method?.label),
-                  'text-blue-400',
+                  'text-primary-400',
                 ]"
               ></i>
             </div>
@@ -221,7 +221,7 @@ onMounted(() => {
               <div class="text-white font-medium truncate">
                 {{ d.payment_method?.label || 'Payment' }}
               </div>
-              <div class="text-[11px] text-gray-400 uppercase tracking-wider">
+              <div class="text-[11px] text-surface-400 uppercase tracking-wider">
                 {{ d.payment_method?.slug || '—' }}
               </div>
             </div>
@@ -229,7 +229,7 @@ onMounted(() => {
 
           <!-- Amount -->
           <div class="lg:col-span-2 flex lg:block items-center justify-between">
-            <span class="lg:hidden text-xs text-gray-400">Amount</span>
+            <span class="lg:hidden text-xs text-surface-400">Amount</span>
             <span class="text-lg font-bold text-green-400">
               +${{ parseFloat(d.amount).toLocaleString(undefined, { minimumFractionDigits: 2 }) }}
             </span>
@@ -237,7 +237,7 @@ onMounted(() => {
 
           <!-- Status -->
           <div class="lg:col-span-2 flex lg:block items-center justify-between">
-            <span class="lg:hidden text-xs text-gray-400">Status</span>
+            <span class="lg:hidden text-xs text-surface-400">Status</span>
             <span
               class="text-xs font-semibold py-1 px-3 rounded-full inline-block"
               :class="statusPill(d.status)"
@@ -248,14 +248,14 @@ onMounted(() => {
 
           <!-- Date -->
           <div class="lg:col-span-2 flex lg:block items-center justify-between">
-            <span class="lg:hidden text-xs text-gray-400">Date</span>
-            <span class="text-sm text-gray-300">{{ formatDate(d.created_at) }}</span>
+            <span class="lg:hidden text-xs text-surface-400">Date</span>
+            <span class="text-sm text-surface-300">{{ formatDate(d.created_at) }}</span>
           </div>
 
           <!-- Txn ID -->
           <div class="lg:col-span-2 flex lg:block items-center justify-between">
-            <span class="lg:hidden text-xs text-gray-400">Txn ID</span>
-            <span class="text-sm font-mono text-gray-300 truncate" :title="d.txn_id">
+            <span class="lg:hidden text-xs text-surface-400">Txn ID</span>
+            <span class="text-sm font-mono text-surface-300 truncate" :title="d.txn_id">
               {{ d.txn_id || '—' }}
             </span>
           </div>
@@ -266,11 +266,11 @@ onMounted(() => {
               v-if="d.proof"
               type="button"
               @click="openProof(d.proof)"
-              class="px-3 py-1.5 rounded-md bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/40 text-blue-300 text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+              class="px-3 py-1.5 rounded-md bg-primary-500/15 hover:bg-primary-500/25 border border-primary-500/40 text-primary-300 text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
             >
               <i class="pi pi-image text-[10px]"></i> View
             </button>
-            <span v-else class="text-xs text-gray-500">—</span>
+            <span v-else class="text-xs text-surface-500">—</span>
           </div>
         </div>
       </div>
@@ -280,16 +280,16 @@ onMounted(() => {
     <section v-else>
       <div
         v-if="withdrawals.length === 0"
-        class="p-10 rounded-2xl border border-gray-700 bg-gray-800/40 text-center"
+        class="p-10 rounded-2xl border border-surface-700 bg-surface-800/40 text-center"
       >
-        <i class="pi pi-inbox text-4xl text-gray-500"></i>
-        <p class="text-gray-400 mt-3">No withdrawal records yet.</p>
+        <i class="pi pi-inbox text-4xl text-surface-500"></i>
+        <p class="text-surface-400 mt-3">No withdrawal records yet.</p>
       </div>
 
       <div v-else class="space-y-3">
         <!-- Desktop header -->
         <div
-          class="hidden lg:grid grid-cols-12 gap-4 px-5 py-3 text-xs uppercase tracking-wider text-gray-400 border-b border-gray-700"
+          class="hidden lg:grid grid-cols-12 gap-4 px-5 py-3 text-xs uppercase tracking-wider text-surface-400 border-b border-surface-700"
         >
           <div class="col-span-3">Method</div>
           <div class="col-span-2">Amount</div>
@@ -302,18 +302,18 @@ onMounted(() => {
         <div
           v-for="w in withdrawals"
           :key="w.id"
-          class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 p-4 lg:px-5 lg:py-4 rounded-xl border border-gray-700 bg-gray-800/50 hover:bg-gray-800 transition-colors"
+          class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 p-4 lg:px-5 lg:py-4 rounded-xl border border-surface-700 bg-surface-800/50 hover:bg-surface-800 transition-colors"
         >
           <!-- Method -->
           <div class="lg:col-span-3 flex items-center gap-3">
             <div
-              class="w-10 h-10 rounded-lg bg-gray-900 ring-1 ring-gray-700 flex items-center justify-center shrink-0"
+              class="w-10 h-10 rounded-lg bg-surface-900 ring-1 ring-surface-700 flex items-center justify-center shrink-0"
             >
               <i
                 :class="[
                   'pi',
                   methodIconBySlug(w.payment_method?.slug, w.payment_method?.label),
-                  'text-blue-400',
+                  'text-primary-400',
                 ]"
               ></i>
             </div>
@@ -321,7 +321,7 @@ onMounted(() => {
               <div class="text-white font-medium truncate">
                 {{ w.payment_method?.label || 'Payment' }}
               </div>
-              <div class="text-[11px] text-gray-400 uppercase tracking-wider">
+              <div class="text-[11px] text-surface-400 uppercase tracking-wider">
                 {{ w.payment_method?.slug || '—' }}
               </div>
             </div>
@@ -329,7 +329,7 @@ onMounted(() => {
 
           <!-- Amount -->
           <div class="lg:col-span-2 flex lg:block items-center justify-between">
-            <span class="lg:hidden text-xs text-gray-400">Amount</span>
+            <span class="lg:hidden text-xs text-surface-400">Amount</span>
             <span class="text-lg font-bold text-red-400">
               -${{ parseFloat(w.amount).toLocaleString(undefined, { minimumFractionDigits: 2 }) }}
             </span>
@@ -337,7 +337,7 @@ onMounted(() => {
 
           <!-- Fee -->
           <div class="lg:col-span-1 flex lg:block items-center justify-between">
-            <span class="lg:hidden text-xs text-gray-400">Fee</span>
+            <span class="lg:hidden text-xs text-surface-400">Fee</span>
             <span class="text-sm text-orange-300">
               ${{ parseFloat(w.fee || 0).toLocaleString(undefined, { minimumFractionDigits: 2 }) }}
             </span>
@@ -345,7 +345,7 @@ onMounted(() => {
 
           <!-- Total Deducted -->
           <div class="lg:col-span-2 flex lg:block items-center justify-between">
-            <span class="lg:hidden text-xs text-gray-400">Total Deducted</span>
+            <span class="lg:hidden text-xs text-surface-400">Total Deducted</span>
             <span class="text-sm font-semibold text-white">
               ${{ parseFloat(w.to_deduct || 0).toLocaleString(undefined, { minimumFractionDigits: 2 }) }}
             </span>
@@ -353,7 +353,7 @@ onMounted(() => {
 
           <!-- Status -->
           <div class="lg:col-span-2 flex lg:block items-center justify-between">
-            <span class="lg:hidden text-xs text-gray-400">Status</span>
+            <span class="lg:hidden text-xs text-surface-400">Status</span>
             <span
               class="text-xs font-semibold py-1 px-3 rounded-full inline-block"
               :class="statusPill(w.status)"
@@ -364,16 +364,16 @@ onMounted(() => {
 
           <!-- Date -->
           <div class="lg:col-span-2 flex lg:block items-center justify-between">
-            <span class="lg:hidden text-xs text-gray-400">Date</span>
-            <span class="text-sm text-gray-300">{{ formatDate(w.created_at) }}</span>
+            <span class="lg:hidden text-xs text-surface-400">Date</span>
+            <span class="text-sm text-surface-300">{{ formatDate(w.created_at) }}</span>
           </div>
 
           <!-- Note (if any) -->
           <div
             v-if="w.note"
-            class="lg:col-span-12 mt-2 px-3 py-2 rounded-lg bg-gray-900/60 border border-gray-700 text-xs text-gray-300"
+            class="lg:col-span-12 mt-2 px-3 py-2 rounded-lg bg-surface-900/60 border border-surface-700 text-xs text-surface-300"
           >
-            <span class="text-gray-500 uppercase tracking-wider mr-2">Note:</span>{{ w.note }}
+            <span class="text-surface-500 uppercase tracking-wider mr-2">Note:</span>{{ w.note }}
           </div>
         </div>
       </div>
@@ -387,22 +387,22 @@ onMounted(() => {
       header="Payment Proof"
       :style="{ width: '90vw', maxWidth: '40rem' }"
       :pt="{
-        root: { class: 'bg-gray-900' },
-        header: { class: 'bg-gray-900 text-white border-b border-gray-700' },
-        content: { class: 'bg-gray-900 text-white' },
+        root: { class: 'bg-surface-900' },
+        header: { class: 'bg-surface-900 text-white border-b border-surface-700' },
+        content: { class: 'bg-surface-900 text-white' },
       }"
     >
       <div v-if="proofUrl" class="text-center">
         <img
           :src="proofUrl"
           alt="Payment proof"
-          class="max-h-[70vh] w-auto mx-auto rounded-lg border border-gray-700"
+          class="max-h-[70vh] w-auto mx-auto rounded-lg border border-surface-700"
         />
         <a
           :href="proofUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 text-xs text-blue-300 hover:text-blue-200 mt-3"
+          class="inline-flex items-center gap-1.5 text-xs text-primary-300 hover:text-primary-200 mt-3"
         >
           <i class="pi pi-external-link"></i> Open in new tab
         </a>
