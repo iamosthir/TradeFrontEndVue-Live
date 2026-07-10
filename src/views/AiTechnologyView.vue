@@ -1,11 +1,20 @@
 <script setup>
 import { reactive, computed, ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useToast } from 'primevue/usetoast'
 import { useSiteSettingsStore } from '@/stores/siteSettings'
+import { useAuthStore } from '@/stores/auth'
 import Dropdown from 'primevue/dropdown'
+import Dialog from 'primevue/dialog'
+import Button from 'primevue/button'
+import InputNumber from 'primevue/inputnumber'
 
 const { t } = useI18n()
+const router = useRouter()
+const toast = useToast()
 const siteSettings = useSiteSettingsStore()
+const authStore = useAuthStore()
 
 // Cap the schedule table so an unusually long lock period can't render
 // hundreds of rows.
@@ -46,7 +55,10 @@ const minAmount = computed(() => positive(selectedProgram.value?.min_amount))
 const applyProgram = (program) => {
   if (!program) return
   form.programName = program.name
-  form.monthlyRate = Number(program.monthly_rate) || 0
+  // A daily-rate override drives the actual payout; mirror it in the
+  // calculator so the projections match what subscribers really receive.
+  const dailyRate = Number(program.daily_rate) || 0
+  form.monthlyRate = dailyRate > 0 ? dailyRate * DAYS_PER_MONTH : Number(program.monthly_rate) || 0
   form.lockDays = Number(program.lock_days) || 0
   if (minAmount.value > 0 && positive(form.amount) < minAmount.value) {
     form.amount = minAmount.value
@@ -68,7 +80,95 @@ const fetchPrograms = async () => {
   }
 }
 
-onMounted(fetchPrograms)
+onMounted(() => {
+  fetchPrograms()
+  fetchMySubscriptions()
+})
+
+// --- Apply for the selected program (requires admin approval) ---
+const mySubscriptions = ref([])
+const applyDialogVisible = ref(false)
+const applyAmount = ref(null)
+const applySubmitting = ref(false)
+
+const fetchMySubscriptions = async () => {
+  if (!authStore.isLoggedIn) return
+  try {
+    const resp = await window.API.post('/my-plan-subscriptions', {})
+    const rows = resp.data?.data
+    mySubscriptions.value = Array.isArray(rows) ? rows : []
+  } catch (e) {
+    console.error('Failed to load plan subscriptions:', e)
+  }
+}
+
+const selectedProgramSubscription = computed(() => {
+  if (!selectedProgram.value) return null
+  return (
+    mySubscriptions.value.find(
+      (s) => s.plan_type === 'ai' && Number(s.plan_id) === Number(selectedProgram.value.id),
+    ) || null
+  )
+})
+
+const openApplyDialog = () => {
+  if (!authStore.isLoggedIn) {
+    toast.add({
+      severity: 'info',
+      summary: t('ai.loginRequired'),
+      detail: t('ai.loginToApply'),
+      life: 3000,
+    })
+    router.push({ name: 'login' })
+    return
+  }
+
+  if (selectedProgramSubscription.value?.status === 'Pending') {
+    toast.add({
+      severity: 'info',
+      summary: t('ai.applicationPending'),
+      detail: t('ai.applicationPendingDetail'),
+      life: 4000,
+    })
+    return
+  }
+
+  applyAmount.value = positive(form.amount) || minAmount.value || null
+  applyDialogVisible.value = true
+}
+
+const submitApplication = async () => {
+  if (!applyAmount.value || !selectedProgram.value) return
+
+  applySubmitting.value = true
+  try {
+    await window.API.post('/apply-plan', {
+      plan_type: 'ai',
+      plan_id: selectedProgram.value.id,
+      amount: applyAmount.value,
+    })
+
+    toast.add({
+      severity: 'success',
+      summary: t('ai.success'),
+      detail: t('ai.applySuccess'),
+      life: 5000,
+    })
+
+    applyDialogVisible.value = false
+    await fetchMySubscriptions()
+  } catch (e) {
+    const message = e?.response?.data?.message || t('ai.applyFailed')
+    toast.add({
+      severity: 'error',
+      summary: t('ai.error'),
+      detail: message,
+      life: 4000,
+    })
+  } finally {
+    applySubmitting.value = false
+  }
+}
 
 const resetExample = () => {
   form.model = 'simple'
@@ -436,6 +536,66 @@ const forfeited = computed(() => Math.max(0, amount.value - refund.value))
                 </p>
               </div>
             </div>
+
+            <!-- Apply for the selected program -->
+            <div v-if="hasPrograms" class="mt-5">
+              <div
+                v-if="selectedProgramSubscription"
+                class="flex items-start gap-2 mb-3 text-sm"
+                :class="{
+                  'text-yellow-300': selectedProgramSubscription.status === 'Pending',
+                  'text-green-300': selectedProgramSubscription.status === 'Approved',
+                  'text-red-300': selectedProgramSubscription.status === 'Rejected',
+                  'text-sky-300': selectedProgramSubscription.status === 'Completed',
+                }"
+              >
+                <i
+                  class="pi mt-0.5"
+                  :class="{
+                    'pi-clock': selectedProgramSubscription.status === 'Pending',
+                    'pi-check-circle': selectedProgramSubscription.status === 'Approved',
+                    'pi-times-circle': selectedProgramSubscription.status === 'Rejected',
+                    'pi-flag-fill': selectedProgramSubscription.status === 'Completed',
+                  }"
+                ></i>
+                <span v-if="selectedProgramSubscription.status === 'Pending'">{{
+                  t('ai.applicationPendingDetail')
+                }}</span>
+                <span v-else-if="selectedProgramSubscription.status === 'Approved'">
+                  {{ t('ai.subscribed') }}
+                  <template v-if="selectedProgramSubscription.daily_profit">
+                    —
+                    {{
+                      t('ai.earningDaily', {
+                        amount: formatCurrency(selectedProgramSubscription.daily_profit),
+                        date: selectedProgramSubscription.ends_on || '',
+                      })
+                    }}
+                  </template>
+                </span>
+                <span v-else-if="selectedProgramSubscription.status === 'Completed'">{{
+                  t('ai.completedDetail', {
+                    total: formatCurrency(selectedProgramSubscription.total_accrued || 0),
+                  })
+                }}</span>
+                <span v-else>{{ t('ai.applicationRejected') }}</span>
+              </div>
+              <Button
+                :label="
+                  selectedProgramSubscription?.status === 'Pending'
+                    ? t('ai.applicationPending')
+                    : t('ai.apply')
+                "
+                :icon="
+                  selectedProgramSubscription?.status === 'Pending'
+                    ? 'pi pi-clock'
+                    : 'pi pi-arrow-right'
+                "
+                :disabled="selectedProgramSubscription?.status === 'Pending'"
+                @click="openApplyDialog"
+                class="w-full font-semibold py-3 bg-primary-600 hover:bg-primary-700 border-primary-600"
+              />
+            </div>
           </div>
 
           <!-- Schedule -->
@@ -529,5 +689,82 @@ const forfeited = computed(() => Math.max(0, amount.value - refund.value))
         {{ t('ai.disclaimer') }}
       </p>
     </div>
+
+    <!-- Apply Dialog -->
+    <Dialog
+      v-model:visible="applyDialogVisible"
+      modal
+      :header="t('ai.applyTitle', { name: selectedProgram?.name })"
+      :style="{ width: '460px' }"
+      :pt="{
+        root: { class: 'bg-surface-800 border border-surface-700 rounded-lg shadow-2xl' },
+        header: { class: 'bg-surface-900 text-white border-b border-surface-700 px-6 py-4' },
+        content: { class: 'bg-surface-800 text-white px-6 py-6' },
+        footer: { class: 'bg-surface-900 border-t border-surface-700 px-6 py-4' },
+      }"
+    >
+      <div class="space-y-5">
+        <p class="text-sm text-surface-300">{{ t('ai.applyDesc') }}</p>
+
+        <div class="p-4 bg-primary-900/20 border border-primary-500/40 rounded-lg space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="text-surface-400 text-sm">{{ t('ai.program') }}</span>
+            <span class="font-semibold">{{ selectedProgram?.name }}</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-surface-400 text-sm">{{ t('ai.monthlyRate') }}</span>
+            <span class="font-semibold">{{ Number(selectedProgram?.monthly_rate) }}%</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-surface-400 text-sm">{{ t('ai.lockPeriod') }}</span>
+            <span class="font-semibold">{{ selectedProgram?.lock_days }} {{ t('ai.days') }}</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="ai-apply-amount" class="block text-sm font-medium mb-2 text-surface-300">
+            {{ t('ai.applyAmountLabel') }}
+          </label>
+          <InputNumber
+            id="ai-apply-amount"
+            v-model="applyAmount"
+            mode="currency"
+            currency="USD"
+            locale="en-US"
+            :min="minAmount || 0.01"
+            class="w-full"
+            :pt="{
+              root: { class: 'w-full' },
+              input: {
+                class:
+                  'w-full bg-surface-700 border-surface-600 text-white placeholder-surface-400 px-4 py-3 rounded-lg',
+              },
+            }"
+          />
+          <p v-if="minAmount > 0" class="text-xs text-surface-400 mt-1">
+            {{ t('ai.minAmountHint', { amount: formatCurrency(minAmount) }) }}
+          </p>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-3">
+          <Button
+            :label="t('ai.applyCancel')"
+            icon="pi pi-times"
+            :disabled="applySubmitting"
+            @click="applyDialogVisible = false"
+            class="bg-surface-700 hover:bg-surface-600 border-surface-600"
+          />
+          <Button
+            :label="t('ai.applyConfirm')"
+            :icon="applySubmitting ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+            :disabled="applySubmitting || !applyAmount"
+            @click="submitApplication"
+            class="bg-green-600 hover:bg-green-700 border-green-600"
+          />
+        </div>
+      </template>
+    </Dialog>
   </div>
 </template>

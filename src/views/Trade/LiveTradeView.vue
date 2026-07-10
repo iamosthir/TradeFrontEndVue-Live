@@ -154,25 +154,45 @@ const statsCards = computed(() => {
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full">
         <!-- Main Trading Area (Left Side) -->
         <div class="lg:col-span-9 space-y-6 min-w-0">
-          <!-- Mobile Only Buttons -->
+          <!-- Mobile Only Actions -->
           <div class="lg:hidden space-y-3">
-            <!-- Open Stats Button -->
-            <button
-              @click="showStatsDialog = true"
-              class="w-full bg-gradient-to-r from-primary-600 to-primary-600 hover:from-primary-700 hover:to-primary-700 text-on-primary font-semibold py-3 px-6 rounded-xl shadow-lg transition-all duration-300 flex items-center justify-center gap-2 hover:shadow-primary-500/50"
-            >
-              <i class="pi pi-chart-bar text-lg"></i>
-              <span>{{ $t('trade.stats') || 'Open Stats' }}</span>
-            </button>
-
-            <!-- Search Symbol Button -->
+            <!-- Search Symbol: primary trading action -->
             <button
               @click="showTradingDialog = true"
-              class="w-full bg-gradient-to-r from-primary-600 to-primary-600 hover:from-primary-700 hover:to-primary-700 text-on-primary font-semibold py-3 px-6 rounded-xl shadow-lg transition-all duration-300 flex items-center justify-center gap-2 hover:shadow-primary-500/50"
+              class="w-full bg-gradient-to-r from-primary-600 to-primary-500 hover:from-primary-700 hover:to-primary-600 text-on-primary font-semibold py-3.5 px-6 rounded-xl shadow-lg transition-all duration-300 flex items-center justify-center gap-2 hover:shadow-primary-500/50"
             >
               <i class="pi pi-search text-lg"></i>
               <span>{{ $t('trade.searchSymbol') || 'Search Symbol...' }}</span>
             </button>
+
+            <!-- Secondary quick actions -->
+            <div class="grid grid-cols-3 gap-3">
+              <button
+                @click="showStatsDialog = true"
+                class="flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl bg-surface-800/70 border border-surface-700 hover:bg-surface-700/70 hover:border-surface-600 transition-colors"
+              >
+                <i class="pi pi-chart-bar text-lg text-primary-400"></i>
+                <span class="text-xs font-medium text-surface-200">{{ $t('trade.stats') }}</span>
+              </button>
+              <router-link
+                :to="{ name: 'ai-technology' }"
+                class="flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl bg-surface-800/70 border border-surface-700 hover:bg-surface-700/70 hover:border-surface-600 transition-colors"
+              >
+                <i class="pi pi-microchip-ai text-lg text-purple-400"></i>
+                <span class="text-xs font-medium text-surface-200 text-center leading-tight">
+                  {{ $t('trade.aiPlan') }}
+                </span>
+              </router-link>
+              <router-link
+                :to="{ name: 'packages' }"
+                class="flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl bg-surface-800/70 border border-surface-700 hover:bg-surface-700/70 hover:border-surface-600 transition-colors"
+              >
+                <i class="pi pi-briefcase text-lg text-yellow-400"></i>
+                <span class="text-xs font-medium text-surface-200 text-center leading-tight">
+                  {{ $t('trade.investmentPlan') }}
+                </span>
+              </router-link>
+            </div>
           </div>
 
           <!-- Account Statistics Cards (Hidden on Mobile) -->
@@ -238,9 +258,9 @@ const statsCards = computed(() => {
             </div>
           </div>
 
-          <!-- Order History -->
+          <!-- Order History (hidden on phones — the bottom-nav Orders page covers it there) -->
           <div
-            class="bg-surface-800/50 backdrop-blur-lg border border-surface-700 rounded-2xl p-1 md:p-6 shadow-xl"
+            class="hidden md:block bg-surface-800/50 backdrop-blur-lg border border-surface-700 rounded-2xl p-1 md:p-6 shadow-xl"
           >
             <OrderHistory />
           </div>

@@ -8,6 +8,9 @@ import AboutView from '../views/AboutView.vue'
 import PackagesView from '../views/PackagesView.vue'
 import SupportView from '../views/SupportView.vue'
 import AiTechnologyView from '../views/AiTechnologyView.vue'
+import OrdersView from '../views/OrdersView.vue'
+import WalletView from '../views/WalletView.vue'
+import HomeDashboardView from '../views/HomeDashboardView.vue'
 import UserLayout from '../views/UserLayout.vue'
 import UserSettings from '../views/user/UserSettings.vue'
 import UserSecurity from '../views/user/UserSecurity.vue'
@@ -30,8 +33,8 @@ const router = createRouter({
     {
       path: '/',
       name: 'home',
-      redirect: { name: 'login' },
-      meta: { title: 'Home' },
+      component: HomeDashboardView,
+      meta: { requiresAuth: true, title: 'Home' }, // Guests are sent to login by the guard
     },
     {
       path: '/login',
@@ -64,6 +67,20 @@ const router = createRouter({
       name: 'live.trade',
       component: LiveTradeView,
       meta: { requiresAuth: true, title: 'Live Trading' }, // Requires authentication
+    },
+
+    {
+      path: '/orders',
+      name: 'orders',
+      component: OrdersView,
+      meta: { requiresAuth: true, title: 'Orders' },
+    },
+
+    {
+      path: '/wallet',
+      name: 'wallet',
+      component: WalletView,
+      meta: { requiresAuth: true, title: 'Wallet' },
     },
 
     {

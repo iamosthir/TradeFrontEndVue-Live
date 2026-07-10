@@ -14,7 +14,7 @@ const tabs = [
   { key: 'home', to: '/', icon: 'pi-home' },
   { key: 'ai', to: '/ai-technology', icon: 'pi-microchip-ai' },
   { key: 'trade', to: '/live-trade', icon: 'pi-chart-line' },
-  { key: 'wallet', to: '/user/withdraw', icon: 'pi-wallet' },
+  { key: 'wallet', to: '/wallet', icon: 'pi-wallet' },
   { key: 'settings', to: '/user/settings', icon: 'pi-cog' },
 ]
 

@@ -29,8 +29,8 @@ const logoUrl = computed(() => {
 // This ref will control the visibility of the mobile sidebar
 const isMobileMenuVisible = ref(false)
 
-// Navigation items
-const navItems = ref([
+// Navigation items (computed so labels update when locale changes)
+const navItems = computed(() => [
   { label: t('common.home'), to: '/' },
   { label: t('common.packages'), to: '/packages' },
   { label: t('common.aiTechnology'), to: '/ai-technology' },
@@ -71,7 +71,8 @@ watch(
 )
 
 // --- NEW RIGHT SIDE USER MENU ITEMS ---
-const userMenuItems = ref([
+// (computed so labels update when locale changes)
+const userMenuItems = computed(() => [
   {
     label: t('common.account'),
     items: [
@@ -307,14 +308,6 @@ const toggleUserMenu = (event) => {
         >
           <i :class="[userMenuItems[1].items[0].icon, 'mr-2']"></i>
           {{ userMenuItems[1].items[0].label }}
-        </router-link>
-        <router-link
-          :to="{ name: 'user.withdraw' }"
-          class="text-surface-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
-          @click="isMobileMenuVisible = false"
-        >
-          <i :class="[userMenuItems[1].items[1].icon, 'mr-2']"></i>
-          {{ userMenuItems[1].items[1].label }}
         </router-link>
 
         <a

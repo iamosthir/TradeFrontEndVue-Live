@@ -65,14 +65,18 @@ const goToNext = () => {
   }
   step.value = 2
   setTimeout(() => {
-    document.getElementById('deposit-details')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document
+      .getElementById('deposit-details')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, 50)
 }
 
 const goBack = () => {
   step.value = 1
   setTimeout(() => {
-    document.getElementById('methods-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document
+      .getElementById('methods-section')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, 50)
 }
 
@@ -180,10 +184,18 @@ const submitDeposit = async () => {
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
       <div>
-        <h1 class="text-3xl font-bold text-white">{{ t('userDeposit.title') || 'Deposit Funds' }}</h1>
+        <h1 class="text-3xl font-bold text-white">
+          {{ t('userDeposit.title') || 'Deposit Funds' }}
+        </h1>
         <p class="text-sm text-surface-400 mt-1">
           Add funds to your trading account in just a few steps
         </p>
+        <router-link
+          :to="{ name: 'user.withdraw' }"
+          class="inline-block mt-2 text-xs text-surface-500 hover:text-surface-300 transition-colors"
+        >
+          {{ t('userDeposit.withdrawInstead') }}
+        </router-link>
       </div>
 
       <!-- Step Indicator -->
@@ -194,7 +206,9 @@ const submitDeposit = async () => {
         >
           <span
             class="w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold"
-            :class="step === 1 ? 'bg-primary-500 text-on-primary' : 'bg-surface-600 text-surface-300'"
+            :class="
+              step === 1 ? 'bg-primary-500 text-on-primary' : 'bg-surface-600 text-surface-300'
+            "
           >
             1
           </span>
@@ -209,7 +223,9 @@ const submitDeposit = async () => {
         >
           <span
             class="w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold"
-            :class="step === 2 ? 'bg-primary-500 text-on-primary' : 'bg-surface-600 text-surface-300'"
+            :class="
+              step === 2 ? 'bg-primary-500 text-on-primary' : 'bg-surface-600 text-surface-300'
+            "
           >
             2
           </span>
@@ -434,7 +450,10 @@ const submitDeposit = async () => {
               placeholder="Enter amount to deposit"
               class="w-full"
               :pt="{
-                input: { class: 'bg-surface-900 border-surface-600 text-white w-full text-lg font-semibold' },
+                input: {
+                  class:
+                    'bg-surface-900 border-surface-600 text-white w-full text-lg font-semibold',
+                },
               }"
             />
           </div>
