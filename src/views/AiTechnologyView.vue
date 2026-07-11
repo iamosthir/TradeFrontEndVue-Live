@@ -52,6 +52,20 @@ const selectedProgram = computed(
 )
 const minAmount = computed(() => positive(selectedProgram.value?.min_amount))
 
+// Admin-authored checkpoints for the selected program (JSON array of strings).
+// Reads `checkpoints`, falling back to `features`, and tolerates a JSON string.
+const selectedProgramCheckpoints = computed(() => {
+  let list = selectedProgram.value?.checkpoints ?? selectedProgram.value?.features
+  if (typeof list === 'string') {
+    try {
+      list = JSON.parse(list)
+    } catch {
+      list = []
+    }
+  }
+  return Array.isArray(list) ? list.filter((point) => point) : []
+})
+
 const applyProgram = (program) => {
   if (!program) return
   form.programName = program.name
@@ -206,7 +220,6 @@ const lockDays = computed(() => Math.round(positive(form.lockDays)))
 
 const monthlyInterest = computed(() => amount.value * rateFraction.value)
 const dailyInterest = computed(() => monthlyInterest.value / DAYS_PER_MONTH)
-const lockMonths = computed(() => lockDays.value / DAYS_PER_MONTH)
 
 // Month-by-month accrual over the ENTIRE lock period — drives the headline
 // totals. Computed over the full term (no row cap) so long lock periods are
@@ -313,7 +326,10 @@ const forfeited = computed(() => Math.max(0, amount.value - refund.value))
                   root: { class: '!bg-surface-900 !border !border-surface-700 !rounded-lg' },
                   input: { class: '!text-white !py-2.5 !px-4' },
                   trigger: { class: '!text-surface-400 !pe-3' },
-                  panel: { class: '!bg-surface-800 !border !border-surface-700 !rounded-lg !mt-1 !shadow-xl' },
+                  panel: {
+                    class:
+                      '!bg-surface-800 !border !border-surface-700 !rounded-lg !mt-1 !shadow-xl',
+                  },
                   item: { class: '!text-white hover:!bg-surface-700' },
                 }"
               >
@@ -335,13 +351,32 @@ const forfeited = computed(() => Math.max(0, amount.value - refund.value))
               </p>
               <!-- No programs configured yet: free-text fallback -->
               <input
-                v-else
+                v-if="!hasPrograms"
                 id="ai-program-name"
                 v-model="form.programName"
                 type="text"
                 :placeholder="t('ai.programNamePlaceholder')"
                 class="w-full bg-surface-900 border border-surface-700 rounded-lg px-4 py-2.5 text-white placeholder:text-surface-500 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none transition-colors"
               />
+
+              <!-- Program checkpoints -->
+              <div v-if="hasPrograms && selectedProgramCheckpoints.length" class="mt-4">
+                <div
+                  class="text-[11px] font-semibold uppercase tracking-wider text-surface-500 mb-2"
+                >
+                  {{ t('ai.checkpoints') }}
+                </div>
+                <ul class="space-y-2">
+                  <li
+                    v-for="(point, idx) in selectedProgramCheckpoints"
+                    :key="idx"
+                    class="flex items-start text-sm"
+                  >
+                    <i class="pi pi-check-circle text-green-400 me-2.5 mt-0.5 flex-shrink-0"></i>
+                    <span class="text-surface-300">{{ point }}</span>
+                  </li>
+                </ul>
+              </div>
             </div>
 
             <!-- Amount -->
@@ -430,14 +465,18 @@ const forfeited = computed(() => Math.max(0, amount.value - refund.value))
                 </div>
               </div>
             </div>
-            <p v-if="hasPrograms" class="text-xs text-surface-500 -mt-2">{{ t('ai.lockedNote') }}</p>
+            <p v-if="hasPrograms" class="text-xs text-surface-500 -mt-2">
+              {{ t('ai.lockedNote') }}
+            </p>
 
             <!-- Interest model -->
             <div>
               <label class="block text-sm font-medium text-surface-300 mb-2">{{
                 t('ai.interestModel')
               }}</label>
-              <div class="grid grid-cols-2 gap-2 bg-surface-900 border border-surface-700 rounded-lg p-1">
+              <div
+                class="grid grid-cols-2 gap-2 bg-surface-900 border border-surface-700 rounded-lg p-1"
+              >
                 <button
                   type="button"
                   class="py-2 rounded-md text-sm font-medium transition-colors"
@@ -501,7 +540,9 @@ const forfeited = computed(() => Math.max(0, amount.value - refund.value))
               class="bg-gradient-to-br from-primary-600/15 to-surface-900 border border-primary-500/30 rounded-xl p-5 mb-5"
             >
               <p class="text-sm text-surface-300 mb-1">{{ t('ai.firstMonthAccrual') }}</p>
-              <p class="text-3xl font-bold text-primary-300">+ {{ formatCurrency(monthlyInterest) }}</p>
+              <p class="text-3xl font-bold text-primary-300">
+                + {{ formatCurrency(monthlyInterest) }}
+              </p>
               <p class="text-xs text-surface-400 mt-1">
                 {{ t('ai.firstMonthNote', { total: formatCurrency(amount + monthlyInterest) }) }}
               </p>
@@ -518,11 +559,15 @@ const forfeited = computed(() => Math.max(0, amount.value - refund.value))
               </div>
               <div class="bg-surface-900/60 rounded-lg p-4">
                 <p class="text-xs text-surface-400 mb-1">{{ t('ai.totalInterest') }}</p>
-                <p class="text-lg font-semibold text-primary-300">{{ formatCurrency(totalInterest) }}</p>
+                <p class="text-lg font-semibold text-primary-300">
+                  {{ formatCurrency(totalInterest) }}
+                </p>
               </div>
               <div class="bg-surface-900/60 rounded-lg p-4">
                 <p class="text-xs text-surface-400 mb-1">{{ t('ai.projectedTotal') }}</p>
-                <p class="text-lg font-semibold text-primary-300">{{ formatCurrency(projectedTotal) }}</p>
+                <p class="text-lg font-semibold text-primary-300">
+                  {{ formatCurrency(projectedTotal) }}
+                </p>
               </div>
             </div>
 
@@ -530,7 +575,9 @@ const forfeited = computed(() => Math.max(0, amount.value - refund.value))
             <div class="flex items-start gap-3 mt-5 bg-surface-900/60 rounded-lg p-4">
               <i class="pi pi-lock text-primary-400 mt-0.5"></i>
               <div>
-                <p class="text-sm font-medium">{{ formatCurrency(amount) }} {{ t('ai.principalLocked') }}</p>
+                <p class="text-sm font-medium">
+                  {{ formatCurrency(amount) }} {{ t('ai.principalLocked') }}
+                </p>
                 <p class="text-xs text-surface-400">
                   {{ t('ai.lockedFor', { days: lockDays }) }}
                 </p>
@@ -625,12 +672,22 @@ const forfeited = computed(() => Math.max(0, amount.value - refund.value))
                   >
                     <td class="py-2 px-2">
                       <span class="font-medium">{{ row.period }}</span>
-                      <span class="text-surface-500 text-xs ms-1">({{ row.day }}{{ t('ai.dayShort') }})</span>
-                      <span v-if="row.partial" class="text-surface-500 text-xs ms-1">·{{ t('ai.partial') }}</span>
+                      <span class="text-surface-500 text-xs ms-1"
+                        >({{ row.day }}{{ t('ai.dayShort') }})</span
+                      >
+                      <span v-if="row.partial" class="text-surface-500 text-xs ms-1"
+                        >·{{ t('ai.partial') }}</span
+                      >
                     </td>
-                    <td class="py-2 px-2 text-end text-primary-300">+ {{ formatCurrency(row.interest) }}</td>
-                    <td class="py-2 px-2 text-end text-surface-300">{{ formatCurrency(row.cumulative) }}</td>
-                    <td class="py-2 px-2 text-end font-medium">{{ formatCurrency(row.balance) }}</td>
+                    <td class="py-2 px-2 text-end text-primary-300">
+                      + {{ formatCurrency(row.interest) }}
+                    </td>
+                    <td class="py-2 px-2 text-end text-surface-300">
+                      {{ formatCurrency(row.cumulative) }}
+                    </td>
+                    <td class="py-2 px-2 text-end font-medium">
+                      {{ formatCurrency(row.balance) }}
+                    </td>
                   </tr>
                 </tbody>
               </table>
@@ -649,9 +706,11 @@ const forfeited = computed(() => Math.max(0, amount.value - refund.value))
             <p class="text-sm text-surface-400 mb-5">{{ t('ai.earlyBreakDesc') }}</p>
 
             <div>
-              <label for="ai-refund-amount" class="block text-sm font-medium text-surface-300 mb-2">{{
-                t('ai.refundAmount')
-              }}</label>
+              <label
+                for="ai-refund-amount"
+                class="block text-sm font-medium text-surface-300 mb-2"
+                >{{ t('ai.refundAmount') }}</label
+              >
               <div class="relative">
                 <span
                   class="absolute inset-y-0 start-0 flex items-center ps-4 text-surface-400 text-sm font-medium pointer-events-none"

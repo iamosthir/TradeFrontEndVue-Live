@@ -97,7 +97,8 @@
     "loginRequired": "Login Required",
     "loginToApply": "Please login to apply for an AI program",
     "success": "Success",
-    "error": "Error"
+    "error": "Error",
+    "checkpoints": "Highlights"
   },
   "bottomNav": {
     "aria": "Primary",
@@ -106,7 +107,8 @@
     "wallet": "Wallet",
     "settings": "Settings",
     "orders": "Orders",
-    "ai": "AI"
+    "ai": "AI",
+    "plans": "Plans"
   },
   "home": {
     "estTotalValue": "Est. Total Value",
@@ -118,7 +120,8 @@
     "verifyNow": "Verify Now",
     "marketBanner": "How's the market today?",
     "pairs": "Pairs",
-    "invest": "Invest"
+    "invest": "Invest",
+    "favourites": "Favourites"
   },
   "wallet": {
     "title": "Wallet",

@@ -10,11 +10,16 @@ import OrderHistory from './partial/OrderHistory.vue'
 import TradeDashboardSkeleton from './partial/TradeDashboardSkeleton.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useTradeDashboardStore } from '@/stores/tradeDashboard'
+import { useActiveOrdersLive } from '@/composables/useActiveOrdersLive'
 
 // Stores
 const authStore = useAuthStore()
 const dashboardStore = useTradeDashboardStore()
 const { t } = useI18n()
+
+// Self-contained live P/L (a pure computed over active orders + live prices),
+// so the mobile balance card stays live regardless of what else is mounted.
+const { totalActivePL } = useActiveOrdersLive()
 
 // Dialog state for mobile stats
 const showStatsDialog = ref(false)
@@ -90,6 +95,41 @@ const statsCards = computed(() => {
     },
   ]
 })
+
+// --- Compact mobile balance section (mirrors the home page balance card) ---
+// Shares the balance-masking preference with the Home and Wallet pages.
+const hideBalances = ref(localStorage.getItem('hideWalletBalances') === '1')
+const toggleBalances = () => {
+  hideBalances.value = !hideBalances.value
+  localStorage.setItem('hideWalletBalances', hideBalances.value ? '1' : '0')
+}
+
+const balance = computed(() => parseFloat(dashboardStore.userData.user_balance) || 0)
+const freeMargin = computed(() => parseFloat(dashboardStore.userData.free_margin) || 0)
+const usedMargin = computed(() => parseFloat(dashboardStore.userData.used_margin) || 0)
+
+const formatMoney = (value) => {
+  if (hideBalances.value) return '****'
+  const num = parseFloat(value) || 0
+  return '$' + num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
+const signedMoney = (value) => {
+  if (hideBalances.value) return '****'
+  const num = parseFloat(value) || 0
+  const f = Math.abs(num).toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
+  if (num > 0) return `+$${f}`
+  if (num < 0) return `-$${f}`
+  return `$${f}`
+}
+const plClass = computed(() => {
+  if (hideBalances.value) return 'text-surface-200'
+  if (totalActivePL.value > 0) return 'text-green-400'
+  if (totalActivePL.value < 0) return 'text-red-400'
+  return 'text-surface-200'
+})
 </script>
 
 <template>
@@ -156,6 +196,52 @@ const statsCards = computed(() => {
         <div class="lg:col-span-9 space-y-6 min-w-0">
           <!-- Mobile Only Actions -->
           <div class="lg:hidden space-y-3">
+            <!-- Balance summary (mirrors the home page balance section) -->
+            <div
+              class="rounded-2xl p-4 bg-gradient-to-br from-primary-900/50 via-surface-800 to-surface-800 border border-surface-700/60"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-surface-400">{{ $t('trade.balance') }}</span>
+                <button
+                  type="button"
+                  class="text-surface-400 hover:text-white transition-colors"
+                  :aria-label="$t('wallet.toggleBalances')"
+                  @click="toggleBalances"
+                >
+                  <i class="pi text-xs" :class="hideBalances ? 'pi-eye-slash' : 'pi-eye'"></i>
+                </button>
+              </div>
+              <div class="text-2xl font-bold tracking-tight mt-1">
+                <span dir="ltr">{{ formatMoney(balance) }}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 mt-3">
+                <div>
+                  <div class="text-[10px] text-surface-500 mb-0.5">
+                    {{ $t('trade.profitLoss') }}
+                  </div>
+                  <div class="text-sm font-semibold" :class="plClass">
+                    <span dir="ltr">{{ signedMoney(totalActivePL) }}</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-surface-500 mb-0.5">
+                    {{ $t('trade.freeMargin') }}
+                  </div>
+                  <div class="text-sm font-semibold text-surface-100">
+                    <span dir="ltr">{{ formatMoney(freeMargin) }}</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-surface-500 mb-0.5">
+                    {{ $t('trade.usedMargin') }}
+                  </div>
+                  <div class="text-sm font-semibold text-surface-100">
+                    <span dir="ltr">{{ formatMoney(usedMargin) }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- Search Symbol: primary trading action -->
             <button
               @click="showTradingDialog = true"

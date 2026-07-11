@@ -96,24 +96,43 @@ const getDisplayMarket = (symbol) => {
   return symbol.market
 }
 
-const marketTabs = computed(() => [...new Set(tradeDashboard.symbolList.markets || [])])
+// Admin-curated favourites (is_favourite flag from /symbol-list) get their own
+// tab, shown first and selected by default when any exist.
+const FAVOURITES_TAB = '__favourites__'
+const favouriteSymbols = computed(() =>
+  (tradeDashboard.symbolList.symbols || []).filter((symbol) => symbol.is_favourite),
+)
+
+const marketTabs = computed(() => {
+  const markets = [...new Set(tradeDashboard.symbolList.markets || [])]
+  return favouriteSymbols.value.length ? [FAVOURITES_TAB, ...markets] : markets
+})
+
+const tabLabel = (tab) => (tab === FAVOURITES_TAB ? t('home.favourites') : tab)
+
 const activeMarketTab = ref(null)
 
 watch(
   marketTabs,
   (tabs) => {
+    // Default to the first tab; also snap to Favourites once it first appears.
     if (!activeMarketTab.value && tabs.length > 0) {
       activeMarketTab.value = tabs[0]
+    } else if (!tabs.includes(activeMarketTab.value)) {
+      activeMarketTab.value = tabs[0] ?? null
     }
   },
   { immediate: true },
 )
 
-const marketSymbols = computed(() =>
-  (tradeDashboard.symbolList.symbols || [])
+const marketSymbols = computed(() => {
+  if (activeMarketTab.value === FAVOURITES_TAB) {
+    return favouriteSymbols.value.slice(0, 12)
+  }
+  return (tradeDashboard.symbolList.symbols || [])
     .filter((symbol) => getDisplayMarket(symbol) === activeMarketTab.value)
-    .slice(0, 12),
-)
+    .slice(0, 12)
+})
 
 const symbolName = (symbol) =>
   `${symbol.base_curr}${symbol.quote_curr ? '/' + symbol.quote_curr : ''}`
@@ -267,15 +286,6 @@ const iconFallback = (event, symbol) => {
           </div>
         </div>
 
-        <!-- Market banner (Binance-style prompt pill) -->
-        <router-link
-          :to="{ name: 'live.trade' }"
-          class="flex items-center justify-center gap-2 w-full rounded-xl py-2.5 mb-4 text-sm text-surface-200 bg-gradient-to-r from-primary-900/40 via-surface-800 to-primary-900/40 border border-primary-700/40 hover:border-primary-500/60 transition-colors"
-        >
-          <i class="pi pi-sparkles text-primary-400 text-sm"></i>
-          {{ t('home.marketBanner') }}
-        </router-link>
-
         <!-- Quick actions (Deposit stays primary) -->
         <div class="grid grid-cols-3 gap-2 mb-2">
           <router-link
@@ -285,16 +295,16 @@ const iconFallback = (event, symbol) => {
             {{ t('user.deposit') }}
           </router-link>
           <router-link
-            :to="{ name: 'orders' }"
-            class="flex items-center justify-center py-2.5 rounded-lg text-sm font-medium bg-surface-800 hover:bg-surface-700 text-surface-200 transition-colors"
+            :to="{ name: 'packages' }"
+            class="flex items-center justify-center py-2.5 px-1 rounded-lg text-[13px] font-medium text-center leading-tight bg-surface-800 hover:bg-surface-700 text-surface-200 transition-colors"
           >
-            {{ t('orders.title') }}
+            {{ t('trade.investmentPlan') }}
           </router-link>
           <router-link
-            :to="{ name: 'packages' }"
-            class="flex items-center justify-center py-2.5 rounded-lg text-sm font-medium bg-surface-800 hover:bg-surface-700 text-surface-200 transition-colors"
+            :to="{ name: 'ai-technology' }"
+            class="flex items-center justify-center py-2.5 px-1 rounded-lg text-[13px] font-medium text-center leading-tight bg-surface-800 hover:bg-surface-700 text-surface-200 transition-colors"
           >
-            {{ t('home.invest') }}
+            {{ t('trade.aiPlan') }}
           </router-link>
         </div>
 
@@ -356,7 +366,7 @@ const iconFallback = (event, symbol) => {
               v-for="tab in marketTabs"
               :key="tab"
               type="button"
-              class="relative pb-2 text-sm whitespace-nowrap transition-colors"
+              class="relative pb-2 text-sm whitespace-nowrap transition-colors flex items-center gap-1"
               :class="
                 activeMarketTab === tab
                   ? 'text-white font-medium'
@@ -364,7 +374,11 @@ const iconFallback = (event, symbol) => {
               "
               @click="activeMarketTab = tab"
             >
-              {{ tab }}
+              <i
+                v-if="tab === FAVOURITES_TAB"
+                class="pi pi-star-fill text-[11px] text-yellow-400"
+              ></i>
+              {{ tabLabel(tab) }}
               <span
                 v-if="activeMarketTab === tab"
                 class="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-primary-500"
