@@ -3,7 +3,7 @@ import axios from 'axios'
 import router from './router/index'
 
 const instance = axios.create({
-  baseURL: 'https://api.nawat.live/api/v1',
+  baseURL: 'http://127.0.0.1:8001/api/v1',
   headers: {
     'Content-Type': 'application/json',
   },

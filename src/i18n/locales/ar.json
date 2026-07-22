@@ -61,6 +61,11 @@
     "results": "النتائج",
     "firstMonthAccrual": "بعد أول 30 يوماً",
     "firstMonthNote": "يصبح الرصيد {total}",
+    "firstDayAccrual": "الفائدة يومياً",
+    "firstDayNote": "ينمو الرصيد بهذا المقدار كل يوم.",
+    "dailyPlan": "خطة يومية",
+    "monthlyPlan": "خطة شهرية",
+    "day": "اليوم",
     "monthlyInterest": "الفائدة الشهرية",
     "dailyInterest": "الفائدة اليومية",
     "totalInterest": "إجمالي الفائدة (فترة التجميد)",
@@ -79,7 +84,17 @@
     "clientReceives": "يستلم العميل",
     "forfeited": "المُصادَر",
     "earlyBreakNote": "تُصادَر الفائدة المتراكمة عند كسر فترة التجميد.",
-    "disclaimer": "الأرقام تقديرات توضيحية بناءً على المدخلات أعلاه وليست ضماناً للعوائد."
+    "disclaimer": "الأرقام تقديرات توضيحية بناءً على المدخلات أعلاه وليست ضماناً للعوائد.",
+    "mine": {
+      "title": "خططي في الذكاء الاصطناعي",
+      "active": "نشطة",
+      "cancelled": "ملغاة",
+      "principalLocked": "رأس المال المجمّد",
+      "totalEarned": "إجمالي الأرباح",
+      "nextPayout": "الدفعة القادمة",
+      "recentPayouts": "الدفعات الأخيرة",
+      "noPayouts": "لا توجد دفعات بعد."
+    }
   },
   "bottomNav": {
     "aria": "التنقل الرئيسي",

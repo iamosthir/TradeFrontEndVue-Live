@@ -61,6 +61,11 @@
     "results": "Results",
     "firstMonthAccrual": "After the first 30 days",
     "firstMonthNote": "Balance becomes {total}",
+    "firstDayAccrual": "Interest per day",
+    "firstDayNote": "Balance grows by this amount every day.",
+    "dailyPlan": "Daily plan",
+    "monthlyPlan": "Monthly plan",
+    "day": "Day",
     "monthlyInterest": "Monthly Interest",
     "dailyInterest": "Daily Interest",
     "totalInterest": "Total Interest (lock period)",
@@ -79,7 +84,17 @@
     "clientReceives": "Client Receives",
     "forfeited": "Forfeited",
     "earlyBreakNote": "Accrued interest is forfeited when the lock period is broken.",
-    "disclaimer": "Figures are illustrative projections based on the inputs above and are not a guarantee of returns."
+    "disclaimer": "Figures are illustrative projections based on the inputs above and are not a guarantee of returns.",
+    "mine": {
+      "title": "My AI Plans",
+      "active": "Active",
+      "cancelled": "Cancelled",
+      "principalLocked": "Principal locked",
+      "totalEarned": "Total earned",
+      "nextPayout": "Next payout",
+      "recentPayouts": "Recent payouts",
+      "noPayouts": "No payouts yet."
+    }
   },
   "bottomNav": {
     "aria": "Primary",
