@@ -18,6 +18,30 @@ const loading = ref(false)
 const joinDialogVisible = ref(false)
 const selectedPackage = ref(null)
 const investmentAmount = ref(null)
+const submitting = ref(false)
+
+// User's plan applications, keyed by plan id (investment type only)
+const mySubscriptions = ref([])
+
+const fetchMySubscriptions = async () => {
+  if (!authStore.isLoggedIn) return
+  try {
+    const resp = await window.API.post('/my-plan-subscriptions', {})
+    const rows = resp.data?.data
+    mySubscriptions.value = Array.isArray(rows) ? rows : []
+  } catch (error) {
+    console.error('Error fetching plan subscriptions:', error)
+  }
+}
+
+const subscriptionFor = (pkg) => {
+  // The latest application wins (list is sorted newest first by the API)
+  return (
+    mySubscriptions.value.find(
+      (s) => s.plan_type === 'investment' && Number(s.plan_id) === Number(pkg.id),
+    ) || null
+  )
+}
 
 // Fetch packages from API
 const fetchPackages = async () => {
@@ -84,13 +108,23 @@ const handleJoinNow = (pkg) => {
     return
   }
 
+  if (subscriptionFor(pkg)?.status === 'Pending') {
+    toast.add({
+      severity: 'info',
+      summary: t('packages.applicationPending'),
+      detail: t('packages.applicationPendingDetail'),
+      life: 4000,
+    })
+    return
+  }
+
   selectedPackage.value = pkg
   investmentAmount.value = parseFloat(formatPrice(pkg.min_price))
   joinDialogVisible.value = true
 }
 
-// Handle join package submission
-const submitJoinPackage = () => {
+// Handle join package submission — creates a pending application the admin must approve
+const submitJoinPackage = async () => {
   if (!investmentAmount.value) {
     toast.add({
       severity: 'error',
@@ -102,7 +136,7 @@ const submitJoinPackage = () => {
   }
 
   const minPrice = parseFloat(formatPrice(selectedPackage.value.min_price))
-  if (investmentAmount.value < minPrice) {
+  if (minPrice && investmentAmount.value < minPrice) {
     toast.add({
       severity: 'error',
       summary: t('packages.invalidAmount'),
@@ -112,16 +146,47 @@ const submitJoinPackage = () => {
     return
   }
 
-  toast.add({
-    severity: 'success',
-    summary: t('packages.success'),
-    detail: t('packages.joinedSuccess'),
-    life: 5000,
-  })
+  const maxPrice = parseFloat(formatPrice(selectedPackage.value.max_price))
+  if (maxPrice && investmentAmount.value > maxPrice) {
+    toast.add({
+      severity: 'error',
+      summary: t('packages.invalidAmount'),
+      detail: t('packages.maximumIs', { amount: maxPrice }),
+      life: 3000,
+    })
+    return
+  }
 
-  joinDialogVisible.value = false
-  investmentAmount.value = null
-  selectedPackage.value = null
+  submitting.value = true
+  try {
+    await window.API.post('/apply-plan', {
+      plan_type: 'investment',
+      plan_id: selectedPackage.value.id,
+      amount: investmentAmount.value,
+    })
+
+    toast.add({
+      severity: 'success',
+      summary: t('packages.success'),
+      detail: t('packages.applySuccess'),
+      life: 5000,
+    })
+
+    joinDialogVisible.value = false
+    investmentAmount.value = null
+    selectedPackage.value = null
+    await fetchMySubscriptions()
+  } catch (error) {
+    const message = error?.response?.data?.message || t('packages.applyFailed')
+    toast.add({
+      severity: 'error',
+      summary: t('packages.error'),
+      detail: message,
+      life: 4000,
+    })
+  } finally {
+    submitting.value = false
+  }
 }
 
 // Build features list from package data
@@ -170,11 +235,27 @@ const getPackageFeatures = (pkg) => {
     features.push(t('packages.features.totalTradeLimit', { limit: pkg.total_trade_limit }))
   }
 
+  // Custom checkpoints defined per-plan in the admin panel (features JSON column)
+  let custom = pkg.features
+  if (typeof custom === 'string') {
+    try {
+      custom = JSON.parse(custom)
+    } catch {
+      custom = []
+    }
+  }
+  if (Array.isArray(custom)) {
+    custom.forEach((feature) => {
+      if (feature) features.push(feature)
+    })
+  }
+
   return features
 }
 
 onMounted(() => {
   fetchPackages()
+  fetchMySubscriptions()
 })
 </script>
 
@@ -251,6 +332,31 @@ onMounted(() => {
                 />
               </div>
 
+              <!-- Application status -->
+              <div v-if="subscriptionFor(pkg)" class="mb-3">
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
+                  :class="{
+                    'bg-amber-500/15 text-amber-300 border border-amber-500/40':
+                      subscriptionFor(pkg).status === 'Pending',
+                    'bg-green-500/15 text-green-300 border border-green-500/40':
+                      subscriptionFor(pkg).status === 'Approved',
+                    'bg-rose-500/15 text-rose-300 border border-rose-500/40':
+                      subscriptionFor(pkg).status === 'Rejected',
+                  }"
+                >
+                  <i
+                    class="pi text-[10px]"
+                    :class="{
+                      'pi-clock': subscriptionFor(pkg).status === 'Pending',
+                      'pi-check-circle': subscriptionFor(pkg).status === 'Approved',
+                      'pi-times-circle': subscriptionFor(pkg).status === 'Rejected',
+                    }"
+                  ></i>
+                  {{ t(`packages.status.${subscriptionFor(pkg).status.toLowerCase()}`) }}
+                </span>
+              </div>
+
               <!-- Package Name -->
               <h3 class="text-2xl font-bold mb-2">{{ pkg.name }}</h3>
               <p v-if="pkg.type" class="text-surface-400 text-sm mb-6 h-12">
@@ -281,8 +387,21 @@ onMounted(() => {
 
               <!-- Join Now Button -->
               <Button
-                :label="t('packages.joinNow')"
-                icon="pi pi-arrow-right"
+                :label="
+                  subscriptionFor(pkg)?.status === 'Pending'
+                    ? t('packages.applicationPending')
+                    : subscriptionFor(pkg)?.status === 'Approved'
+                      ? t('packages.status.approved')
+                      : t('packages.joinNow')
+                "
+                :icon="
+                  subscriptionFor(pkg)?.status === 'Pending'
+                    ? 'pi pi-clock'
+                    : subscriptionFor(pkg)?.status === 'Approved'
+                      ? 'pi pi-check'
+                      : 'pi pi-arrow-right'
+                "
+                :disabled="subscriptionFor(pkg)?.status === 'Pending'"
                 @click="handleJoinNow(pkg)"
                 class="w-full font-semibold py-3 transition-all duration-300"
                 :class="{
@@ -397,7 +516,8 @@ onMounted(() => {
           />
           <Button
             :label="t('packages.dialog.joinPackage')"
-            icon="pi pi-check"
+            :icon="submitting ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+            :disabled="submitting"
             @click="submitJoinPackage"
             class="bg-green-600 hover:bg-green-700 border-green-600"
           />

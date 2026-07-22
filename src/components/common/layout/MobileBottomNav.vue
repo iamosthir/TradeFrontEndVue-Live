@@ -12,10 +12,10 @@ const show = computed(() => authStore.isLoggedIn)
 
 const tabs = [
   { key: 'home', to: '/', icon: 'pi-home' },
-  { key: 'ai', to: '/ai-technology', icon: 'pi-microchip-ai' },
+  { key: 'plans', to: '/packages', icon: 'pi-briefcase' },
   { key: 'trade', to: '/live-trade', icon: 'pi-chart-line' },
-  { key: 'wallet', to: '/user/withdraw', icon: 'pi-wallet' },
-  { key: 'settings', to: '/user/settings', icon: 'pi-cog' },
+  { key: 'wallet', to: '/wallet', icon: 'pi-wallet' },
+  { key: 'orders', to: '/orders', icon: 'pi-list' },
 ]
 
 // '/' must match exactly (every path starts with '/'); others match inclusively

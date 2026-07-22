@@ -17,7 +17,7 @@ const { locale } = useI18n()
 const showBottomNav = computed(() => authStore.isLoggedIn)
 
 // Routes where footer should be hidden
-const routesWithoutFooter = ['login']
+const routesWithoutFooter = ['login', 'orders', 'wallet', 'home']
 
 // Check if current route should hide footer
 const showFooter = computed(() => {

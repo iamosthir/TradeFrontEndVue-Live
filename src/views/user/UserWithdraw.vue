@@ -56,11 +56,9 @@ const resolveIconClass = (method) => {
   return cls
 }
 
-const availableBalance = computed(() => {
-  const accountMode = authStore.user?.account_mode || 'account'
-  if (accountMode === 'demo') return parseFloat(authStore.user?.demo_bal || 0)
-  return parseFloat(authStore.user?.account_bal || 0)
-})
+// account_bal is the single balance column used platform-wide — withdrawals
+// are always requested against (and deducted from) this balance.
+const availableBalance = computed(() => parseFloat(authStore.user?.account_bal || 0))
 
 const fetchMethods = async () => {
   methodsLoading.value = true
@@ -295,6 +293,9 @@ const submitWithdraw = async () => {
       selectedMethod.value = null
       step.value = 1
       fetchMethods()
+      // Refresh the cached profile so the displayed available balance
+      // immediately reflects the deduction.
+      authStore.fetchUserProfile?.()
     } else {
       toast.add({
         severity: 'error',

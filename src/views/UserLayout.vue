@@ -50,7 +50,6 @@ const navItems = computed(() => [
     to: { name: 'user.payment-settings' },
   },
   { label: t('user.deposit'), icon: 'pi pi-upload', to: { name: 'user.deposit' } },
-  { label: t('user.withdraw'), icon: 'pi pi-download', to: { name: 'user.withdraw' } },
   { label: t('user.transactions'), icon: 'pi pi-history', to: { name: 'user.transactions' } },
   { label: t('user.subtrade'), icon: 'pi pi-wallet', to: { name: 'user.subtrade' } },
   {
@@ -102,7 +101,7 @@ const navItems = computed(() => [
             v-for="item in navItems"
             :key="item.label"
             :to="item.to"
-            class="flex items-center p-3 rounded-lg text-surface-300 hover:bg-primary-800 transition-colors duration-200"
+            class="flex items-center p-3 rounded-lg text-white hover:bg-primary-800 transition-colors duration-200"
             active-class="bg-primary-600 text-on-primary font-semibold shadow-lg"
           >
             <i :class="[item.icon, 'mr-3 text-lg']"></i>
@@ -137,7 +136,7 @@ const navItems = computed(() => [
               v-for="item in navItems"
               :key="item.label"
               :to="item.to"
-              class="flex items-center p-3 rounded-lg text-surface-300 hover:bg-primary-800 transition-colors duration-200"
+              class="flex items-center p-3 rounded-lg text-white hover:bg-primary-800 transition-colors duration-200"
               active-class="bg-primary-600 text-on-primary font-semibold shadow-lg"
               @click="isMobileSidebarVisible = false"
             >

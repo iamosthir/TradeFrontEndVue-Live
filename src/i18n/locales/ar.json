@@ -85,24 +85,55 @@
     "forfeited": "المُصادَر",
     "earlyBreakNote": "تُصادَر الفائدة المتراكمة عند كسر فترة التجميد.",
     "disclaimer": "الأرقام تقديرات توضيحية بناءً على المدخلات أعلاه وليست ضماناً للعوائد.",
-    "mine": {
-      "title": "خططي في الذكاء الاصطناعي",
-      "active": "نشطة",
-      "cancelled": "ملغاة",
-      "principalLocked": "رأس المال المجمّد",
-      "totalEarned": "إجمالي الأرباح",
-      "nextPayout": "الدفعة القادمة",
-      "recentPayouts": "الدفعات الأخيرة",
-      "noPayouts": "لا توجد دفعات بعد."
-    }
+    "apply": "قدّم طلبًا لهذا البرنامج",
+    "applyTitle": "التقديم على {name}",
+    "applyDesc": "قدّم طلبك بالمبلغ أدناه. سيقوم المشرف بمراجعته وسيتم اشتراكك بمجرد الموافقة.",
+    "applyAmountLabel": "مبلغ الاستثمار",
+    "applyConfirm": "إرسال الطلب",
+    "applyCancel": "إلغاء",
+    "applySuccess": "تم إرسال الطلب! سيتم اشتراكك بمجرد موافقة المشرف.",
+    "applyFailed": "فشل إرسال طلبك. يرجى المحاولة مرة أخرى.",
+    "applicationPending": "الطلب قيد الانتظار",
+    "applicationPendingDetail": "طلبك لهذا البرنامج بانتظار موافقة المشرف.",
+    "applicationRejected": "تم رفض طلبك لهذا البرنامج.",
+    "subscribed": "مشترك",
+    "earningDaily": "تكسب {amount} يوميًا حتى {date}",
+    "completedDetail": "اكتمل البرنامج — تم دفع {total} كعوائد وتمت إعادة رأس مالك.",
+    "loginRequired": "تسجيل الدخول مطلوب",
+    "loginToApply": "يرجى تسجيل الدخول للتقديم على برنامج ذكاء اصطناعي",
+    "success": "نجاح",
+    "error": "خطأ",
+    "checkpoints": "أبرز المزايا"
   },
   "bottomNav": {
     "aria": "التنقل الرئيسي",
     "home": "الرئيسية",
-    "ai": "الذكاء",
     "trade": "تداول",
     "wallet": "المحفظة",
-    "settings": "الإعدادات"
+    "settings": "الإعدادات",
+    "orders": "الأوامر",
+    "ai": "الذكاء",
+    "plans": "الخطط"
+  },
+  "home": {
+    "estTotalValue": "القيمة الإجمالية التقديرية",
+    "openPositions": "الصفقات المفتوحة",
+    "markets": "الأسواق",
+    "more": "المزيد",
+    "verified": "موثّق",
+    "underReview": "قيد المراجعة",
+    "verifyNow": "وثّق حسابك",
+    "marketBanner": "كيف حال السوق اليوم؟",
+    "pairs": "الأزواج",
+    "invest": "استثمر",
+    "favourites": "المفضلة"
+  },
+  "wallet": {
+    "title": "المحفظة",
+    "totalBalance": "إجمالي الرصيد",
+    "toggleBalances": "إظهار أو إخفاء الأرصدة",
+    "overview": "نظرة عامة على الحساب",
+    "needWithdraw": "هل تحتاج إلى سحب الأموال؟"
   },
   "header": {
     "trading": "التداول",
@@ -130,7 +161,35 @@
     "cookiePolicy": "سياسة ملفات تعريف الارتباط",
     "compliance": "الامتثال",
     "followUs": "تابعنا",
-    "allRightsReserved": "جميع الحقوق محفوظة"
+    "allRightsReserved": "جميع الحقوق محفوظة",
+    "downloadPcClient": "حمّل تطبيق الكمبيوتر",
+    "downloadForThe": "حمّل لنظام",
+    "downloadOnThe": "حمّل من",
+    "getItOn": "احصل عليه من",
+    "exchange": "المنصة",
+    "exchangeHome": "الصفحة الرئيسية للمنصة",
+    "marginTrading": "تداول الهامش",
+    "derivativesTrading": "تداول المشتقات",
+    "supercharger": "سوبر تشارجر",
+    "requestForm": "نموذج الطلب",
+    "contactSupport": "التواصل مع الدعم",
+    "security": "الأمان",
+    "news": "الأخبار",
+    "community": "المجتمع",
+    "announcements": "الإعلانات",
+    "resources": "الموارد",
+    "downloads": "التنزيلات",
+    "desktopApplication": "تطبيق سطح المكتب",
+    "buyCrypto": "شراء العملات الرقمية",
+    "referral": "الإحالة",
+    "listingTrading": "إدراج التداول",
+    "newsletter": "النشرة البريدية",
+    "enterYourEmail": "أدخل بريدك الإلكتروني",
+    "subscribe": "اشترك",
+    "weAcceptPayments": "نقبل أنظمة الدفع التالية",
+    "privacy": "الخصوصية",
+    "terms": "الشروط",
+    "sitemap": "خريطة الموقع"
   },
   "user": {
     "myProfile": "ملفي الشخصي",
@@ -350,7 +409,8 @@
     "failedToSubmit": "فشل إرسال طلب الإيداع",
     "success": "نجح",
     "submitSuccess": "تم إرسال طلب الإيداع بنجاح!",
-    "errorSubmitting": "خطأ في إرسال طلب الإيداع. يرجى المحاولة مرة أخرى."
+    "errorSubmitting": "خطأ في إرسال طلب الإيداع. يرجى المحاولة مرة أخرى.",
+    "withdrawInstead": "هل تريد السحب بدلاً من ذلك؟"
   },
   "userKYC": {
     "personalInfo": "المعلومات الشخصية",
@@ -422,7 +482,9 @@
     "loadingChartData": "جاري تحميل بيانات الرسم البياني...",
     "stats": "الإحصائيات",
     "accountStats": "إحصائيات الحساب",
-    "trading": "التداول المباشر"
+    "trading": "التداول المباشر",
+    "aiPlan": "خطط الذكاء الاصطناعي",
+    "investmentPlan": "خطط الاستثمار"
   },
   "orders": {
     "orderHistory": "سجل الأوامر",
@@ -438,7 +500,18 @@
     "dataRefreshedSuccess": "تم تحديث بيانات سجل الأوامر بنجاح!",
     "refreshFailed": "فشل التحديث",
     "refreshFailedDesc": "فشل تحديث البيانات. يرجى المحاولة مرة أخرى.",
-    "refreshError": "حدث خطأ أثناء تحديث البيانات."
+    "refreshError": "حدث خطأ أثناء تحديث البيانات.",
+    "title": "الأوامر",
+    "closeOrder": "إغلاق الأمر",
+    "closeOrderConfirm": "هل أنت متأكد أنك تريد إغلاق هذا الأمر؟",
+    "orderClosed": "تم إغلاق الأمر",
+    "orderClosedSuccess": "تم إغلاق الأمر بنجاح!",
+    "closeFailed": "فشل الإغلاق",
+    "closeFailedDesc": "فشل إغلاق الأمر. يرجى المحاولة مرة أخرى.",
+    "tabOpen": "مفتوحة",
+    "tabPending": "معلقة",
+    "tabClosed": "مغلقة",
+    "autoClosedDetail": "تم إغلاق {count} من الأوامر تلقائياً بواسطة وقف الخسارة أو جني الأرباح"
   },
   "kyc": {
     "title": "التحقق من الهوية",

@@ -85,24 +85,55 @@
     "forfeited": "Forfeited",
     "earlyBreakNote": "Accrued interest is forfeited when the lock period is broken.",
     "disclaimer": "Figures are illustrative projections based on the inputs above and are not a guarantee of returns.",
-    "mine": {
-      "title": "My AI Plans",
-      "active": "Active",
-      "cancelled": "Cancelled",
-      "principalLocked": "Principal locked",
-      "totalEarned": "Total earned",
-      "nextPayout": "Next payout",
-      "recentPayouts": "Recent payouts",
-      "noPayouts": "No payouts yet."
-    }
+    "apply": "Apply for this program",
+    "applyTitle": "Apply for {name}",
+    "applyDesc": "Submit your application with the amount below. An admin will review it and you will be subscribed once approved.",
+    "applyAmountLabel": "Investment amount",
+    "applyConfirm": "Submit Application",
+    "applyCancel": "Cancel",
+    "applySuccess": "Application submitted! You will be subscribed once an admin approves it.",
+    "applyFailed": "Failed to submit your application. Please try again.",
+    "applicationPending": "Application Pending",
+    "applicationPendingDetail": "Your application for this program is awaiting admin approval.",
+    "applicationRejected": "Your application for this program was rejected.",
+    "subscribed": "Subscribed",
+    "earningDaily": "earning {amount} per day until {date}",
+    "completedDetail": "Program completed — {total} in returns paid out and your principal has been returned.",
+    "loginRequired": "Login Required",
+    "loginToApply": "Please login to apply for an AI program",
+    "success": "Success",
+    "error": "Error",
+    "checkpoints": "Highlights"
   },
   "bottomNav": {
     "aria": "Primary",
     "home": "Home",
-    "ai": "AI",
     "trade": "Trade",
     "wallet": "Wallet",
-    "settings": "Settings"
+    "settings": "Settings",
+    "orders": "Orders",
+    "ai": "AI",
+    "plans": "Plans"
+  },
+  "home": {
+    "estTotalValue": "Est. Total Value",
+    "openPositions": "Open Positions",
+    "markets": "Markets",
+    "more": "More",
+    "verified": "Verified",
+    "underReview": "Under Review",
+    "verifyNow": "Verify Now",
+    "marketBanner": "How's the market today?",
+    "pairs": "Pairs",
+    "invest": "Invest",
+    "favourites": "Favourites"
+  },
+  "wallet": {
+    "title": "Wallet",
+    "totalBalance": "Total Balance",
+    "toggleBalances": "Toggle balance visibility",
+    "overview": "Account Overview",
+    "needWithdraw": "Need to withdraw funds?"
   },
   "header": {
     "trading": "Trading",
@@ -130,7 +161,35 @@
     "cookiePolicy": "Cookie Policy",
     "compliance": "Compliance",
     "followUs": "Follow Us",
-    "allRightsReserved": "All rights reserved"
+    "allRightsReserved": "All rights reserved",
+    "downloadPcClient": "Download PC Client",
+    "downloadForThe": "Download for the",
+    "downloadOnThe": "Download on the",
+    "getItOn": "Get it on",
+    "exchange": "Exchange",
+    "exchangeHome": "Exchange Home",
+    "marginTrading": "Margin Trading",
+    "derivativesTrading": "Derivatives Trading",
+    "supercharger": "Supercharger",
+    "requestForm": "Request Form",
+    "contactSupport": "Contact Support",
+    "security": "Security",
+    "news": "News",
+    "community": "Community",
+    "announcements": "Announcements",
+    "resources": "Resources",
+    "downloads": "Downloads",
+    "desktopApplication": "Desktop Application",
+    "buyCrypto": "Buy Crypto",
+    "referral": "Referral",
+    "listingTrading": "Listing Trading",
+    "newsletter": "Newsletter",
+    "enterYourEmail": "Enter your email",
+    "subscribe": "Subscribe",
+    "weAcceptPayments": "We accept following payment systems",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "sitemap": "Sitemap"
   },
   "user": {
     "myProfile": "My Profile",
@@ -350,7 +409,8 @@
     "failedToSubmit": "Failed to submit deposit request",
     "success": "Success",
     "submitSuccess": "Deposit request submitted successfully!",
-    "errorSubmitting": "Error submitting deposit request. Please try again."
+    "errorSubmitting": "Error submitting deposit request. Please try again.",
+    "withdrawInstead": "Need to withdraw instead?"
   },
   "userKYC": {
     "personalInfo": "Personal Info",
@@ -422,7 +482,9 @@
     "loadingChartData": "Loading chart data...",
     "stats": "Statistics",
     "accountStats": "Account Statistics",
-    "trading": "Live Trading"
+    "trading": "Live Trading",
+    "aiPlan": "AI Plans",
+    "investmentPlan": "Investment Plans"
   },
   "orders": {
     "orderHistory": "Order History",
@@ -438,7 +500,18 @@
     "dataRefreshedSuccess": "Order history data has been refreshed successfully!",
     "refreshFailed": "Refresh Failed",
     "refreshFailedDesc": "Failed to refresh data. Please try again.",
-    "refreshError": "An error occurred while refreshing data."
+    "refreshError": "An error occurred while refreshing data.",
+    "title": "Orders",
+    "closeOrder": "Close Order",
+    "closeOrderConfirm": "Are you sure you want to close this order?",
+    "orderClosed": "Order Closed",
+    "orderClosedSuccess": "Order closed successfully!",
+    "closeFailed": "Close Failed",
+    "closeFailedDesc": "Failed to close the order. Please try again.",
+    "tabOpen": "Open",
+    "tabPending": "Pending",
+    "tabClosed": "Closed",
+    "autoClosedDetail": "{count} order(s) automatically closed by Stop Loss or Take Profit"
   },
   "kyc": {
     "title": "KYC Verification",
@@ -640,8 +713,18 @@
     "enterInvestmentAmount": "Please enter an investment amount",
     "invalidAmount": "Invalid Amount",
     "minimumIs": "Minimum investment amount is ${amount}",
+    "maximumIs": "Maximum investment amount is ${amount}",
     "success": "Success",
-    "joinedSuccess": "You have joined this package. Thank you!"
+    "joinedSuccess": "You have joined this package. Thank you!",
+    "applySuccess": "Application submitted! You will be subscribed once an admin approves it.",
+    "applyFailed": "Failed to submit your application. Please try again.",
+    "applicationPending": "Application Pending",
+    "applicationPendingDetail": "Your application for this plan is awaiting admin approval.",
+    "status": {
+      "pending": "Application Pending",
+      "approved": "Subscribed",
+      "rejected": "Application Rejected"
+    }
   },
   "verificationDocuments": {
     "title": "Verification Documents",

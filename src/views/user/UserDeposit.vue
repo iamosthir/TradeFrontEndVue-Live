@@ -65,14 +65,18 @@ const goToNext = () => {
   }
   step.value = 2
   setTimeout(() => {
-    document.getElementById('deposit-details')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document
+      .getElementById('deposit-details')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, 50)
 }
 
 const goBack = () => {
   step.value = 1
   setTimeout(() => {
-    document.getElementById('methods-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document
+      .getElementById('methods-section')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, 50)
 }
 
@@ -105,6 +109,17 @@ const removeFile = () => {
 }
 
 const fileLabel = computed(() => depositForm.value.payment_proof?.name || '')
+
+// A payment-link field (admin field of type "url") is rendered as a "Pay Now"
+// button that opens the link, instead of a copyable text row. Only http(s)
+// links are treated as pay links, to avoid opening unsafe URLs (e.g. javascript:).
+const isPayLink = (field) =>
+  field?.type === 'url' &&
+  typeof field.value === 'string' &&
+  /^https?:\/\//i.test(field.value.trim())
+
+const payLinks = computed(() => (selectedMethod.value?.fields || []).filter(isPayLink))
+const infoFields = computed(() => (selectedMethod.value?.fields || []).filter((f) => !isPayLink(f)))
 
 const canSubmit = computed(
   () =>
@@ -180,10 +195,18 @@ const submitDeposit = async () => {
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
       <div>
-        <h1 class="text-3xl font-bold text-white">{{ t('userDeposit.title') || 'Deposit Funds' }}</h1>
+        <h1 class="text-3xl font-bold text-white">
+          {{ t('userDeposit.title') || 'Deposit Funds' }}
+        </h1>
         <p class="text-sm text-surface-400 mt-1">
           Add funds to your trading account in just a few steps
         </p>
+        <router-link
+          :to="{ name: 'user.withdraw' }"
+          class="inline-block mt-2 text-xs text-surface-500 hover:text-surface-300 transition-colors"
+        >
+          {{ t('userDeposit.withdrawInstead') }}
+        </router-link>
       </div>
 
       <!-- Step Indicator -->
@@ -194,7 +217,9 @@ const submitDeposit = async () => {
         >
           <span
             class="w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold"
-            :class="step === 1 ? 'bg-primary-500 text-on-primary' : 'bg-surface-600 text-surface-300'"
+            :class="
+              step === 1 ? 'bg-primary-500 text-on-primary' : 'bg-surface-600 text-surface-300'
+            "
           >
             1
           </span>
@@ -209,7 +234,9 @@ const submitDeposit = async () => {
         >
           <span
             class="w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold"
-            :class="step === 2 ? 'bg-primary-500 text-on-primary' : 'bg-surface-600 text-surface-300'"
+            :class="
+              step === 2 ? 'bg-primary-500 text-on-primary' : 'bg-surface-600 text-surface-300'
+            "
           >
             2
           </span>
@@ -366,13 +393,25 @@ const submitDeposit = async () => {
               </div>
             </div>
 
+            <!-- Pay Now button(s) for payment-link methods -->
+            <div v-if="payLinks.length" class="mt-5 space-y-2">
+              <a
+                v-for="link in payLinks"
+                :key="link.key"
+                :href="link.value"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center justify-center gap-2 w-full py-3 rounded-lg font-semibold bg-gradient-to-r from-primary-600 to-primary-600 text-on-primary hover:opacity-90 transition-opacity"
+              >
+                <i class="pi pi-external-link"></i>
+                {{ payLinks.length > 1 ? link.label : t('userDeposit.payNow') }}
+              </a>
+            </div>
+
             <!-- Fields Display -->
-            <div
-              v-if="selectedMethod.fields?.length"
-              class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3"
-            >
+            <div v-if="infoFields.length" class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3">
               <div
-                v-for="field in selectedMethod.fields"
+                v-for="field in infoFields"
                 :key="field.key"
                 class="p-3 bg-surface-900/60 rounded-lg border border-surface-700/70"
               >
@@ -434,7 +473,10 @@ const submitDeposit = async () => {
               placeholder="Enter amount to deposit"
               class="w-full"
               :pt="{
-                input: { class: 'bg-surface-900 border-surface-600 text-white w-full text-lg font-semibold' },
+                input: {
+                  class:
+                    'bg-surface-900 border-surface-600 text-white w-full text-lg font-semibold',
+                },
               }"
             />
           </div>

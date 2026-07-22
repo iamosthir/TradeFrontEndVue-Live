@@ -47,7 +47,7 @@ const currentYear = computed(() => new Date().getFullYear())
               />
             </svg>
             <div>
-              <div class="text-xs">Download PC Client</div>
+              <div class="text-xs">{{ $t('footer.downloadPcClient') }}</div>
               <div class="text-sm font-semibold">Windows</div>
             </div>
           </a>
@@ -62,7 +62,7 @@ const currentYear = computed(() => new Date().getFullYear())
               />
             </svg>
             <div>
-              <div class="text-xs">Download for the</div>
+              <div class="text-xs">{{ $t('footer.downloadForThe') }}</div>
               <div class="text-sm font-semibold">MacOS</div>
             </div>
           </a>
@@ -77,7 +77,7 @@ const currentYear = computed(() => new Date().getFullYear())
               />
             </svg>
             <div>
-              <div class="text-xs">Download on the</div>
+              <div class="text-xs">{{ $t('footer.downloadOnThe') }}</div>
               <div class="text-sm font-semibold">App Store</div>
             </div>
           </a>
@@ -92,7 +92,7 @@ const currentYear = computed(() => new Date().getFullYear())
               />
             </svg>
             <div>
-              <div class="text-xs">Get it on</div>
+              <div class="text-xs">{{ $t('footer.getItOn') }}</div>
               <div class="text-sm font-semibold">Google Play</div>
             </div>
           </a>
@@ -103,65 +103,127 @@ const currentYear = computed(() => new Date().getFullYear())
       <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-12 pt-12">
         <!-- Column 1: Exchange -->
         <div>
-          <h3 class="text-white font-semibold mb-5">Exchange</h3>
+          <h3 class="text-white font-semibold mb-5">{{ $t('footer.exchange') }}</h3>
           <ul class="space-y-3">
-            <li><a href="#" class="hover:text-white transition-colors">Exchange Home</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Margin Tranding</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Derivatives Trading</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Supercharger</a></li>
+            <li>
+              <a href="#" class="hover:text-white transition-colors">{{
+                $t('footer.exchangeHome')
+              }}</a>
+            </li>
+            <li>
+              <a href="#" class="hover:text-white transition-colors">{{
+                $t('footer.marginTrading')
+              }}</a>
+            </li>
+            <li>
+              <a href="#" class="hover:text-white transition-colors">{{
+                $t('footer.derivativesTrading')
+              }}</a>
+            </li>
+            <li>
+              <a href="#" class="hover:text-white transition-colors">{{
+                $t('footer.supercharger')
+              }}</a>
+            </li>
           </ul>
         </div>
 
         <!-- Column 2: Support -->
         <div>
-          <h3 class="text-white font-semibold mb-5">Support</h3>
+          <h3 class="text-white font-semibold mb-5">{{ $t('footer.support') }}</h3>
           <ul class="space-y-3">
-            <li><a href="#" class="hover:text-white transition-colors">Request form</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Contact Support</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">FAQ</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Security</a></li>
+            <li>
+              <a href="#" class="hover:text-white transition-colors">{{
+                $t('footer.requestForm')
+              }}</a>
+            </li>
+            <li>
+              <a href="#" class="hover:text-white transition-colors">{{
+                $t('footer.contactSupport')
+              }}</a>
+            </li>
+            <li>
+              <a href="#" class="hover:text-white transition-colors">{{ $t('footer.faq') }}</a>
+            </li>
+            <li>
+              <a href="#" class="hover:text-white transition-colors">{{ $t('footer.security') }}</a>
+            </li>
           </ul>
         </div>
 
         <!-- Column 3: Company -->
         <div>
-          <h3 class="text-white font-semibold mb-5">Company</h3>
+          <h3 class="text-white font-semibold mb-5">{{ $t('footer.company') }}</h3>
           <ul class="space-y-3">
-            <li><a href="#" class="hover:text-white transition-colors">About us</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Careers</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">News</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Security</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Community</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Announcements</a></li>
+            <li>
+              <a href="#" class="hover:text-white transition-colors">{{ $t('footer.aboutUs') }}</a>
+            </li>
+            <li>
+              <a href="#" class="hover:text-white transition-colors">{{ $t('footer.careers') }}</a>
+            </li>
+            <li>
+              <a href="#" class="hover:text-white transition-colors">{{ $t('footer.news') }}</a>
+            </li>
+            <li>
+              <a href="#" class="hover:text-white transition-colors">{{ $t('footer.security') }}</a>
+            </li>
+            <li>
+              <a href="#" class="hover:text-white transition-colors">{{
+                $t('footer.community')
+              }}</a>
+            </li>
+            <li>
+              <a href="#" class="hover:text-white transition-colors">{{
+                $t('footer.announcements')
+              }}</a>
+            </li>
           </ul>
         </div>
 
         <!-- Column 4: Resources -->
         <div>
-          <h3 class="text-white font-semibold mb-5">Resources</h3>
+          <h3 class="text-white font-semibold mb-5">{{ $t('footer.resources') }}</h3>
           <ul class="space-y-3">
-            <li><a href="#" class="hover:text-white transition-colors">Downloads</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Desktop Application</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Buy Crypto</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Referral</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Listing Tranding</a></li>
+            <li>
+              <a href="#" class="hover:text-white transition-colors">{{
+                $t('footer.downloads')
+              }}</a>
+            </li>
+            <li>
+              <a href="#" class="hover:text-white transition-colors">{{
+                $t('footer.desktopApplication')
+              }}</a>
+            </li>
+            <li>
+              <a href="#" class="hover:text-white transition-colors">{{
+                $t('footer.buyCrypto')
+              }}</a>
+            </li>
+            <li>
+              <a href="#" class="hover:text-white transition-colors">{{ $t('footer.referral') }}</a>
+            </li>
+            <li>
+              <a href="#" class="hover:text-white transition-colors">{{
+                $t('footer.listingTrading')
+              }}</a>
+            </li>
           </ul>
         </div>
 
         <!-- Column 5: Newsletter & Payments -->
         <div class="md:col-span-3 lg:col-span-1">
-          <h3 class="text-white font-semibold mb-5">Newsletter</h3>
+          <h3 class="text-white font-semibold mb-5">{{ $t('footer.newsletter') }}</h3>
           <form class="flex">
-            <label for="email" class="sr-only">Enter your email</label>
+            <label for="email" class="sr-only">{{ $t('footer.enterYourEmail') }}</label>
             <input
               type="email"
               id="email"
-              placeholder="Enter your email"
+              :placeholder="$t('footer.enterYourEmail')"
               class="flex-grow bg-surface-800 border border-surface-700 text-white px-4 py-3 rounded-l-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
             />
             <button
               type="submit"
-              aria-label="Subscribe"
+              :aria-label="$t('footer.subscribe')"
               class="bg-primary-600 hover:bg-primary-700 text-on-primary p-3 rounded-r-md"
             >
               <!-- Send Icon -->
@@ -171,7 +233,7 @@ const currentYear = computed(() => new Date().getFullYear())
             </button>
           </form>
 
-          <h4 class="text-white font-semibold mt-10 mb-5">We accept following payment systems</h4>
+          <h4 class="text-white font-semibold mt-10 mb-5">{{ $t('footer.weAcceptPayments') }}</h4>
           <div class="flex flex-wrap gap-4">
             <!-- PayPal -->
             <div class="bg-surface-800 p-3 rounded-lg flex items-center justify-center">
@@ -234,14 +296,14 @@ const currentYear = computed(() => new Date().getFullYear())
       >
         <!-- Copyright -->
         <div class="text-sm text-center md:text-left">
-          © {{ currentYear }} {{ siteName }}. All rights reserved
+          © {{ currentYear }} {{ siteName }}. {{ $t('footer.allRightsReserved') }}
         </div>
 
         <!-- Legal Links -->
         <div class="flex gap-6 text-sm">
-          <a href="#" class="hover:text-white transition-colors">Privacy</a>
-          <a href="#" class="hover:text-white transition-colors">Terms</a>
-          <a href="#" class="hover:text-white transition-colors">Sitemap</a>
+          <a href="#" class="hover:text-white transition-colors">{{ $t('footer.privacy') }}</a>
+          <a href="#" class="hover:text-white transition-colors">{{ $t('footer.terms') }}</a>
+          <a href="#" class="hover:text-white transition-colors">{{ $t('footer.sitemap') }}</a>
         </div>
 
         <!-- Social Media Icons -->

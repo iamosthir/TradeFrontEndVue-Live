@@ -23,6 +23,13 @@ const throttleTimers = new Map() // Track throttle timers per symbol
 // Subscription tracking
 const subscribedSymbols = new Set() // Track currently subscribed symbols
 
+// Extra symbol subscriptions requested by views beyond the selected symbol and
+// active orders (e.g. the live markets list on the mobile home page). Kept in a
+// separate registry so updateSubscriptions() keeps them alive instead of reaping
+// them during selected-symbol / active-order reconciliation.
+let extraSymbols = []
+let extraSymbolDataMap = {}
+
 /**
  * Initialize WebSocket connection for symbol prices
  */
@@ -57,7 +64,13 @@ export function initSymbolPriceWebSocket() {
         reconnectTimeout = null
       }
 
-      // Auto-subscribe to selected symbol and active orders
+      // A fresh socket has no server-side subscriptions, so reset our mirror
+      // before re-subscribing. This also recovers subscriptions after an
+      // unexpected drop + reconnect (otherwise the stale set would suppress the
+      // re-subscribe messages and the feed would silently stay dead).
+      subscribedSymbols.clear()
+
+      // Auto-subscribe to selected symbol, active orders and any extra symbols
       updateSubscriptions()
     }
 
@@ -146,8 +159,10 @@ export function closeSymbolPriceWebSocket() {
   throttleTimers.clear()
   priceBuffer.clear()
 
-  // Clear subscribed symbols
+  // Clear subscribed symbols and any view-requested extra subscriptions
   subscribedSymbols.clear()
+  extraSymbols = []
+  extraSymbolDataMap = {}
 
   if (reconnectTimeout) {
     clearTimeout(reconnectTimeout)
@@ -273,12 +288,17 @@ export function subscribeToSymbols(symbols, symbolData = {}) {
   })
 
   // Add to subscribed set and fetch immediate prices
+  const store = useTradeDashboardStore()
   newSymbols.forEach((symbol) => {
     subscribedSymbols.add(symbol)
 
-    // Immediately fetch price from REST API for instant display
+    // Immediately fetch price from REST API for instant display — but only when
+    // we don't already have a price for this symbol. This keeps a reconnect
+    // (which re-subscribes every symbol) from re-fetching the entire list; the
+    // WS feed refreshes already-known prices on its own once the subscribe
+    // frame lands.
     const data = symbolData[symbol]
-    if (data) {
+    if (data && !store.livePrice[symbol]) {
       fetchPriceFromRestAPI(symbol, data.market, data.base_curr, data.quote_curr)
     }
   })
@@ -375,6 +395,17 @@ export function updateSubscriptions() {
     })
   }
 
+  // Add extra symbols requested by views (e.g. the mobile home markets list).
+  // These are kept alive across reconciliations so they aren't reaped when the
+  // selected symbol or active orders change.
+  extraSymbols.forEach((pair) => {
+    if (!pair) return
+    symbolsToSubscribe.add(pair)
+    if (extraSymbolDataMap[pair] && !symbolDataMap[pair]) {
+      symbolDataMap[pair] = extraSymbolDataMap[pair]
+    }
+  })
+
   // Determine which symbols to unsubscribe
   const currentlySubscribed = Array.from(subscribedSymbols)
   const symbolsToUnsubscribe = currentlySubscribed.filter(
@@ -391,6 +422,30 @@ export function updateSubscriptions() {
   if (symbolsArray.length > 0) {
     subscribeToSymbols(symbolsArray, symbolDataMap)
   }
+}
+
+/**
+ * Register a set of "extra" symbols to keep subscribed on top of the selected
+ * symbol and active orders. Used by views like the mobile home markets list.
+ * Replaces the previous extra set and reconciles immediately.
+ * @param {Array<string>} symbols - Symbol pairs (e.g. "AUDCAD")
+ * @param {Object} symbolData - Map of pair -> {market, base_curr, quote_curr}
+ */
+export function setExtraSubscriptions(symbols = [], symbolData = {}) {
+  extraSymbols = Array.isArray(symbols) ? symbols.filter(Boolean) : []
+  extraSymbolDataMap = symbolData || {}
+  updateSubscriptions()
+}
+
+/**
+ * Clear all view-requested extra subscriptions and reconcile (unsubscribing any
+ * that are no longer needed by the selected symbol or active orders).
+ */
+export function clearExtraSubscriptions() {
+  if (extraSymbols.length === 0) return
+  extraSymbols = []
+  extraSymbolDataMap = {}
+  updateSubscriptions()
 }
 
 /**
