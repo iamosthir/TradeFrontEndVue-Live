@@ -25,7 +25,7 @@ const validationErrors = ref({})
 // Check if KYC is verified (handles both string "1" and number 1)
 const isKycVerified = computed(() => authStore.user?.is_full_kyc_done == 1)
 
-const steps = ref([
+const steps = computed(() => [
   { label: t('userKYC.personalInfo') },
   { label: t('userKYC.documents') },
   { label: t('userKYC.verification') },
@@ -52,11 +52,11 @@ const kycData = ref({
 
 const countries = ref(CountryCodesData)
 
-const idTypes = ref([
-  { name: 'Passport', code: 'passport' },
-  { name: "Driver's License", code: 'drivers_license' },
-  { name: 'National ID Card', code: 'national_id' },
-  { name: 'Residence Permit', code: 'residence_permit' },
+const idTypes = computed(() => [
+  { name: t('userKYC.passport'), code: 'passport' },
+  { name: t('userKYC.driversLicense'), code: 'drivers_license' },
+  { name: t('userKYC.nationalIdCard'), code: 'national_id' },
+  { name: t('userKYC.residencePermit'), code: 'residence_permit' },
 ])
 
 const getStatusSeverity = (status) => {
@@ -71,10 +71,10 @@ const getStatusSeverity = (status) => {
 
 const getStatusLabel = (status) => {
   const labels = {
-    pending: 'Pending Submission',
-    'in-review': 'Under Review',
-    verified: 'Verified',
-    rejected: 'Rejected',
+    pending: t('userKYC.statusPending'),
+    'in-review': t('userKYC.statusInReview'),
+    verified: t('userKYC.statusVerified'),
+    rejected: t('userKYC.statusRejected'),
   }
   return labels[status] || status
 }
@@ -147,8 +147,8 @@ const submitVerification = async () => {
 
       toast.add({
         severity: 'success',
-        summary: 'Success',
-        detail: response.data.message || 'KYC application submitted successfully',
+        summary: t('userKYC.success'),
+        detail: response.data.message || t('userKYC.submitSuccess'),
         life: 5000,
       })
 
@@ -189,7 +189,7 @@ const submitVerification = async () => {
           const firstError = Object.values(data.errors)[0][0]
           toast.add({
             severity: 'error',
-            summary: 'Validation Error',
+            summary: t('userKYC.validationError'),
             detail: firstError || data.message,
             life: 5000,
           })
@@ -197,7 +197,7 @@ const submitVerification = async () => {
           // Pending application exists
           toast.add({
             severity: 'warn',
-            summary: 'Pending Application',
+            summary: t('userKYC.pendingApplication'),
             detail: data.message,
             life: 5000,
           })
@@ -207,8 +207,8 @@ const submitVerification = async () => {
       else if (status === 500) {
         toast.add({
           severity: 'error',
-          summary: 'Server Error',
-          detail: data.message || 'Failed to submit KYC application. Please try again later.',
+          summary: t('userKYC.serverError'),
+          detail: data.message || t('userKYC.serverErrorMsg'),
           life: 5000,
         })
       }
@@ -216,8 +216,8 @@ const submitVerification = async () => {
       else {
         toast.add({
           severity: 'error',
-          summary: 'Error',
-          detail: data.message || 'An unexpected error occurred',
+          summary: t('userKYC.error'),
+          detail: data.message || t('userKYC.unexpectedError'),
           life: 5000,
         })
       }
@@ -225,8 +225,8 @@ const submitVerification = async () => {
       // Network error or other issues
       toast.add({
         severity: 'error',
-        summary: 'Network Error',
-        detail: 'Unable to connect to server. Please check your internet connection.',
+        summary: t('userKYC.networkError'),
+        detail: t('userKYC.networkErrorMsg'),
         life: 5000,
       })
     }
@@ -269,7 +269,7 @@ onMounted(async () => {
   <div class="w-full">
     <Toast />
     <div class="flex justify-between items-center mb-8">
-      <h1 class="text-3xl font-bold">KYC Verification</h1>
+      <h1 class="text-3xl font-bold">{{ t('userKYC.title') }}</h1>
       <Tag
         :severity="getStatusSeverity(verificationStatus)"
         :value="getStatusLabel(verificationStatus)"
@@ -301,19 +301,19 @@ onMounted(async () => {
           <h3 class="text-xl font-semibold mb-2">
             {{
               verificationStatus === 'verified'
-                ? 'Identity Verified'
+                ? t('userKYC.identityVerified')
                 : verificationStatus === 'in-review'
-                  ? 'Verification In Progress'
-                  : 'Verification Rejected'
+                  ? t('userKYC.verificationInProgress')
+                  : t('userKYC.verificationRejected')
             }}
           </h3>
           <p class="text-surface-400">
             {{
               verificationStatus === 'verified'
-                ? 'Your identity has been successfully verified. You now have full access to all platform features.'
+                ? t('userKYC.identityVerifiedDesc')
                 : verificationStatus === 'in-review'
-                  ? 'We are reviewing your submitted documents. This process typically takes 1-3 business days.'
-                  : 'Your verification was rejected. Please review the feedback below and resubmit your documents.'
+                  ? t('userKYC.verificationInProgressDesc')
+                  : t('userKYC.verificationRejectedDesc')
             }}
           </p>
         </div>
@@ -327,20 +327,20 @@ onMounted(async () => {
 
     <!-- Step 1: Personal Information -->
     <section v-if="!isKycVerified && currentStep === 0" class="mb-8 p-6 bg-surface-700/50 rounded-lg">
-      <h2 class="text-xl font-semibold mb-1">Personal Information</h2>
+      <h2 class="text-xl font-semibold mb-1">{{ t('userKYC.personalInfoTitle') }}</h2>
       <p class="text-surface-400 text-sm mb-6">
-        Please provide your personal details exactly as they appear on your identity document.
+        {{ t('userKYC.personalInfoDesc') }}
       </p>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="flex flex-col md:col-span-2">
-          <label for="full-name" class="text-sm font-medium mb-2 text-surface-300"
-            >Full Legal Name</label
-          >
+          <label for="full-name" class="text-sm font-medium mb-2 text-surface-300">{{
+            t('userKYC.fullLegalName')
+          }}</label>
           <InputText
             id="full-name"
             v-model="kycData.fullName"
-            placeholder="As shown on ID document"
+            :placeholder="t('userKYC.fullLegalNamePlaceholder')"
             class="bg-surface-800 border-surface-600 text-white"
             :class="{ 'border-red-500': getValidationError('full_name') }"
             @input="clearValidationError('full_name')"
@@ -351,7 +351,9 @@ onMounted(async () => {
         </div>
 
         <div class="flex flex-col">
-          <label for="dob" class="text-sm font-medium mb-2 text-surface-300">Date of Birth</label>
+          <label for="dob" class="text-sm font-medium mb-2 text-surface-300">{{
+            t('userKYC.dateOfBirth')
+          }}</label>
           <Calendar
             id="dob"
             v-model="kycData.dateOfBirth"
@@ -376,15 +378,15 @@ onMounted(async () => {
         </div>
 
         <div class="flex flex-col">
-          <label for="nationality" class="text-sm font-medium mb-2 text-surface-300"
-            >Nationality</label
-          >
+          <label for="nationality" class="text-sm font-medium mb-2 text-surface-300">{{
+            t('userKYC.nationality')
+          }}</label>
           <Dropdown
             id="nationality"
             v-model="kycData.nationality"
             :options="countries"
             optionLabel="name"
-            placeholder="Select Nationality"
+            :placeholder="t('userKYC.selectNationality')"
             class="w-full"
             :pt="{
               root: { class: 'bg-surface-800 border-surface-600' },
@@ -395,15 +397,15 @@ onMounted(async () => {
         </div>
 
         <div class="flex flex-col">
-          <label for="id-type" class="text-sm font-medium mb-2 text-surface-300"
-            >ID Document Type</label
-          >
+          <label for="id-type" class="text-sm font-medium mb-2 text-surface-300">{{
+            t('userKYC.idDocumentType')
+          }}</label>
           <Dropdown
             id="id-type"
             v-model="kycData.idType"
             :options="idTypes"
             optionLabel="name"
-            placeholder="Select ID Type"
+            :placeholder="t('userKYC.selectIdType')"
             class="w-full"
             @change="clearValidationError('id_type')"
             :pt="{
@@ -423,11 +425,13 @@ onMounted(async () => {
         </div>
 
         <div class="flex flex-col">
-          <label for="id-number" class="text-sm font-medium mb-2 text-surface-300">ID Number</label>
+          <label for="id-number" class="text-sm font-medium mb-2 text-surface-300">{{
+            t('userKYC.idNumber')
+          }}</label>
           <InputText
             id="id-number"
             v-model="kycData.idNumber"
-            placeholder="Enter ID number"
+            :placeholder="t('userKYC.idNumberPlaceholder')"
             class="bg-surface-800 border-surface-600 text-white"
             :class="{ 'border-red-500': getValidationError('id_number') }"
             @input="clearValidationError('id_number')"
@@ -438,53 +442,63 @@ onMounted(async () => {
         </div>
 
         <div class="flex flex-col md:col-span-2">
-          <label for="address" class="text-sm font-medium mb-2 text-surface-300">Street Address</label>
+          <label for="address" class="text-sm font-medium mb-2 text-surface-300">{{
+            t('userKYC.streetAddress')
+          }}</label>
           <InputText
             id="address"
             v-model="kycData.address"
-            placeholder="Street address, P.O. box"
+            :placeholder="t('userKYC.streetAddressPlaceholder')"
             class="bg-surface-800 border-surface-600 text-white"
           />
         </div>
 
         <div class="flex flex-col">
-          <label for="city" class="text-sm font-medium mb-2 text-surface-300">City</label>
+          <label for="city" class="text-sm font-medium mb-2 text-surface-300">{{
+            t('userKYC.city')
+          }}</label>
           <InputText
             id="city"
             v-model="kycData.city"
-            placeholder="City"
+            :placeholder="t('userKYC.cityPlaceholder')"
             class="bg-surface-800 border-surface-600 text-white"
           />
         </div>
 
         <div class="flex flex-col">
-          <label for="state" class="text-sm font-medium mb-2 text-surface-300">State / Province</label>
+          <label for="state" class="text-sm font-medium mb-2 text-surface-300">{{
+            t('userKYC.state')
+          }}</label>
           <InputText
             id="state"
             v-model="kycData.state"
-            placeholder="State or Province"
+            :placeholder="t('userKYC.statePlaceholder')"
             class="bg-surface-800 border-surface-600 text-white"
           />
         </div>
 
         <div class="flex flex-col">
-          <label for="postal" class="text-sm font-medium mb-2 text-surface-300">Postal Code</label>
+          <label for="postal" class="text-sm font-medium mb-2 text-surface-300">{{
+            t('userKYC.postalCode')
+          }}</label>
           <InputText
             id="postal"
             v-model="kycData.postalCode"
-            placeholder="Postal/ZIP code"
+            :placeholder="t('userKYC.postalCodePlaceholder')"
             class="bg-surface-800 border-surface-600 text-white"
           />
         </div>
 
         <div class="flex flex-col">
-          <label for="country" class="text-sm font-medium mb-2 text-surface-300">Country</label>
+          <label for="country" class="text-sm font-medium mb-2 text-surface-300">{{
+            t('userKYC.country')
+          }}</label>
           <Dropdown
             id="country"
             v-model="kycData.country"
             :options="countries"
             optionLabel="name"
-            placeholder="Select Country"
+            :placeholder="t('userKYC.selectCountry')"
             class="w-full"
             :pt="{
               root: { class: 'bg-surface-800 border-surface-600' },
@@ -498,10 +512,9 @@ onMounted(async () => {
 
     <!-- Step 2: Document Upload -->
     <section v-if="!isKycVerified && currentStep === 1" class="mb-8 p-6 bg-surface-700/50 rounded-lg">
-      <h2 class="text-xl font-semibold mb-1">Document Upload</h2>
+      <h2 class="text-xl font-semibold mb-1">{{ t('userKYC.documentUpload') }}</h2>
       <p class="text-surface-400 text-sm mb-6">
-        Please upload clear, colored copies of the required documents. Accepted formats: JPG, PNG,
-        PDF (max 5MB each).
+        {{ t('userKYC.documentUploadDesc') }}
       </p>
 
       <div class="space-y-6">
@@ -509,17 +522,17 @@ onMounted(async () => {
         <div>
           <h3 class="text-lg font-medium mb-2 flex items-center">
             <i class="pi pi-id-card mr-2 text-primary-400"></i>
-            Identity Document
+            {{ t('userKYC.identityDocument') }}
           </h3>
           <p class="text-sm text-surface-400 mb-3">
-            Upload both sides of your ID (passport, driver's license, or national ID card)
+            {{ t('userKYC.identityDocumentDesc') }}
           </p>
           <FileUpload
             mode="basic"
             accept="image/*,application/pdf"
             :maxFileSize="5000000"
             @select="(e) => onFileUpload(e, 'idDocument')"
-            chooseLabel="Choose File"
+            :chooseLabel="t('userKYC.chooseFile')"
             class="w-full"
             :pt="{
               chooseButton: { class: 'bg-primary-600 hover:bg-primary-700 text-on-primary w-full' },
@@ -527,7 +540,7 @@ onMounted(async () => {
           />
           <p v-if="kycData.idDocument" class="text-sm text-green-400 mt-2">
             <i class="pi pi-check mr-1"></i>
-            File uploaded: {{ kycData.idDocument.name }}
+            {{ t('userKYC.fileUploaded') }}: {{ kycData.idDocument.name }}
           </p>
           <small v-if="getValidationError('id_document')" class="text-red-400 mt-1 block">
             {{ getValidationError('id_document') }}
@@ -538,18 +551,17 @@ onMounted(async () => {
         <div>
           <h3 class="text-lg font-medium mb-2 flex items-center">
             <i class="pi pi-home mr-2 text-green-400"></i>
-            Proof of Address
+            {{ t('userKYC.proofOfAddress') }}
           </h3>
           <p class="text-sm text-surface-400 mb-3">
-            Upload a recent utility bill, bank statement, or government document showing your
-            address (not older than 3 months)
+            {{ t('userKYC.proofOfAddressDesc') }}
           </p>
           <FileUpload
             mode="basic"
             accept="image/*,application/pdf"
             :maxFileSize="5000000"
             @select="(e) => onFileUpload(e, 'proofOfAddress')"
-            chooseLabel="Choose File"
+            :chooseLabel="t('userKYC.chooseFile')"
             class="w-full"
             :pt="{
               chooseButton: { class: 'bg-primary-600 hover:bg-primary-700 text-on-primary w-full' },
@@ -557,7 +569,7 @@ onMounted(async () => {
           />
           <p v-if="kycData.proofOfAddress" class="text-sm text-green-400 mt-2">
             <i class="pi pi-check mr-1"></i>
-            File uploaded: {{ kycData.proofOfAddress.name }}
+            {{ t('userKYC.fileUploaded') }}: {{ kycData.proofOfAddress.name }}
           </p>
           <small v-if="getValidationError('proof_of_address')" class="text-red-400 mt-1 block">
             {{ getValidationError('proof_of_address') }}
@@ -568,17 +580,17 @@ onMounted(async () => {
         <div>
           <h3 class="text-lg font-medium mb-2 flex items-center">
             <i class="pi pi-camera mr-2 text-primary-400"></i>
-            Selfie with ID
+            {{ t('userKYC.selfieWithId') }}
           </h3>
           <p class="text-sm text-surface-400 mb-3">
-            Take a clear selfie holding your ID document next to your face
+            {{ t('userKYC.selfieWithIdDesc') }}
           </p>
           <FileUpload
             mode="basic"
             accept="image/*"
             :maxFileSize="5000000"
             @select="(e) => onFileUpload(e, 'selfie')"
-            chooseLabel="Choose File"
+            :chooseLabel="t('userKYC.chooseFile')"
             class="w-full"
             :pt="{
               chooseButton: { class: 'bg-primary-600 hover:bg-primary-700 text-on-primary w-full' },
@@ -586,7 +598,7 @@ onMounted(async () => {
           />
           <p v-if="kycData.selfie" class="text-sm text-green-400 mt-2">
             <i class="pi pi-check mr-1"></i>
-            File uploaded: {{ kycData.selfie.name }}
+            {{ t('userKYC.fileUploaded') }}: {{ kycData.selfie.name }}
           </p>
           <small v-if="getValidationError('selfie')" class="text-red-400 mt-1 block">
             {{ getValidationError('selfie') }}
@@ -597,40 +609,40 @@ onMounted(async () => {
 
     <!-- Step 3: Review & Submit -->
     <section v-if="!isKycVerified && currentStep === 2" class="mb-8 p-6 bg-surface-700/50 rounded-lg">
-      <h2 class="text-xl font-semibold mb-1">Review & Submit</h2>
+      <h2 class="text-xl font-semibold mb-1">{{ t('userKYC.reviewSubmit') }}</h2>
       <p class="text-surface-400 text-sm mb-6">
-        Please review your information before submitting. Make sure all details are accurate.
+        {{ t('userKYC.reviewSubmitDesc') }}
       </p>
 
       <div class="space-y-4">
         <div class="p-4 bg-surface-800/50 rounded">
-          <h3 class="font-medium mb-3 text-primary-400">Personal Information</h3>
+          <h3 class="font-medium mb-3 text-primary-400">{{ t('userKYC.personalInfoTitle') }}</h3>
           <div class="grid grid-cols-2 gap-3 text-sm">
             <div>
-              <span class="text-surface-400">Full Name:</span>
-              <span class="ml-2">{{ kycData.fullName || 'Not provided' }}</span>
+              <span class="text-surface-400">{{ t('userKYC.fullName') }}:</span>
+              <span class="ml-2">{{ kycData.fullName || t('userKYC.notProvided') }}</span>
             </div>
             <div>
-              <span class="text-surface-400">Date of Birth:</span>
-              <span class="ml-2">{{ kycData.dateOfBirth || 'Not provided' }}</span>
+              <span class="text-surface-400">{{ t('userKYC.dateOfBirth') }}:</span>
+              <span class="ml-2">{{ kycData.dateOfBirth || t('userKYC.notProvided') }}</span>
             </div>
             <div>
-              <span class="text-surface-400">Nationality:</span>
-              <span class="ml-2">{{ kycData.nationality?.name || 'Not provided' }}</span>
+              <span class="text-surface-400">{{ t('userKYC.nationality') }}:</span>
+              <span class="ml-2">{{ kycData.nationality?.name || t('userKYC.notProvided') }}</span>
             </div>
             <div>
-              <span class="text-surface-400">ID Type:</span>
-              <span class="ml-2">{{ kycData.idType?.name || 'Not provided' }}</span>
+              <span class="text-surface-400">{{ t('userKYC.idType') }}:</span>
+              <span class="ml-2">{{ kycData.idType?.name || t('userKYC.notProvided') }}</span>
             </div>
             <div class="col-span-2">
-              <span class="text-surface-400">Address:</span>
-              <span class="ml-2">{{ kycData.address || 'Not provided' }}</span>
+              <span class="text-surface-400">{{ t('userKYC.address') }}:</span>
+              <span class="ml-2">{{ kycData.address || t('userKYC.notProvided') }}</span>
             </div>
           </div>
         </div>
 
         <div class="p-4 bg-surface-800/50 rounded">
-          <h3 class="font-medium mb-3 text-green-400">Uploaded Documents</h3>
+          <h3 class="font-medium mb-3 text-green-400">{{ t('userKYC.uploadedDocuments') }}</h3>
           <div class="space-y-2 text-sm">
             <div class="flex items-center">
               <i
@@ -642,8 +654,10 @@ onMounted(async () => {
                 ]"
               ></i>
               <span
-                >Identity Document
-                {{ kycData.idDocument ? '- ' + kycData.idDocument.name : '(Not uploaded)' }}</span
+                >{{ t('userKYC.identityDocument') }}
+                {{
+                  kycData.idDocument ? '- ' + kycData.idDocument.name : t('userKYC.notUploaded')
+                }}</span
               >
             </div>
             <div class="flex items-center">
@@ -656,9 +670,11 @@ onMounted(async () => {
                 ]"
               ></i>
               <span
-                >Proof of Address
+                >{{ t('userKYC.proofOfAddress') }}
                 {{
-                  kycData.proofOfAddress ? '- ' + kycData.proofOfAddress.name : '(Not uploaded)'
+                  kycData.proofOfAddress
+                    ? '- ' + kycData.proofOfAddress.name
+                    : t('userKYC.notUploaded')
                 }}</span
               >
             </div>
@@ -672,8 +688,8 @@ onMounted(async () => {
                 ]"
               ></i>
               <span
-                >Selfie with ID
-                {{ kycData.selfie ? '- ' + kycData.selfie.name : '(Not uploaded)' }}</span
+                >{{ t('userKYC.selfieWithId') }}
+                {{ kycData.selfie ? '- ' + kycData.selfie.name : t('userKYC.notUploaded') }}</span
               >
             </div>
           </div>
@@ -683,12 +699,12 @@ onMounted(async () => {
           <div class="flex items-start">
             <i class="pi pi-info-circle text-primary-400 mr-3 mt-1"></i>
             <div class="text-sm text-surface-300">
-              <p class="font-medium mb-1">Important Information</p>
+              <p class="font-medium mb-1">{{ t('userKYC.importantInformation') }}</p>
               <ul class="list-disc list-inside space-y-1 text-surface-400">
-                <li>Verification typically takes 1-3 business days</li>
-                <li>You will receive an email notification once your verification is complete</li>
-                <li>Ensure all documents are clear and readable</li>
-                <li>All information must match your identity documents</li>
+                <li>{{ t('userKYC.infoProcessingTime') }}</li>
+                <li>{{ t('userKYC.infoEmailNotification') }}</li>
+                <li>{{ t('userKYC.infoClearDocuments') }}</li>
+                <li>{{ t('userKYC.infoMatchDocuments') }}</li>
               </ul>
             </div>
           </div>
@@ -700,7 +716,7 @@ onMounted(async () => {
     <div v-if="!isKycVerified" class="flex justify-between pt-4 border-t border-surface-700">
       <Button
         v-if="currentStep > 0"
-        label="Previous"
+        :label="t('userKYC.previous')"
         @click="prevStep"
         class="p-button-text text-surface-400 hover:text-white"
         icon="pi pi-arrow-left"
@@ -709,7 +725,7 @@ onMounted(async () => {
 
       <Button
         v-if="currentStep < 2"
-        label="Next"
+        :label="t('userKYC.next')"
         @click="nextStep"
         class="bg-primary-600 hover:bg-primary-700 text-on-primary font-semibold"
         iconPos="right"
@@ -717,7 +733,7 @@ onMounted(async () => {
       />
       <Button
         v-else
-        :label="isSubmitting ? 'Submitting...' : 'Submit for Verification'"
+        :label="isSubmitting ? t('userKYC.submitting') : t('userKYC.submitForVerification')"
         @click="submitVerification"
         :disabled="isSubmitting"
         :loading="isSubmitting"

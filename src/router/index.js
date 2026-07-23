@@ -23,6 +23,7 @@ import UserFastKYC from '../views/user/UserFastKYC.vue'
 import UserDeposit from '../views/user/UserDeposit.vue'
 import UserWithdraw from '../views/user/UserWithdraw.vue'
 import UserTransactions from '../views/user/UserTransactions.vue'
+import UserAiPlans from '../views/user/UserAiPlans.vue'
 import UserVerificationDocuments from '../views/user/UserVerificationDocuments.vue'
 import { useAuthStore } from '@/stores/auth'
 import SubTradeView from '@/views/SubTradeView.vue'
@@ -180,6 +181,12 @@ const router = createRouter({
           name: 'user.transactions',
           component: UserTransactions,
           meta: { title: 'Transaction History' },
+        },
+        {
+          path: 'ai-plans',
+          name: 'user.ai-plans',
+          component: UserAiPlans,
+          meta: { title: 'My AI Plans' },
         },
         {
           path: 'subtrade',

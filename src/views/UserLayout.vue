@@ -51,6 +51,7 @@ const navItems = computed(() => [
   },
   { label: t('user.deposit'), icon: 'pi pi-upload', to: { name: 'user.deposit' } },
   { label: t('user.transactions'), icon: 'pi pi-history', to: { name: 'user.transactions' } },
+  { label: t('user.aiPlans'), icon: 'pi pi-microchip-ai', to: { name: 'user.ai-plans' } },
   { label: t('user.subtrade'), icon: 'pi pi-wallet', to: { name: 'user.subtrade' } },
   {
     label: t('user.verificationDocuments'),
