@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted } from 'vue'
 import { useSiteSettingsStore } from '@/stores/siteSettings'
+import { useBrandLogo } from '@/composables/useBrandLogo'
 
 const siteSettingsStore = useSiteSettingsStore()
 
@@ -18,25 +19,25 @@ const contactEmail = computed(() => siteSettingsStore.contactEmail)
 // Get site address (legacy field, may not be present)
 const siteAddress = computed(() => settings.value?.site_address || '')
 
-// Get logo URL
-const logoUrl = computed(() => siteSettingsStore.logo || null)
+// Logo follows the active theme (dark logo in dark themes, light logo in light).
+const { logoSrc: logoUrl } = useBrandLogo()
 
 // Get site statistics
 const statistics = computed(() => {
   return [
     {
       label: 'Total Investors',
-      value: settings.value?.total_investors || 0,
+      value: Number(settings.value?.total_investors) || 0,
       icon: 'pi-users',
     },
     {
       label: 'Active Investors',
-      value: settings.value?.active_investors || 0,
+      value: Number(settings.value?.active_investors) || 0,
       icon: 'pi-user-plus',
     },
     {
       label: 'Contracted Companies',
-      value: settings.value?.contracted_companies || 0,
+      value: Number(settings.value?.contracted_companies) || 0,
       icon: 'pi-building',
     },
   ]

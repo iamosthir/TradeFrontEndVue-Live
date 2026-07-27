@@ -6,37 +6,40 @@
   :root {
     --bg-success: #57b846;
 
-    /* Default brand palette (Blue). The theme store overrides these on <html>
-       at runtime; these values are the fallback before JS runs. RGB channels
+    /* Default brand palette (Light theme — rgb(30,215,96) green). The theme
+       store overrides these on <html> at runtime; these values are the fallback
+       before JS runs, so the first paint matches the default theme. RGB channels
        (space-separated) so Tailwind opacity modifiers work. */
-    --color-primary-50: 239 246 255;
-    --color-primary-100: 219 234 254;
-    --color-primary-200: 191 219 254;
-    --color-primary-300: 147 197 253;
-    --color-primary-400: 96 165 250;
-    --color-primary-500: 59 130 246;
-    --color-primary-600: 37 99 235;
-    --color-primary-700: 29 78 216;
-    --color-primary-800: 30 64 175;
-    --color-primary-900: 30 58 138;
-    --color-primary-950: 23 37 84;
+    --color-primary-50: 233 251 240;
+    --color-primary-100: 205 245 220;
+    --color-primary-200: 160 238 189;
+    --color-primary-300: 109 229 152;
+    --color-primary-400: 64 221 120;
+    --color-primary-500: 30 215 96;
+    --color-primary-600: 26 183 82;
+    --color-primary-700: 20 146 65;
+    --color-primary-800: 15 108 48;
+    --color-primary-900: 10 73 33;
+    --color-primary-950: 6 43 19;
 
-    /* Text color on top of a primary fill (default white). */
-    --color-on-primary: 255 255 255;
+    /* Text color on top of a primary fill — dark green for readability on the
+       bright-green accent (the light theme's on-primary). */
+    --color-on-primary: 6 43 19;
 
-    /* Default surface ramp (Blue -> slate). The theme store overrides these on
-       <html> at runtime; these are the fallback before JS runs. */
-    --color-surface-50: 248 250 252;
-    --color-surface-100: 241 245 249;
-    --color-surface-200: 226 232 240;
-    --color-surface-300: 203 213 225;
-    --color-surface-400: 148 163 184;
-    --color-surface-500: 100 116 139;
-    --color-surface-600: 71 85 105;
-    --color-surface-700: 51 65 85;
-    --color-surface-800: 30 41 59;
-    --color-surface-900: 15 23 42;
-    --color-surface-950: 2 6 23;
+    /* Default surface ramp (Light theme — INVERTED so 900 is white for page
+       backgrounds and the low shades are the dark text colors). The theme store
+       overrides these on <html> at runtime. */
+    --color-surface-50: 15 23 42;
+    --color-surface-100: 30 41 59;
+    --color-surface-200: 51 65 85;
+    --color-surface-300: 71 85 105;
+    --color-surface-400: 100 116 139;
+    --color-surface-500: 148 163 184;
+    --color-surface-600: 203 213 225;
+    --color-surface-700: 226 232 240;
+    --color-surface-800: 241 245 249;
+    --color-surface-900: 255 255 255;
+    --color-surface-950: 248 250 252;
   }
 
   html,
@@ -47,6 +50,136 @@
   body {
     @apply bg-surface-900 text-surface-100;
   }
+}
+
+/* ---------------------------------------------------------------------------
+   LIGHT THEME OVERRIDES  (active only when <html> has `.theme-light`)
+
+   The surface/primary color VARIABLES already flip the vast majority of the UI
+   for the light theme (see stores/theme.js + utils/themes.js). What variables
+   can't reach are the literal, hardcoded utility classes the markup uses in a
+   few places — chiefly `text-white` (used as the default/heading text color on
+   dark backgrounds) and `hover:text-white`. On a white background those must
+   become dark.
+
+   The catch: `text-white` is ALSO used as the label color on saturated color
+   fills (red delete buttons, purple/pink gradient badges, green buy buttons),
+   where it must STAY white. So we flip `text-white` to dark by default, then
+   re-assert white on those colored fills via higher-specificity compound
+   selectors. Primary (brand green) buttons use `text-on-primary` — not
+   `text-white` — so they are unaffected and get their dark on-primary text.
+--------------------------------------------------------------------------- */
+.theme-light .text-white {
+  color: #0f172a;
+}
+.theme-light .hover\:text-white:hover {
+  color: #0f172a;
+}
+
+/* Keep white text on saturated color fills (buttons, badges, gradients).
+
+   NOTE the gradient rule excludes `*-surface-*` gradients: those are page/panel
+   BACKGROUNDS that turn light in this theme (e.g. the /packages wrapper
+   `bg-gradient-to-br from-surface-900 ... text-white`), so their inherited text
+   must stay dark. Only SATURATED gradients (badges/buttons) keep white text. */
+.theme-light .bg-red-400.text-white,
+.theme-light .bg-red-500.text-white,
+.theme-light .bg-red-600.text-white,
+.theme-light .bg-red-700.text-white,
+.theme-light .bg-green-500.text-white,
+.theme-light .bg-green-600.text-white,
+.theme-light .bg-green-700.text-white,
+.theme-light .bg-blue-500.text-white,
+.theme-light .bg-blue-600.text-white,
+.theme-light .bg-indigo-600.text-white,
+.theme-light .bg-purple-600.text-white,
+.theme-light .bg-pink-600.text-white,
+.theme-light .bg-rose-600.text-white,
+.theme-light .bg-orange-500.text-white,
+.theme-light .bg-orange-600.text-white,
+.theme-light [class*='bg-gradient'].text-white:not([class*='from-surface']):not([class*='via-surface']):not([class*='to-surface']) {
+  color: #ffffff;
+}
+
+/* Small dark translucent badges read as invisible on white — lighten them. */
+.theme-light .bg-black\/20 {
+  background-color: rgba(15, 23, 42, 0.06);
+}
+
+/* The Live Trade verification alert (PrimeVue Message) is hard-coded to a dark
+   card in the scoped src/css/trade.css. Re-skin it light here. `html.theme-light`
+   outweighs the scoped `[data-v-*] .p-message` rule so no source-order tricks are
+   needed. Keeps the amber warning accent, just on a light background. */
+html.theme-light .p-message {
+  background-color: #fffbeb;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+html.theme-light .p-message .p-message-icon {
+  color: #b45309;
+}
+html.theme-light .p-message .p-message-text {
+  color: #92400e;
+}
+
+/* ---------------------------------------------------------------------------
+   LIGHT THEME — Login / Register page
+
+   The auth page (src/css/auth.css, scoped to LoginView) is a dark GLASS card on
+   a dark background image, with translucent white-on-dark inputs. In light mode
+   we turn it into a plain WHITE card on a light background with light inputs and
+   dark text. Every other theme keeps the glass look untouched.
+
+   These are login-only (scoped by `.login-glass` / `.auth_page_bg`, which only
+   exist on this page) and light-only (`html.theme-light`). auth.css marks the
+   glass input background/border `!important`, so we match with `!important`. */
+
+/* Page background: drop the dark image for a clean light surface. No !important,
+   so an admin-configured login background (inline style) still wins if set. */
+html.theme-light .auth_page_bg {
+  background-image: none;
+  background-color: #f1f5f9;
+}
+
+/* The card itself: glass -> solid white with a soft light shadow. */
+html.theme-light .login-glass {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow:
+    0 10px 30px rgba(2, 6, 23, 0.08),
+    0 2px 8px rgba(2, 6, 23, 0.04);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+/* Remove the white gradient sheen overlay used by the glass look. */
+html.theme-light .login-glass::before {
+  display: none;
+}
+
+/* Inputs, password fields, date picker input and dropdowns/selects: white fill,
+   light border, dark text (overriding auth.css's translucent-white glass). */
+html.theme-light .login-glass .p-inputtext,
+html.theme-light .login-glass .p-password input,
+html.theme-light .login-glass .p-calendar .p-inputtext,
+html.theme-light .login-glass .p-dropdown,
+html.theme-light .login-glass .p-select {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html.theme-light .login-glass .p-dropdown .p-dropdown-label,
+html.theme-light .login-glass .p-select .p-select-label {
+  color: #0f172a !important;
+}
+/* Focused field: keep white fill, switch the accent border to the theme green. */
+html.theme-light .login-glass .p-inputtext:focus,
+html.theme-light .login-glass .p-password input:focus,
+html.theme-light .login-glass .p-dropdown.p-focus,
+html.theme-light .login-glass .p-select.p-focus {
+  background: #ffffff !important;
+  border-color: rgb(var(--color-primary-500)) !important;
 }
 
 /* Deeper customization for PrimeVue Sidebar content if default classes aren't enough */

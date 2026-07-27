@@ -44,6 +44,14 @@ const router = createRouter({
       meta: { requiresGuest: true, title: 'Login' }, // Only accessible when NOT logged in
     },
     {
+      // Same component as /login — it renders the register form when the active
+      // route is `register`. Keeps a single source of design for both pages.
+      path: '/register',
+      name: 'register',
+      component: Login,
+      meta: { requiresGuest: true, title: 'Register' }, // Only accessible when NOT logged in
+    },
+    {
       path: '/validate-user-access/:token',
       name: 'validate-user-access',
       component: ValidateUserAccess,

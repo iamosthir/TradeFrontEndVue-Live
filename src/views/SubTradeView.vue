@@ -18,7 +18,7 @@ const mt4Accounts = ref([
     accountType: 'Standard',
     currency: 'USD',
     leverage: '1:500',
-    server: 'Mashreq-Live01',
+    server: 'Awaed-Live01',
     duration: '3 Months',
     submittedAt: '2024-09-15',
     startedAt: '2024-09-16',
@@ -31,7 +31,7 @@ const mt4Accounts = ref([
     accountType: 'ECN',
     currency: 'EUR',
     leverage: '1:200',
-    server: 'Mashreq-Demo02',
+    server: 'Awaed-Demo02',
     duration: '1 Month',
     submittedAt: '2024-10-01',
     startedAt: '2024-10-02',
@@ -116,7 +116,7 @@ const handleManage = (row) => {
         <p class="text-surface-500 text-sm mb-1">{{ $t('subTrade.termsApply') }}</p>
         <p class="text-surface-500 text-sm">
           {{ $t('subTrade.contactUs') }}
-          <span class="text-primary-400">contact@mashreqsecurities.net</span>
+          <span class="text-primary-400">contact@awaed.live</span>
         </p>
 
         <div class="flex flex-wrap gap-4 mt-6">

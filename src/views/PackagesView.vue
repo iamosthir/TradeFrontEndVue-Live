@@ -11,7 +11,7 @@ import { useAuthStore } from '@/stores/auth'
 const router = useRouter()
 const toast = useToast()
 const authStore = useAuthStore()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const packages = ref([])
 const loading = ref(false)
@@ -235,20 +235,35 @@ const getPackageFeatures = (pkg) => {
     features.push(t('packages.features.totalTradeLimit', { limit: pkg.total_trade_limit }))
   }
 
-  // Custom checkpoints defined per-plan in the admin panel (features JSON column)
-  let custom = pkg.features
-  if (typeof custom === 'string') {
+  // Custom checkpoints defined per-plan in the admin panel. Prefer the current
+  // language's translations (features_translations[locale]); fall back to the
+  // base `features` list (English) when a language has no translation.
+  const parseList = (val) => {
+    if (typeof val === 'string') {
+      try {
+        val = JSON.parse(val)
+      } catch {
+        return []
+      }
+    }
+    return Array.isArray(val) ? val : []
+  }
+
+  let translations = pkg.features_translations
+  if (typeof translations === 'string') {
     try {
-      custom = JSON.parse(custom)
+      translations = JSON.parse(translations)
     } catch {
-      custom = []
+      translations = null
     }
   }
-  if (Array.isArray(custom)) {
-    custom.forEach((feature) => {
-      if (feature) features.push(feature)
-    })
-  }
+  const localized =
+    translations && typeof translations === 'object' ? parseList(translations[locale.value]) : []
+  const custom = localized.length ? localized : parseList(pkg.features)
+
+  custom.forEach((feature) => {
+    if (feature) features.push(feature)
+  })
 
   return features
 }
@@ -323,13 +338,9 @@ onMounted(() => {
 
             <!-- Content -->
             <div class="relative z-10">
-              <!-- Package Logo -->
-              <div v-if="pkg.plan_logo" class="mb-4">
-                <img
-                  :src="`https://api.client-account.net/storage/${pkg.plan_logo}`"
-                  :alt="pkg.name"
-                  class="h-16 w-auto mx-auto"
-                />
+              <!-- Package Logo (full URL resolved by the API from ADMIN_URL) -->
+              <div v-if="pkg.plan_logo_url" class="mb-4">
+                <img :src="pkg.plan_logo_url" :alt="pkg.name" class="h-16 w-auto mx-auto" />
               </div>
 
               <!-- Application status -->

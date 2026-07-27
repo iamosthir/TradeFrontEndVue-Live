@@ -5,7 +5,7 @@ import { useThemeStore } from '@/stores/theme'
 
 // `inline` renders the swatches in a row (used inside the mobile menu);
 // otherwise a compact palette button opens a dropdown of swatches.
-const props = defineProps({
+defineProps({
   inline: { type: Boolean, default: false },
 })
 
@@ -42,10 +42,10 @@ onBeforeUnmount(() => document.removeEventListener('click', onClickOutside))
         class="w-8 h-8 rounded-full border-2 transition-transform hover:scale-110 focus:outline-none"
         :class="
           current === theme.key
-            ? 'border-white ring-2 ring-white/40'
+            ? 'border-primary-500 ring-2 ring-primary-500/40'
             : 'border-surface-600 hover:border-surface-400'
         "
-        :style="{ backgroundColor: theme.swatch }"
+        :style="theme.swatchGradient ? { backgroundImage: theme.swatchGradient } : { backgroundColor: theme.swatch }"
         @click="select(theme.key)"
       >
         <i v-if="current === theme.key" class="pi pi-check text-xs text-white drop-shadow"></i>
@@ -88,10 +88,10 @@ onBeforeUnmount(() => document.removeEventListener('click', onClickOutside))
             class="w-7 h-7 rounded-full border-2 transition-transform hover:scale-110 focus:outline-none flex items-center justify-center"
             :class="
               current === theme.key
-                ? 'border-white ring-2 ring-white/40'
+                ? 'border-primary-500 ring-2 ring-primary-500/40'
                 : 'border-surface-600 hover:border-surface-400'
             "
-            :style="{ backgroundColor: theme.swatch }"
+            :style="theme.swatchGradient ? { backgroundImage: theme.swatchGradient } : { backgroundColor: theme.swatch }"
             @click="select(theme.key)"
           >
             <i v-if="current === theme.key" class="pi pi-check text-[10px] text-white drop-shadow"></i>

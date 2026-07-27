@@ -203,6 +203,7 @@ const changePassword = async () => {
 
 :deep(.p-password-input) {
   width: 100%;
-  background-color: #1f2937 !important;
+  /* Themeable so the field follows light/dark mode instead of a fixed dark gray. */
+  background-color: rgb(var(--color-surface-800)) !important;
 }
 </style>

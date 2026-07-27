@@ -165,13 +165,14 @@ const getPLClass = (pl) => {
           </router-link>
         </div>
 
-        <!-- Subdued withdraw entry -->
+        <!-- Withdraw entry -->
         <div class="text-center pt-2">
           <router-link
             :to="{ name: 'user.withdraw' }"
-            class="text-xs text-surface-500 hover:text-surface-300 transition-colors"
+            class="inline-flex items-center gap-1 text-sm font-medium text-primary-400 hover:text-primary-300 underline underline-offset-4 transition-colors"
           >
             {{ t('wallet.needWithdraw') }}
+            <i class="pi pi-angle-right text-xs rtl:rotate-180"></i>
           </router-link>
         </div>
       </template>

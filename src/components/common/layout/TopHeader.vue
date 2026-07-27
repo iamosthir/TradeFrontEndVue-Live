@@ -10,6 +10,7 @@ import Dropdown from 'primevue/dropdown'
 import Menu from 'primevue/menu'
 import { RouterLink } from 'vue-router'
 import ThemeSwitcher from './ThemeSwitcher.vue'
+import { useBrandLogo } from '@/composables/useBrandLogo'
 
 // Initialize router, auth store, site settings, and i18n
 const router = useRouter()
@@ -19,12 +20,8 @@ const { t, locale } = useI18n()
 
 // Get site name and logo from settings
 const siteName = computed(() => siteSettingsStore.siteName)
-const logoUrl = computed(() => {
-  if (siteSettingsStore.logo) {
-    return siteSettingsStore.logo
-  }
-  return null
-})
+// Logo follows the active theme (dark logo in dark themes, light logo in light).
+const { logoSrc: logoUrl } = useBrandLogo()
 
 // This ref will control the visibility of the mobile sidebar
 const isMobileMenuVisible = ref(false)
@@ -335,7 +332,7 @@ const toggleUserMenu = (event) => {
             {{ $t('common.signIn') }}
           </router-link>
           <router-link
-            to="/login"
+            to="/register"
             class="bg-primary-600 hover:bg-primary-700 text-on-primary text-center px-4 py-3 rounded-md text-sm font-medium transition-colors"
             @click="isMobileMenuVisible = false"
           >

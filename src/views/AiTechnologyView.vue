@@ -70,10 +70,25 @@ const selectedProgramCheckpoints = computed(() => {
 const applyProgram = (program) => {
   if (!program) return
   form.programName = program.name
-  // A daily-rate override drives the actual payout; mirror it in the
-  // calculator so the projections match what subscribers really receive.
-  const dailyRate = Number(program.daily_rate) || 0
-  form.monthlyRate = dailyRate > 0 ? dailyRate * DAYS_PER_MONTH : Number(program.monthly_rate) || 0
+
+  const daily = Number(program.daily_rate) || 0
+  const monthly = Number(program.monthly_rate) || 0
+  // Plan type: the program's explicit rate_type wins; otherwise infer it from
+  // whichever rate the admin filled in. This is what makes a "1% daily" program
+  // actually accrue per DAY (previously rateType was never set, so daily plans
+  // were silently run as monthly and mislabeled).
+  const type =
+    program.rate_type === 'daily' || program.rate_type === 'monthly'
+      ? program.rate_type
+      : daily > 0
+        ? 'daily'
+        : 'monthly'
+  form.rateType = type
+  // form.monthlyRate holds the PER-PERIOD rate: % per DAY for daily plans, %
+  // per MONTH for monthly plans. Fall back to the other field if the expected
+  // one is empty, so the value is picked up regardless of which column it lands
+  // in on the backend.
+  form.monthlyRate = type === 'daily' ? daily || monthly : monthly || daily
   form.lockDays = Number(program.lock_days) || 0
   if (minAmount.value > 0 && positive(form.amount) < minAmount.value) {
     form.amount = minAmount.value
@@ -226,8 +241,17 @@ const amount = computed(() => positive(form.amount))
 const rateFraction = computed(() => positive(form.monthlyRate) / 100)
 const lockDays = computed(() => Math.round(positive(form.lockDays)))
 
-const monthlyInterest = computed(() => amount.value * rateFraction.value)
-const dailyInterest = computed(() => monthlyInterest.value / DAYS_PER_MONTH)
+// Interest for one full period of this plan (one day for daily, one month for
+// monthly). Also used by the "first period" note in the results panel.
+const perPeriodInterest = computed(() => amount.value * rateFraction.value)
+// Derive the per-day and per-month figures from the period so both are correct
+// whether the plan is daily or monthly:
+//   daily plan   -> perPeriod is the DAILY interest, monthly = daily * 30
+//   monthly plan -> perPeriod is the MONTHLY interest, daily = monthly / 30
+const dailyInterest = computed(() =>
+  isDaily.value ? perPeriodInterest.value : perPeriodInterest.value / DAYS_PER_MONTH,
+)
+const monthlyInterest = computed(() => dailyInterest.value * DAYS_PER_MONTH)
 
 // Month-by-month accrual over the ENTIRE lock period — drives the headline
 // totals. Computed over the full term (no row cap) so long lock periods are
@@ -497,7 +521,7 @@ const forfeited = computed(() => Math.max(0, amount.value - refund.value))
                   for="ai-monthly-rate"
                   class="flex items-center gap-1.5 text-sm font-medium text-surface-300 mb-2"
                 >
-                  {{ t('ai.monthlyRate') }}
+                  {{ isDaily ? t('ai.dailyRate') : t('ai.monthlyRate') }}
                   <i v-if="hasPrograms" class="pi pi-lock text-[10px] text-surface-500"></i>
                 </label>
                 <div class="relative">
@@ -635,13 +659,6 @@ const forfeited = computed(() => Math.max(0, amount.value - refund.value))
               <p class="text-sm text-surface-300 mb-1">{{ t('ai.firstMonthAccrual') }}</p>
               <p class="text-3xl font-bold text-primary-300">
                 + {{ formatCurrency(monthlyInterest) }}
-              </p>
-              <p class="text-xs text-surface-400 mt-1">
-                {{
-                  isDaily
-                    ? t('ai.firstDayNote')
-                    : t('ai.firstMonthNote', { total: formatCurrency(amount + perPeriodInterest) })
-                }}
               </p>
             </div>
 
@@ -870,8 +887,10 @@ const forfeited = computed(() => Math.max(0, amount.value - refund.value))
             <span class="font-semibold">{{ selectedProgram?.name }}</span>
           </div>
           <div class="flex justify-between items-center">
-            <span class="text-surface-400 text-sm">{{ t('ai.monthlyRate') }}</span>
-            <span class="font-semibold">{{ Number(selectedProgram?.monthly_rate) }}%</span>
+            <span class="text-surface-400 text-sm">{{
+              isDaily ? t('ai.dailyRate') : t('ai.monthlyRate')
+            }}</span>
+            <span class="font-semibold">{{ positive(form.monthlyRate) }}%</span>
           </div>
           <div class="flex justify-between items-center">
             <span class="text-surface-400 text-sm">{{ t('ai.lockPeriod') }}</span>

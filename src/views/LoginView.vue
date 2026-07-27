@@ -1,6 +1,6 @@
 <script setup>
 import { ref, watch, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
@@ -12,14 +12,17 @@ import Dropdown from 'primevue/dropdown'
 import Calendar from 'primevue/calendar'
 import CountryCodes from '@/data/CountryCodes.json'
 import { useSiteSettingsStore } from '@/stores/siteSettings'
+import { useBrandLogo } from '@/composables/useBrandLogo'
 // --- State ---
 const router = useRouter()
+const route = useRoute()
 const toast = useToast()
 const authStore = useAuthStore()
 const { t } = useI18n()
 
-// Controls which form is shown
-const showRegister = ref(false)
+// Which form is shown is driven by the URL: /login vs /register. This keeps a
+// single component/design for both pages while giving each its own address.
+const showRegister = computed(() => route.name === 'register')
 
 // Loading states
 const isLoggingIn = ref(false)
@@ -28,7 +31,7 @@ const siteSettingsStore = useSiteSettingsStore()
 // Get site name and logo from settings
 const siteName = computed(() => siteSettingsStore.siteName)
 const siteDescription = computed(() => siteSettingsStore.siteDescription)
-const logoUrl = computed(() => siteSettingsStore.logo || null)
+const { logoSrc: logoUrl } = useBrandLogo()
 const loginBgStyle = computed(() => {
   const bg = siteSettingsStore.loginBackground
   return bg
@@ -360,13 +363,12 @@ onMounted(() => {
           <div class="text-center pt-2">
             <p class="text-sm text-surface-400">
               {{ $t('auth.dontHaveAccount') }}
-              <a
-                href="#"
-                @click.prevent="showRegister = true"
+              <router-link
+                :to="{ name: 'register' }"
                 class="text-primary-400 hover:text-primary-300 font-semibold transition-colors"
               >
                 {{ $t('auth.createOne') }}
-              </a>
+              </router-link>
             </p>
           </div>
         </form>
@@ -564,13 +566,12 @@ onMounted(() => {
           <div class="text-center pt-2">
             <p class="text-sm text-surface-400">
               {{ $t('auth.alreadyHaveAccount') }}
-              <a
-                href="#"
-                @click.prevent="showRegister = false"
+              <router-link
+                :to="{ name: 'login' }"
                 class="text-primary-400 hover:text-primary-300 font-semibold transition-colors"
               >
                 {{ $t('auth.signIn') }}
-              </a>
+              </router-link>
             </p>
           </div>
         </form>

@@ -48,6 +48,7 @@
     "minAmountHint": "Minimum amount: {amount}",
     "amount": "Client Amount",
     "monthlyRate": "Monthly Interest Rate",
+    "dailyRate": "Daily Interest Rate",
     "lockPeriod": "Minimum Withdrawal Period",
     "days": "days",
     "dayShort": "d",
@@ -634,7 +635,7 @@
   },
   "subTrade": {
     "title": "Portfolio Management",
-    "accountManager": "Mashreq Account Manager",
+    "accountManager": "Awaed Account Manager",
     "noTime": "Don't have the time to trade or learn how to trade?",
     "serviceDesc": "Our Account Management Service is the most convenient and profitable solution for you. We help you manage your trading account in the financial markets through a simple subscription model, handled by our experienced professionals.",
     "termsApply": "Terms and conditions apply.",

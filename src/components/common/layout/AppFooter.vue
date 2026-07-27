@@ -1,16 +1,13 @@
 <script setup>
 import { computed } from 'vue'
 import { useSiteSettingsStore } from '@/stores/siteSettings'
+import { useBrandLogo } from '@/composables/useBrandLogo'
 
 const siteSettingsStore = useSiteSettingsStore()
 
 const siteName = computed(() => siteSettingsStore.siteName)
-const logoUrl = computed(() => {
-  if (siteSettingsStore.logo) {
-    return `${siteSettingsStore.logo}`
-  }
-  return null
-})
+// Logo follows the active theme (dark logo in dark themes, light logo in light).
+const { logoSrc: logoUrl } = useBrandLogo()
 const currentYear = computed(() => new Date().getFullYear())
 </script>
 

@@ -64,6 +64,11 @@ export const useSiteSettingsStore = defineStore('siteSettings', () => {
     () => settings.value?.website_description || settings.value?.description || '',
   )
   const logo = computed(() => settings.value?.logo || '')
+  // Dark-mode logo (uploaded separately in admin). API key may be `logo_dark`
+  // or the resolved `logo_dark_url`; accept either.
+  const logoDark = computed(
+    () => settings.value?.logo_dark || settings.value?.logo_dark_url || '',
+  )
   const favicon = computed(() => settings.value?.favicon || '')
   const loginBackground = computed(() => settings.value?.login_background || '')
   const contactEmail = computed(() => settings.value?.contact_email || '')
@@ -164,6 +169,7 @@ export const useSiteSettingsStore = defineStore('siteSettings', () => {
     siteName,
     siteDescription,
     logo,
+    logoDark,
     favicon,
     loginBackground,
     contactEmail,

@@ -232,17 +232,18 @@ onMounted(() => {
 </template>
 
 <style scoped>
+/* Themeable so fields follow light/dark mode instead of a fixed dark gray. */
 :deep(.p-inputtext) {
-  background-color: #1f2937 !important;
+  background-color: rgb(var(--color-surface-800)) !important;
   width: 100%;
 }
 
 :deep(.p-textarea) {
-  background-color: #1f2937 !important;
+  background-color: rgb(var(--color-surface-800)) !important;
   width: 100%;
 }
 
 :deep(.p-dropdown) {
-  background-color: #1f2937 !important;
+  background-color: rgb(var(--color-surface-800)) !important;
 }
 </style>

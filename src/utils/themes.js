@@ -15,8 +15,22 @@
 // colors — buy=green / sell=red, profit/loss, success/error toasts, status
 // indicators — are intentionally NOT part of this system and stay conventional
 // across every theme.
+//
+// LIGHT THEME: Every theme below is DARK (dark surface ramp). The one exception
+// is `light`, which is flagged `isLight: true`. A light theme needs two things
+// the dark themes don't:
+//   1. `tailwindSurface` — an INVERTED ramp so the app's dark-first utility
+//      classes flip: `bg-surface-900` (page bg) becomes white, `text-surface-100`
+//      becomes near-black, `border-surface-700` becomes a light gray, etc. This
+//      is what drives Tailwind (`--color-surface-*`) and lets the existing markup
+//      render light without editing every component.
+//   2. `surface` — a NORMAL light ramp fed to PrimeVue (`updateSurfacePalette`).
+//      For the light theme the store also drops the `.dark` class so PrimeVue
+//      renders its components (dropdowns, dialogs, calendars) in light mode.
+// The store picks `tailwindSurface || surface` for CSS vars and always feeds
+// `surface` to PrimeVue, so dark themes (no `tailwindSurface`) are unaffected.
 
-export const DEFAULT_THEME = 'blue'
+export const DEFAULT_THEME = 'light'
 
 export const themes = {
   blue: {
@@ -212,6 +226,64 @@ export const themes = {
       800: '#181a20',
       900: '#0b0e11',
       950: '#05070a',
+    },
+  },
+  // The only LIGHT theme: white background with an rgb(30,215,96) green accent.
+  light: {
+    key: 'light',
+    label: 'Light',
+    isLight: true,
+    // Half-white / half-green swatch (rendered via background-image, see
+    // ThemeSwitcher). `swatch` is a solid fallback.
+    swatch: '#1ed760',
+    swatchGradient: 'linear-gradient(135deg, #ffffff 0 50%, #1ed760 50% 100%)',
+    // Bright green needs DARK text on a solid fill to stay readable (white on
+    // #1ed760 fails contrast) — same reasoning as the Binance theme.
+    onPrimary: '#062b13',
+    // Brand green ramp centered on rgb(30,215,96) = #1ed760 at shade 500.
+    palette: {
+      50: '#e9fbf0',
+      100: '#cdf5dc',
+      200: '#a0eebd',
+      300: '#6de598',
+      400: '#40dd78',
+      500: '#1ed760',
+      600: '#1ab752',
+      700: '#149241',
+      800: '#0f6c30',
+      900: '#0a4921',
+      950: '#062b13',
+    },
+    // NORMAL light ramp fed to PrimeVue (light mode, `.dark` removed).
+    surface: {
+      0: '#ffffff',
+      50: '#f8fafc',
+      100: '#f1f5f9',
+      200: '#e2e8f0',
+      300: '#cbd5e1',
+      400: '#94a3b8',
+      500: '#64748b',
+      600: '#475569',
+      700: '#334155',
+      800: '#1e293b',
+      900: '#0f172a',
+      950: '#020617',
+    },
+    // INVERTED ramp fed to Tailwind so the dark-first markup renders light:
+    //   900 -> white (page bg), 800 -> #f1f5f9 (cards/header), 700 -> light
+    //   border, and the low shades become the dark text colors.
+    tailwindSurface: {
+      50: '#0f172a',
+      100: '#1e293b',
+      200: '#334155',
+      300: '#475569',
+      400: '#64748b',
+      500: '#94a3b8',
+      600: '#cbd5e1',
+      700: '#e2e8f0',
+      800: '#f1f5f9',
+      900: '#ffffff',
+      950: '#f8fafc',
     },
   },
 }

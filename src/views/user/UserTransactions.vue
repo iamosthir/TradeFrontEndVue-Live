@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useTradeDashboardStore } from '@/stores/tradeDashboard'
+import { refreshAccountSummary, refreshFinancialLogs } from '@/utils/initiateTradeDashboard'
 import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
 import moment from 'moment'
@@ -15,6 +16,14 @@ const proofUrl = ref('')
 
 const deposits = computed(() => store.accountSummary?.deposits || [])
 const withdrawals = computed(() => store.accountSummary?.withdrawals || [])
+
+// "Others" tab — the full /financial-logs feed (deposits, AI invest/profit, etc.),
+// newest first.
+const financeLogs = computed(() =>
+  [...(store.financialLogs || [])].sort(
+    (a, b) => new Date(b.created_at) - new Date(a.created_at),
+  ),
+)
 
 const totalDeposited = computed(() =>
   deposits.value
@@ -49,6 +58,58 @@ const statusPill = (status) => {
   return 'bg-surface-500/15 text-surface-300 border border-surface-500/30'
 }
 
+// Maps a finance-log `type` to a display label, icon and pill color. Falls back
+// to a title-cased version of the raw type for anything not explicitly listed.
+const typeMeta = (type) => {
+  const key = (type || '').toLowerCase()
+  const map = {
+    deposit: {
+      label: 'Deposit',
+      icon: 'pi-arrow-down',
+      pill: 'bg-green-500/15 text-green-300 border border-green-500/30',
+    },
+    withdraw: {
+      label: 'Withdrawal',
+      icon: 'pi-arrow-up',
+      pill: 'bg-red-500/15 text-red-300 border border-red-500/30',
+    },
+    withdrawal: {
+      label: 'Withdrawal',
+      icon: 'pi-arrow-up',
+      pill: 'bg-red-500/15 text-red-300 border border-red-500/30',
+    },
+    ai_invest: {
+      label: 'AI Investment',
+      icon: 'pi-lock',
+      pill: 'bg-primary-500/15 text-primary-300 border border-primary-500/30',
+    },
+    ai_profit: {
+      label: 'AI Profit',
+      icon: 'pi-chart-line',
+      pill: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
+    },
+  }
+  if (map[key]) return map[key]
+  const label = key
+    ? key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+    : 'Other'
+  return {
+    label,
+    icon: 'pi-bolt',
+    pill: 'bg-surface-500/15 text-surface-300 border border-surface-500/30',
+  }
+}
+
+// Signed, formatted amount (e.g. "+$100.00" / "-$1,000.00").
+const formatSignedAmount = (amount) => {
+  const n = parseFloat(amount || 0)
+  const sign = n < 0 ? '-' : '+'
+  return `${sign}$${Math.abs(n).toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`
+}
+
 const methodIconBySlug = (slug = '', label = '') => {
   const text = `${slug} ${label}`.toLowerCase()
   if (/bank|wire|transfer|swift/.test(text)) return 'pi-building'
@@ -69,16 +130,20 @@ const openProof = (url) => {
 const refresh = async () => {
   refreshing.value = true
   try {
-    if (typeof store.refreshAccountSummary === 'function') {
-      await store.refreshAccountSummary()
-    }
+    await Promise.all([refreshAccountSummary(), refreshFinancialLogs()])
+  } catch (e) {
+    console.error('Failed to refresh transactions:', e)
   } finally {
     refreshing.value = false
   }
 }
 
 onMounted(() => {
-  if (!deposits.value.length && !withdrawals.value.length) refresh()
+  if (!deposits.value.length && !withdrawals.value.length && !financeLogs.value.length) {
+    refresh()
+  } else if (!financeLogs.value.length) {
+    refreshFinancialLogs()
+  }
 })
 </script>
 
@@ -88,7 +153,9 @@ onMounted(() => {
     <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
       <div>
         <h1 class="text-3xl font-bold text-white">Transactions</h1>
-        <p class="text-sm text-surface-400 mt-1">Your deposit and withdrawal history</p>
+        <p class="text-sm text-surface-400 mt-1">
+          Your deposit, withdrawal and account activity history
+        </p>
       </div>
       <Button
         icon="pi pi-refresh"
@@ -172,6 +239,21 @@ onMounted(() => {
         <i class="pi pi-arrow-up"></i> Withdrawals
         <span class="text-[11px] px-2 py-0.5 rounded-full bg-black/20">{{
           withdrawals.length
+        }}</span>
+      </button>
+      <button
+        type="button"
+        @click="activeTab = 'others'"
+        class="px-4 py-2 rounded-xl font-medium transition-all flex items-center gap-2"
+        :class="
+          activeTab === 'others'
+            ? 'bg-gradient-to-r from-primary-600 to-primary-600 text-on-primary shadow'
+            : 'text-surface-400 hover:text-white hover:bg-surface-700/50'
+        "
+      >
+        <i class="pi pi-list"></i> Others
+        <span class="text-[11px] px-2 py-0.5 rounded-full bg-black/20">{{
+          financeLogs.length
         }}</span>
       </button>
     </div>
@@ -277,7 +359,7 @@ onMounted(() => {
     </section>
 
     <!-- WITHDRAWALS -->
-    <section v-else>
+    <section v-else-if="activeTab === 'withdrawals'">
       <div
         v-if="withdrawals.length === 0"
         class="p-10 rounded-2xl border border-surface-700 bg-surface-800/40 text-center"
@@ -374,6 +456,84 @@ onMounted(() => {
             class="lg:col-span-12 mt-2 px-3 py-2 rounded-lg bg-surface-900/60 border border-surface-700 text-xs text-surface-300"
           >
             <span class="text-surface-500 uppercase tracking-wider mr-2">Note:</span>{{ w.note }}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OTHERS (all finance logs) -->
+    <section v-else-if="activeTab === 'others'">
+      <div
+        v-if="financeLogs.length === 0"
+        class="p-10 rounded-2xl border border-surface-700 bg-surface-800/40 text-center"
+      >
+        <i class="pi pi-inbox text-4xl text-surface-500"></i>
+        <p class="text-surface-400 mt-3">No account activity yet.</p>
+      </div>
+
+      <div v-else class="space-y-3">
+        <!-- Desktop header -->
+        <div
+          class="hidden lg:grid grid-cols-12 gap-4 px-5 py-3 text-xs uppercase tracking-wider text-surface-400 border-b border-surface-700"
+        >
+          <div class="col-span-3">Type</div>
+          <div class="col-span-3">Plan</div>
+          <div class="col-span-2">Amount</div>
+          <div class="col-span-2">Date</div>
+          <div class="col-span-2">Note</div>
+        </div>
+
+        <div
+          v-for="log in financeLogs"
+          :key="log.id"
+          class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 p-4 lg:px-5 lg:py-4 rounded-xl border border-surface-700 bg-surface-800/50 hover:bg-surface-800 transition-colors"
+        >
+          <!-- Type -->
+          <div class="lg:col-span-3 flex items-center gap-3">
+            <div
+              class="w-10 h-10 rounded-lg bg-surface-900 ring-1 ring-surface-700 flex items-center justify-center shrink-0"
+            >
+              <i :class="['pi', typeMeta(log.type).icon, 'text-primary-400']"></i>
+            </div>
+            <span
+              class="text-xs font-semibold py-1 px-3 rounded-full inline-block"
+              :class="typeMeta(log.type).pill"
+            >
+              {{ typeMeta(log.type).label }}
+            </span>
+          </div>
+
+          <!-- Plan -->
+          <div class="lg:col-span-3 flex lg:block items-center justify-between">
+            <span class="lg:hidden text-xs text-surface-400">Plan</span>
+            <span class="text-sm text-white font-medium truncate" :title="log.plan">
+              {{ log.plan || '—' }}
+            </span>
+          </div>
+
+          <!-- Amount -->
+          <div class="lg:col-span-2 flex lg:block items-center justify-between">
+            <span class="lg:hidden text-xs text-surface-400">Amount</span>
+            <span
+              class="text-lg font-bold"
+              :class="parseFloat(log.amount) < 0 ? 'text-red-400' : 'text-green-400'"
+            >
+              {{ formatSignedAmount(log.amount) }}
+            </span>
+          </div>
+
+          <!-- Date -->
+          <div class="lg:col-span-2 flex lg:block items-center justify-between">
+            <span class="lg:hidden text-xs text-surface-400">Date</span>
+            <span class="text-sm text-surface-300">{{ formatDate(log.created_at) }}</span>
+          </div>
+
+          <!-- Note -->
+          <div class="lg:col-span-2 flex lg:block items-center justify-between">
+            <span class="lg:hidden text-xs text-surface-400">Note</span>
+            <span class="text-sm text-surface-300 truncate" :title="log.note">
+              {{ log.note || '—' }}
+            </span>
           </div>
         </div>
       </div>

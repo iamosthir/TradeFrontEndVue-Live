@@ -152,6 +152,26 @@ const marketParam = (market) => {
   return m
 }
 
+// Map a symbol's market to its open/closed status key (mirrors BuySellForm so
+// the home list and the trade page agree). Stock/Commd/Indices → equity.
+const marketStatusKeyFor = (market) => {
+  const m = (market || '').toLowerCase()
+  if (m.includes('crypto')) return 'crypto'
+  if (m.includes('forex')) return 'forex'
+  if (m.includes('cfd')) return 'cfd'
+  if (m.includes('stock') || m.includes('commd') || m.includes('indices')) return 'equity'
+  return null
+}
+
+// When a symbol's market is closed the API feeds 0 prices, so we show a "Market
+// Closed" badge instead of a misleading 0.
+const isSymbolMarketClosed = (symbol) => {
+  const key = marketStatusKeyFor(symbol?.market)
+  if (!key) return false
+  const status = tradeDashboard.marketStatus?.[key]
+  return status ? status !== 'open' : false
+}
+
 // Keep the WebSocket subscribed to exactly the symbols currently shown so their
 // Buy/Sell prices stream live. Re-runs when the market tab or symbol list changes.
 watch(
@@ -287,18 +307,12 @@ const iconFallback = (event, symbol) => {
         </div>
 
         <!-- Quick actions (Deposit stays primary) -->
-        <div class="grid grid-cols-3 gap-2 mb-2">
+        <div class="grid grid-cols-2 gap-2 mb-2">
           <router-link
             :to="{ name: 'user.deposit' }"
             class="flex items-center justify-center py-2.5 rounded-lg text-sm font-semibold bg-primary-600 hover:bg-primary-700 text-on-primary transition-colors"
           >
             {{ t('user.deposit') }}
-          </router-link>
-          <router-link
-            :to="{ name: 'packages' }"
-            class="flex items-center justify-center py-2.5 px-1 rounded-lg text-[13px] font-medium text-center leading-tight bg-surface-800 hover:bg-surface-700 text-surface-200 transition-colors"
-          >
-            {{ t('trade.investmentPlan') }}
           </router-link>
           <router-link
             :to="{ name: 'ai-technology' }"
@@ -417,12 +431,20 @@ const iconFallback = (event, symbol) => {
                 <span class="flex-1 min-w-0 text-start text-sm font-semibold truncate">
                   {{ symbolName(symbol) }}
                 </span>
-                <span class="w-[84px] text-end text-[13px] shrink-0 overflow-hidden">
-                  <LivePriceCell :value="livePriceFor(symbol)?.ap" />
+                <span
+                  v-if="isSymbolMarketClosed(symbol)"
+                  class="shrink-0 inline-flex items-center gap-1 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap"
+                >
+                  <i class="pi pi-lock text-[8px]"></i>{{ t('trade.marketClosed') }}
                 </span>
-                <span class="w-[84px] text-end text-[13px] shrink-0 overflow-hidden">
-                  <LivePriceCell :value="livePriceFor(symbol)?.bp" />
-                </span>
+                <template v-else>
+                  <span class="w-[84px] text-end text-[13px] shrink-0 overflow-hidden">
+                    <LivePriceCell :value="livePriceFor(symbol)?.ap" />
+                  </span>
+                  <span class="w-[84px] text-end text-[13px] shrink-0 overflow-hidden">
+                    <LivePriceCell :value="livePriceFor(symbol)?.bp" />
+                  </span>
+                </template>
               </button>
             </div>
           </template>

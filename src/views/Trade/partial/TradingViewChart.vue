@@ -1,11 +1,17 @@
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useTradeDashboardStore } from '@/stores/tradeDashboard'
+import { useThemeStore } from '@/stores/theme'
 
 const dashboardStore = useTradeDashboardStore()
+const themeStore = useThemeStore()
 const widget = ref(null)
 
 const selectedSymbol = computed(() => dashboardStore.selectedSymbol)
+
+// TradingView is an iframe widget, so CSS can't restyle it — it has to be
+// re-initialized with light/dark colors whenever the color theme flips.
+const isLight = computed(() => !!themeStore.currentTheme.isLight)
 
 const chartSymbol = computed(() => {
   if (!selectedSymbol.value) return 'BTCUSD'
@@ -25,6 +31,21 @@ const initChart = (symbol) => {
   const isMobile = window.innerWidth < 768
   const chartHeight = isMobile ? 450 : 700
 
+  const light = isLight.value
+  const chartColors = light
+    ? {
+        toolbar_bg: '#ffffff',
+        background: '#ffffff',
+        grid: '#e2e8f0',
+        text: '#334155',
+      }
+    : {
+        toolbar_bg: '#374151',
+        background: '#374151',
+        grid: '#4b5563',
+        text: '#d1d5db',
+      }
+
   // eslint-disable-next-line no-undef
   widget.value = new TradingView.widget({
     width: '100%',
@@ -38,13 +59,13 @@ const initChart = (symbol) => {
     allow_symbol_change: true,
     container_id: 'chartContainer',
     details: true,
-    theme: 'dark',
-    toolbar_bg: '#374151',
+    theme: light ? 'light' : 'dark',
+    toolbar_bg: chartColors.toolbar_bg,
     overrides: {
-      'paneProperties.background': '#374151',
-      'paneProperties.vertGridProperties.color': '#4b5563',
-      'paneProperties.horzGridProperties.color': '#4b5563',
-      'scalesProperties.textColor': '#d1d5db',
+      'paneProperties.background': chartColors.background,
+      'paneProperties.vertGridProperties.color': chartColors.grid,
+      'paneProperties.horzGridProperties.color': chartColors.grid,
+      'scalesProperties.textColor': chartColors.text,
     },
   })
 }
@@ -53,6 +74,11 @@ watch(chartSymbol, (newSymbol) => {
   if (newSymbol) {
     initChart(newSymbol)
   }
+})
+
+// Rebuild the chart when the user switches between light and dark themes.
+watch(isLight, () => {
+  initChart(chartSymbol.value)
 })
 
 onMounted(() => {

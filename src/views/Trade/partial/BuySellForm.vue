@@ -354,7 +354,15 @@ const confirmOrder = async () => {
         ></div>
         <div class="relative z-10">
           <span class="block text-xl font-bold mb-1">{{ $t('trade.sell').toUpperCase() }}</span>
-          <span class="block text-base">{{ sellPrice }} {{ quoteCurrency }}</span>
+          <span v-if="marketStatusDisplay.isOpen" class="block text-base">
+            {{ sellPrice }} {{ quoteCurrency }}
+          </span>
+          <span
+            v-else
+            class="inline-flex items-center gap-1 rounded-full bg-red-500 text-white px-2 py-0.5 text-[11px] font-semibold ring-1 ring-red-300/40"
+          >
+            <i class="pi pi-lock text-[9px]"></i>{{ $t('trade.marketClosed') }}
+          </span>
         </div>
       </button>
 
@@ -373,7 +381,15 @@ const confirmOrder = async () => {
         ></div>
         <div class="relative z-10">
           <span class="block text-xl font-bold mb-1">{{ $t('trade.buy').toUpperCase() }}</span>
-          <span class="block text-base">{{ buyPrice }} {{ quoteCurrency }}</span>
+          <span v-if="marketStatusDisplay.isOpen" class="block text-base">
+            {{ buyPrice }} {{ quoteCurrency }}
+          </span>
+          <span
+            v-else
+            class="inline-flex items-center gap-1 rounded-full bg-red-500 text-white px-2 py-0.5 text-[11px] font-semibold ring-1 ring-red-300/40"
+          >
+            <i class="pi pi-lock text-[9px]"></i>{{ $t('trade.marketClosed') }}
+          </span>
         </div>
       </button>
     </div>
