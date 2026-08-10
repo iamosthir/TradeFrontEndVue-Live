@@ -1,11 +1,9 @@
 <script setup>
 import { computed } from 'vue'
 import { useTradeDashboardStore } from '@/stores/tradeDashboard'
-import { useI18n } from 'vue-i18n'
 import moment from 'moment'
 
 const tradeDashboard = useTradeDashboardStore()
-const { t } = useI18n()
 
 const closedOrders = computed(() => tradeDashboard.closedOrders)
 
@@ -32,6 +30,14 @@ const getPLClass = (pl) => {
   if (plValue > 0) return 'text-green-400'
   if (plValue < 0) return 'text-red-400'
   return 'text-surface-400'
+}
+
+// Open/close prices are stored multiplied by the volume (base_amount). Show the
+// ACTUAL per-unit price by dividing the stored value back out.
+const perUnitPrice = (value, order) => {
+  const base = parseFloat(order.base_amount) || 0
+  const total = parseFloat(value) || 0
+  return base > 0 ? total / base : total
 }
 </script>
 
@@ -85,7 +91,7 @@ const getPLClass = (pl) => {
           <span class="text-surface-400 md:hidden mr-2">{{ $t('trade.openPrice') }}:</span>
           <span
             >${{
-              parseFloat(order.buying_price).toLocaleString(undefined, {
+              perUnitPrice(order.buying_price, order).toLocaleString(undefined, {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })
@@ -104,7 +110,7 @@ const getPLClass = (pl) => {
           <span class="text-surface-400 md:hidden mr-2">{{ $t('trade.closePrice') }}:</span>
           <span
             >${{
-              parseFloat(order.closed_amount).toLocaleString(undefined, {
+              perUnitPrice(order.closed_amount, order).toLocaleString(undefined, {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })

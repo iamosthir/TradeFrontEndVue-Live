@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
 import { useAuthStore } from '@/stores/auth'
+import { getAuthenticatedLandingRoute } from '@/utils/authenticatedLandingRoute'
 
 const router = useRouter()
 const route = useRoute()
@@ -58,7 +59,7 @@ const validateToken = async () => {
 
       // Use full page redirect instead of router.push to ensure everything is fresh
       setTimeout(() => {
-        window.location.href = '/live-trade'
+        window.location.href = router.resolve(getAuthenticatedLandingRoute()).href
       }, 1000)
     } else {
       errorMessage.value = 'Token is not valid'

@@ -13,6 +13,7 @@ import Calendar from 'primevue/calendar'
 import CountryCodes from '@/data/CountryCodes.json'
 import { useSiteSettingsStore } from '@/stores/siteSettings'
 import { useBrandLogo } from '@/composables/useBrandLogo'
+import { getAuthenticatedLandingRoute } from '@/utils/authenticatedLandingRoute'
 // --- State ---
 const router = useRouter()
 const route = useRoute()
@@ -123,8 +124,7 @@ const handleLogin = async () => {
         life: 10000,
       })
 
-      // Navigate to live trade
-      router.push({ name: 'live.trade' })
+      router.push(getAuthenticatedLandingRoute())
     } else {
       toast.add({
         severity: 'error',
@@ -210,8 +210,7 @@ const handleRegister = async () => {
         life: 10000,
       })
 
-      // Navigate to live trade
-      router.push({ name: 'live.trade' })
+      router.push(getAuthenticatedLandingRoute())
     } else {
       toast.add({
         severity: 'error',

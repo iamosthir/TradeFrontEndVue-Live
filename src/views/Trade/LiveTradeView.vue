@@ -47,14 +47,19 @@ const statsCards = computed(() => {
 
   return [
     {
+      // Balance = withdrawable (excludes non-withdrawable bonus/loan). Equity
+      // below keeps the full total.
       name: t('trade.balance'),
-      price: `$${userData.user_balance.toFixed(2)}`,
+      price: `$${Number(userData.withdrawable_balance ?? userData.user_balance ?? 0).toFixed(2)}`,
       gradient: 'from-primary-500 to-primary-600',
       icon: 'pi pi-wallet',
     },
     {
       name: t('trade.equity'),
-      price: `$${(userData.user_balance + closedPL).toFixed(2)}`,
+      // Equity = balance + unrealised P/L of open trades. Realised P/L is
+      // already credited to the balance when a trade closes, so adding
+      // closedPL here would count every closed trade twice.
+      price: `$${(Number(userData.user_balance || 0) + Number(activePL || 0)).toFixed(2)}`,
       gradient: 'from-yellow-500 to-orange-500',
       icon: 'pi pi-chart-bar',
     },
@@ -104,7 +109,13 @@ const toggleBalances = () => {
   localStorage.setItem('hideWalletBalances', hideBalances.value ? '1' : '0')
 }
 
-const balance = computed(() => parseFloat(dashboardStore.userData.user_balance) || 0)
+// Displayed "Balance" is the withdrawable amount (excludes bonus/loan).
+const balance = computed(
+  () =>
+    parseFloat(
+      dashboardStore.userData.withdrawable_balance ?? dashboardStore.userData.user_balance,
+    ) || 0,
+)
 const freeMargin = computed(() => parseFloat(dashboardStore.userData.free_margin) || 0)
 const usedMargin = computed(() => parseFloat(dashboardStore.userData.used_margin) || 0)
 

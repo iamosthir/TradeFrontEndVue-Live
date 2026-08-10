@@ -5,8 +5,10 @@ import InputNumber from 'primevue/inputnumber'
 import InputText from 'primevue/inputtext'
 import Dialog from 'primevue/dialog'
 import { useToast } from 'primevue/usetoast'
+import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 
+const { t } = useI18n()
 const toast = useToast()
 const authStore = useAuthStore()
 
@@ -56,9 +58,14 @@ const resolveIconClass = (method) => {
   return cls
 }
 
-// account_bal is the single balance column used platform-wide — withdrawals
-// are always requested against (and deducted from) this balance.
-const availableBalance = computed(() => parseFloat(authStore.user?.account_bal || 0))
+// Only the withdrawable portion can be withdrawn: the full account_bal minus the
+// locked (non-withdrawable) bonus/loan funds. The deduction still comes off
+// account_bal server-side; this is the amount the user is allowed to request.
+const availableBalance = computed(() => {
+  const total = parseFloat(authStore.user?.account_bal || 0) || 0
+  const locked = parseFloat(authStore.user?.locked_balance || 0) || 0
+  return Math.max(0, total - locked)
+})
 
 const fetchMethods = async () => {
   methodsLoading.value = true
@@ -74,8 +81,8 @@ const fetchMethods = async () => {
     console.error('Error fetching withdrawal methods:', e)
     toast.add({
       severity: 'error',
-      summary: 'Error',
-      detail: 'Failed to load withdrawal methods',
+      summary: t('userWithdraw.error'),
+      detail: t('userWithdraw.failedToLoadMethods'),
       life: 3000,
     })
   } finally {
@@ -111,8 +118,8 @@ const goToNext = () => {
   if (!selectedMethod.value) {
     toast.add({
       severity: 'warn',
-      summary: 'Select a method',
-      detail: 'Please choose a withdrawal method to continue',
+      summary: t('userWithdraw.selectMethodTitle'),
+      detail: t('userWithdraw.selectMethodDetail'),
       life: 3000,
     })
     return
@@ -151,7 +158,7 @@ const validateDetails = () => {
     if (f.required) {
       const v = detailsValues.value[f.key]
       if (v === null || v === undefined || String(v).trim() === '') {
-        errors[f.key] = `${f.label} is required`
+        errors[f.key] = t('userWithdraw.fieldRequired', { field: f.label })
       }
     }
   })
@@ -171,8 +178,8 @@ const saveDetails = async () => {
     if (data.success) {
       toast.add({
         severity: 'success',
-        summary: 'Saved',
-        detail: data.message || 'Payment details saved',
+        summary: t('userWithdraw.saved'),
+        detail: data.message || t('userWithdraw.detailsSaved'),
         life: 3000,
       })
 
@@ -199,13 +206,13 @@ const saveDetails = async () => {
     } else {
       if (data.missing_fields?.length) {
         const errs = {}
-        data.missing_fields.forEach((k) => (errs[k] = 'Required'))
+        data.missing_fields.forEach((k) => (errs[k] = t('userWithdraw.required')))
         detailsErrors.value = errs
       }
       toast.add({
         severity: 'error',
-        summary: 'Error',
-        detail: data.message || 'Failed to save details',
+        summary: t('userWithdraw.error'),
+        detail: data.message || t('userWithdraw.failedToSaveDetails'),
         life: 4000,
       })
     }
@@ -213,7 +220,7 @@ const saveDetails = async () => {
     const data = e.response?.data
     if (data?.missing_fields?.length) {
       const errs = {}
-      data.missing_fields.forEach((k) => (errs[k] = 'Required'))
+      data.missing_fields.forEach((k) => (errs[k] = t('userWithdraw.required')))
       detailsErrors.value = errs
     } else if (data?.errors) {
       const errs = {}
@@ -222,8 +229,8 @@ const saveDetails = async () => {
     }
     toast.add({
       severity: 'error',
-      summary: 'Error',
-      detail: data?.message || 'Failed to save details',
+      summary: t('userWithdraw.error'),
+      detail: data?.message || t('userWithdraw.failedToSaveDetails'),
       life: 4000,
     })
   } finally {
@@ -257,8 +264,8 @@ const submitWithdraw = async () => {
   if (!canSubmit.value) {
     toast.add({
       severity: 'warn',
-      summary: 'Missing information',
-      detail: 'Please enter an amount',
+      summary: t('userWithdraw.missingInfo'),
+      detail: t('userWithdraw.enterAmount'),
       life: 3000,
     })
     return
@@ -267,8 +274,11 @@ const submitWithdraw = async () => {
   if (totalDeduct.value > availableBalance.value) {
     toast.add({
       severity: 'error',
-      summary: 'Insufficient balance',
-      detail: `You need $${totalDeduct.value.toFixed(2)} but balance is $${availableBalance.value.toFixed(2)}`,
+      summary: t('userWithdraw.insufficientBalance'),
+      detail: t('userWithdraw.insufficientDetail', {
+        need: totalDeduct.value.toFixed(2),
+        balance: availableBalance.value.toFixed(2),
+      }),
       life: 4000,
     })
     return
@@ -285,8 +295,8 @@ const submitWithdraw = async () => {
     if (data.success) {
       toast.add({
         severity: 'success',
-        summary: 'Success',
-        detail: data.message || 'Withdrawal request submitted',
+        summary: t('userWithdraw.success'),
+        detail: data.message || t('userWithdraw.submitSuccess'),
         life: 5000,
       })
       withdrawForm.value = { amount: null }
@@ -299,8 +309,8 @@ const submitWithdraw = async () => {
     } else {
       toast.add({
         severity: 'error',
-        summary: 'Error',
-        detail: data.message || 'Failed to submit withdrawal',
+        summary: t('userWithdraw.error'),
+        detail: data.message || t('userWithdraw.failedToSubmit'),
         life: 4000,
       })
     }
@@ -315,22 +325,22 @@ const submitWithdraw = async () => {
       }
       toast.add({
         severity: 'warn',
-        summary: 'Action required',
+        summary: t('userWithdraw.actionRequired'),
         detail: data.message,
         life: 4000,
       })
     } else if (data?.message) {
       toast.add({
         severity: 'error',
-        summary: 'Error',
+        summary: t('userWithdraw.error'),
         detail: data.message,
         life: 4000,
       })
     } else {
       toast.add({
         severity: 'error',
-        summary: 'Error',
-        detail: 'Error submitting withdrawal',
+        summary: t('userWithdraw.error'),
+        detail: t('userWithdraw.errorSubmitting'),
         life: 4000,
       })
     }
@@ -345,9 +355,9 @@ const submitWithdraw = async () => {
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
       <div>
-        <h1 class="text-3xl font-bold text-white">Withdraw Funds</h1>
+        <h1 class="text-3xl font-bold text-white">{{ t('userWithdraw.title') }}</h1>
         <p class="text-sm text-surface-400 mt-1">
-          Move funds out of your trading account in just a few steps
+          {{ t('userWithdraw.subtitle') }}
         </p>
       </div>
 
@@ -362,7 +372,7 @@ const submitWithdraw = async () => {
             :class="step === 1 ? 'bg-primary-500 text-on-primary' : 'bg-surface-600 text-surface-300'"
           >1</span>
           <span class="text-sm" :class="step === 1 ? 'text-white font-medium' : 'text-surface-400'">
-            Method
+            {{ t('userWithdraw.stepMethod') }}
           </span>
         </div>
         <i class="pi pi-angle-right text-surface-500"></i>
@@ -375,7 +385,7 @@ const submitWithdraw = async () => {
             :class="step === 2 ? 'bg-primary-500 text-on-primary' : 'bg-surface-600 text-surface-300'"
           >2</span>
           <span class="text-sm" :class="step === 2 ? 'text-white font-medium' : 'text-surface-400'">
-            Details
+            {{ t('userWithdraw.stepDetails') }}
           </span>
         </div>
       </div>
@@ -388,7 +398,7 @@ const submitWithdraw = async () => {
       <div class="absolute -end-10 -top-10 w-40 h-40 rounded-full bg-primary-500/10 blur-3xl"></div>
       <div class="flex items-center justify-between relative">
         <div>
-          <p class="text-sm text-surface-300 mb-1">Available Balance</p>
+          <p class="text-sm text-surface-300 mb-1">{{ t('userWithdraw.availableBalance') }}</p>
           <p class="text-3xl sm:text-4xl font-bold text-white">${{ availableBalance.toFixed(2) }}</p>
         </div>
         <i class="pi pi-wallet text-5xl text-primary-300/40"></i>
@@ -398,9 +408,9 @@ const submitWithdraw = async () => {
     <!-- STEP 1: Methods -->
     <section v-if="step === 1" id="methods-section">
       <div class="mb-4 flex items-center justify-between">
-        <h2 class="text-xl font-semibold text-white">Select a Withdrawal Method</h2>
+        <h2 class="text-xl font-semibold text-white">{{ t('userWithdraw.selectMethod') }}</h2>
         <span v-if="methods.length" class="text-xs text-surface-400">
-          {{ methods.length }} method{{ methods.length === 1 ? '' : 's' }} available
+          {{ t('userWithdraw.methodsAvailable', { count: methods.length }) }}
         </span>
       </div>
 
@@ -417,7 +427,7 @@ const submitWithdraw = async () => {
         class="p-8 bg-yellow-900/20 border border-yellow-500/40 rounded-xl text-center"
       >
         <i class="pi pi-exclamation-triangle text-yellow-400 text-3xl"></i>
-        <p class="text-yellow-200 mt-3">No withdrawal methods are currently available.</p>
+        <p class="text-yellow-200 mt-3">{{ t('userWithdraw.noMethods') }}</p>
       </div>
 
       <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -461,18 +471,18 @@ const submitWithdraw = async () => {
               v-if="method.is_filled"
               class="inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-md bg-green-500/15 text-green-300 border border-green-500/30"
             >
-              <i class="pi pi-check-circle text-[10px]"></i> Ready
+              <i class="pi pi-check-circle text-[10px]"></i> {{ t('userWithdraw.ready') }}
             </span>
             <span
               v-else
               class="inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30"
             >
-              <i class="pi pi-exclamation-circle text-[10px]"></i> Complete details
+              <i class="pi pi-exclamation-circle text-[10px]"></i> {{ t('userWithdraw.completeDetails') }}
             </span>
             <span
               class="inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-md bg-surface-900/60 text-surface-300 border border-surface-700"
             >
-              Fee:
+              {{ t('userWithdraw.fee') }}
               {{
                 withdrawalFee.fee_type === 'percentage'
                   ? `${withdrawalFee.fee_value}%`
@@ -485,12 +495,12 @@ const submitWithdraw = async () => {
             v-if="!method.is_filled"
             class="mt-4 pt-3 border-t border-surface-700/60 flex items-center justify-between"
           >
-            <span class="text-xs text-surface-400">Setup required</span>
+            <span class="text-xs text-surface-400">{{ t('userWithdraw.setupRequired') }}</span>
             <span
               class="text-xs text-primary-300 font-medium inline-flex items-center gap-1"
               @click.stop="openDetailsDialog(method)"
             >
-              Fill now <i class="pi pi-arrow-right text-[10px]"></i>
+              {{ t('userWithdraw.fillNow') }} <i class="pi pi-arrow-right text-[10px]"></i>
             </span>
           </div>
         </button>
@@ -498,7 +508,7 @@ const submitWithdraw = async () => {
 
       <div class="mt-8 flex justify-end">
         <Button
-          label="Next"
+          :label="t('userWithdraw.next')"
           icon="pi pi-arrow-right"
           iconPos="right"
           :disabled="!selectedMethod"
@@ -548,13 +558,13 @@ const submitWithdraw = async () => {
               </div>
               <div class="flex items-center gap-2">
                 <Button
-                  label="Edit details"
+                  :label="t('userWithdraw.editDetails')"
                   icon="pi pi-pencil"
                   @click="openDetailsDialog(selectedMethod)"
                   class="p-button-text p-button-sm text-surface-300 hover:text-white"
                 />
                 <Button
-                  label="Change"
+                  :label="t('userWithdraw.change')"
                   icon="pi pi-arrow-left"
                   @click="goBack"
                   class="p-button-text p-button-sm text-surface-300 hover:text-white"
@@ -566,11 +576,11 @@ const submitWithdraw = async () => {
               class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm"
             >
               <div class="p-3 bg-surface-900/60 rounded-lg border border-surface-700/70">
-                <div class="text-[11px] uppercase tracking-wider text-surface-400">Fee type</div>
+                <div class="text-[11px] uppercase tracking-wider text-surface-400">{{ t('userWithdraw.feeType') }}</div>
                 <div class="mt-1 text-white font-semibold capitalize">{{ withdrawalFee.fee_type }}</div>
               </div>
               <div class="p-3 bg-surface-900/60 rounded-lg border border-surface-700/70">
-                <div class="text-[11px] uppercase tracking-wider text-surface-400">Fee value</div>
+                <div class="text-[11px] uppercase tracking-wider text-surface-400">{{ t('userWithdraw.feeValue') }}</div>
                 <div class="mt-1 text-white font-semibold">
                   {{
                     withdrawalFee.fee_type === 'percentage'
@@ -580,9 +590,9 @@ const submitWithdraw = async () => {
                 </div>
               </div>
               <div class="p-3 bg-surface-900/60 rounded-lg border border-surface-700/70">
-                <div class="text-[11px] uppercase tracking-wider text-surface-400">Status</div>
+                <div class="text-[11px] uppercase tracking-wider text-surface-400">{{ t('userWithdraw.status') }}</div>
                 <div class="mt-1 font-semibold" :class="selectedMethod.is_filled ? 'text-green-400' : 'text-amber-400'">
-                  {{ selectedMethod.is_filled ? 'Ready' : 'Details needed' }}
+                  {{ selectedMethod.is_filled ? t('userWithdraw.ready') : t('userWithdraw.detailsNeeded') }}
                 </div>
               </div>
             </div>
@@ -604,7 +614,7 @@ const submitWithdraw = async () => {
                 <div class="mt-1 font-mono text-sm break-all"
                   :class="selectedMethod.details?.[field.key] ? 'text-white' : 'text-surface-500 italic font-sans'"
                 >
-                  {{ selectedMethod.details?.[field.key] || 'Not provided' }}
+                  {{ selectedMethod.details?.[field.key] || t('userWithdraw.notProvided') }}
                 </div>
               </div>
             </div>
@@ -614,8 +624,7 @@ const submitWithdraw = async () => {
             >
               <i class="pi pi-info-circle text-yellow-400 mt-0.5"></i>
               <p class="text-xs text-yellow-200">
-                Funds will be sent to the details above. Make sure they are accurate — withdrawals
-                cannot be reversed once approved.
+                {{ t('userWithdraw.warning') }}
               </p>
             </div>
           </div>
@@ -626,27 +635,27 @@ const submitWithdraw = async () => {
       <div class="rounded-2xl border border-surface-700 bg-surface-800/60 p-6 sm:p-8">
         <h3 class="text-lg font-semibold text-white mb-5 flex items-center gap-2">
           <i class="pi pi-send text-primary-400"></i>
-          Withdrawal Request
+          {{ t('userWithdraw.requestHeading') }}
         </h3>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div class="md:col-span-2">
             <label class="text-sm font-medium mb-2 block text-surface-300">
-              Amount <span class="text-red-400">*</span>
+              {{ t('userWithdraw.amountLabel') }} <span class="text-red-400">*</span>
             </label>
             <InputNumber
               v-model="withdrawForm.amount"
               mode="currency"
               currency="USD"
               :min="0"
-              placeholder="Enter amount to withdraw"
+              :placeholder="t('userWithdraw.amountPlaceholder')"
               class="w-full"
               :pt="{
                 input: { class: 'bg-surface-900 border-surface-600 text-white w-full text-lg font-semibold' },
               }"
             />
             <p class="text-xs text-surface-400 mt-2">
-              Available: <span class="text-white font-medium">${{ availableBalance.toFixed(2) }}</span>
+              {{ t('userWithdraw.availableLabel') }} <span class="text-white font-medium">${{ availableBalance.toFixed(2) }}</span>
             </p>
           </div>
 
@@ -657,27 +666,27 @@ const submitWithdraw = async () => {
           v-if="withdrawForm.amount"
           class="mt-6 p-4 rounded-xl bg-gradient-to-r from-primary-900/20 to-primary-900/20 border border-primary-500/30"
         >
-          <p class="font-semibold text-primary-200 mb-3">Transaction Summary</p>
+          <p class="font-semibold text-primary-200 mb-3">{{ t('userWithdraw.transactionSummary') }}</p>
           <div class="space-y-2 text-sm">
             <div class="flex justify-between">
-              <span class="text-surface-300">Withdrawal amount</span>
+              <span class="text-surface-300">{{ t('userWithdraw.withdrawalAmount') }}</span>
               <span class="font-semibold text-white">${{ parseFloat(withdrawForm.amount).toFixed(2) }}</span>
             </div>
             <div class="flex justify-between">
               <span class="text-surface-300">
-                Fee
+                {{ t('userWithdraw.feeLabel') }}
                 <span class="text-xs text-surface-500">
                   ({{
                     withdrawalFee.fee_type === 'percentage'
                       ? `${withdrawalFee.fee_value}%`
-                      : 'fixed'
+                      : t('userWithdraw.fixed')
                   }})
                 </span>
               </span>
               <span class="font-semibold text-red-400">+ ${{ calculatedFee.toFixed(2) }}</span>
             </div>
             <div class="flex justify-between pt-2 border-t border-surface-700">
-              <span class="text-surface-200 font-medium">Total deducted</span>
+              <span class="text-surface-200 font-medium">{{ t('userWithdraw.totalDeducted') }}</span>
               <span class="font-bold text-orange-400 text-lg">${{ totalDeduct.toFixed(2) }}</span>
             </div>
             <div
@@ -685,20 +694,20 @@ const submitWithdraw = async () => {
               class="mt-2 p-2 rounded bg-red-900/30 border border-red-500/40 text-xs text-red-200 flex items-center gap-2"
             >
               <i class="pi pi-times-circle"></i>
-              Total exceeds your available balance.
+              {{ t('userWithdraw.exceedsBalance') }}
             </div>
           </div>
         </div>
 
         <div class="mt-8 flex flex-col-reverse sm:flex-row sm:justify-between gap-3">
           <Button
-            label="Back"
+            :label="t('userWithdraw.back')"
             icon="pi pi-arrow-left"
             @click="goBack"
             class="p-button-outlined text-surface-300 border-surface-600"
           />
           <Button
-            label="Submit Withdrawal"
+            :label="t('userWithdraw.submit')"
             icon="pi pi-check-circle"
             iconPos="right"
             :loading="submitting"
@@ -721,7 +730,11 @@ const submitWithdraw = async () => {
       modal
       :draggable="false"
       :closable="!savingDetails"
-      :header="detailsTarget ? `${detailsTarget.name} — Payment Details` : 'Payment Details'"
+      :header="
+        detailsTarget
+          ? t('userWithdraw.paymentDetailsHeader', { name: detailsTarget.name })
+          : t('userWithdraw.paymentDetails')
+      "
       :style="{ width: '32rem' }"
       :pt="{
         root: { class: 'bg-surface-900' },
@@ -731,7 +744,7 @@ const submitWithdraw = async () => {
     >
       <div v-if="detailsTarget" class="space-y-4">
         <p class="text-sm text-surface-400">
-          Provide the details below so we know where to send your funds.
+          {{ t('userWithdraw.dialogHint') }}
         </p>
 
         <div v-for="field in detailsTarget.fields || []" :key="field.key">
@@ -753,13 +766,13 @@ const submitWithdraw = async () => {
       <template #footer>
         <div class="flex justify-end gap-2">
           <Button
-            label="Cancel"
+            :label="t('userWithdraw.cancel')"
             @click="detailsDialog = false"
             class="p-button-text text-surface-300"
             :disabled="savingDetails"
           />
           <Button
-            label="Save details"
+            :label="t('userWithdraw.saveDetails')"
             icon="pi pi-check"
             :loading="savingDetails"
             @click="saveDetails"

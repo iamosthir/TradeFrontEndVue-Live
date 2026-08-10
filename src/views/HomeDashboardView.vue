@@ -49,14 +49,24 @@ const accountVerify = computed(() => authStore.user?.account_verify)
 const isVerified = computed(() => accountVerify.value === 'Verified')
 const isUnderReview = computed(() => accountVerify.value === 'Under Review')
 
-const balance = computed(() => parseFloat(tradeDashboard.userData.user_balance) || 0)
-const closedPL = computed(() => parseFloat(tradeDashboard.userData.closed_pl) || 0)
-// Same formula as the Live Trade stats cards and WalletView
-const equity = computed(() => balance.value + closedPL.value)
+// "Balance" = withdrawable (excludes non-withdrawable bonus/loan).
+const balance = computed(
+  () =>
+    parseFloat(
+      tradeDashboard.userData.withdrawable_balance ?? tradeDashboard.userData.user_balance,
+    ) || 0,
+)
+// Full account total — drives Equity and the P/L percentage.
+const totalBalance = computed(() => parseFloat(tradeDashboard.userData.user_balance) || 0)
+// Same formula as the Live Trade stats cards and WalletView.
+// Equity = balance + unrealised P/L of open trades. Realised P/L is already
+// credited to the balance when a trade closes, so adding closed_pl here would
+// count every closed trade twice.
+const equity = computed(() => totalBalance.value + (Number(totalActivePL.value) || 0))
 
 const activePLPercent = computed(() => {
-  if (balance.value <= 0) return null
-  return ((totalActivePL.value / balance.value) * 100).toFixed(2)
+  if (totalBalance.value <= 0) return null
+  return ((totalActivePL.value / totalBalance.value) * 100).toFixed(2)
 })
 
 const formatMoney = (value) => {

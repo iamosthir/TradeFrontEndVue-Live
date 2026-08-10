@@ -4,8 +4,12 @@ import { updateSubscriptions } from '@/utils/symbolPriceWebSocket'
 
 export const useTradeDashboardStore = defineStore('tradeDashboard', () => {
   // User data from /user-data
+  // user_balance = full account balance (drives equity + trading margin);
+  // withdrawable_balance = user_balance minus locked (non-withdrawable bonus/loan).
   const userData = ref({
     user_balance: 0,
+    locked_balance: 0,
+    withdrawable_balance: 0,
     used_margin: 0,
     free_margin: 0,
     closed_pl: 0,
@@ -153,6 +157,8 @@ export const useTradeDashboardStore = defineStore('tradeDashboard', () => {
   const resetStore = () => {
     userData.value = {
       user_balance: 0,
+      locked_balance: 0,
+      withdrawable_balance: 0,
       used_margin: 0,
       free_margin: 0,
       closed_pl: 0,

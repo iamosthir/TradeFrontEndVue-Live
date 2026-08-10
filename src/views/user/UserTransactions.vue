@@ -20,9 +20,7 @@ const withdrawals = computed(() => store.accountSummary?.withdrawals || [])
 // "Others" tab — the full /financial-logs feed (deposits, AI invest/profit, etc.),
 // newest first.
 const financeLogs = computed(() =>
-  [...(store.financialLogs || [])].sort(
-    (a, b) => new Date(b.created_at) - new Date(a.created_at),
-  ),
+  [...(store.financialLogs || [])].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)),
 )
 
 const totalDeposited = computed(() =>
@@ -90,9 +88,7 @@ const typeMeta = (type) => {
     },
   }
   if (map[key]) return map[key]
-  const label = key
-    ? key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-    : 'Other'
+  const label = key ? key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : 'Other'
   return {
     label,
     icon: 'pi-bolt',
@@ -175,9 +171,16 @@ onMounted(() => {
           <i class="pi pi-arrow-down text-green-400"></i> Deposited
         </div>
         <p class="mt-2 text-xl sm:text-2xl font-bold text-white">
-          ${{ totalDeposited.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
+          ${{
+            totalDeposited.toLocaleString(undefined, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })
+          }}
         </p>
-        <p class="text-[11px] text-surface-500 mt-1">{{ deposits.length }} record{{ deposits.length === 1 ? '' : 's' }}</p>
+        <p class="text-[11px] text-surface-500 mt-1">
+          {{ deposits.length }} record{{ deposits.length === 1 ? '' : 's' }}
+        </p>
       </div>
 
       <div
@@ -187,9 +190,16 @@ onMounted(() => {
           <i class="pi pi-arrow-up text-red-400"></i> Withdrawn
         </div>
         <p class="mt-2 text-xl sm:text-2xl font-bold text-white">
-          ${{ totalWithdrawn.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
+          ${{
+            totalWithdrawn.toLocaleString(undefined, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })
+          }}
         </p>
-        <p class="text-[11px] text-surface-500 mt-1">{{ withdrawals.length }} record{{ withdrawals.length === 1 ? '' : 's' }}</p>
+        <p class="text-[11px] text-surface-500 mt-1">
+          {{ withdrawals.length }} record{{ withdrawals.length === 1 ? '' : 's' }}
+        </p>
       </div>
 
       <div
@@ -212,49 +222,59 @@ onMounted(() => {
     </div>
 
     <!-- Tabs -->
-    <div class="rounded-2xl border border-surface-700 bg-surface-800/50 p-2 mb-6 inline-flex">
+    <div
+      class="rounded-2xl border border-surface-700 bg-surface-800/50 p-1.5 sm:p-2 mb-6 flex w-full gap-1 sm:w-auto sm:inline-flex sm:gap-0"
+    >
       <button
         type="button"
         @click="activeTab = 'deposits'"
-        class="px-4 py-2 rounded-xl font-medium transition-all flex items-center gap-2"
+        class="flex-1 sm:flex-none min-w-0 px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-base font-medium transition-all flex items-center justify-center gap-1 sm:gap-2"
         :class="
           activeTab === 'deposits'
             ? 'bg-gradient-to-r from-primary-600 to-primary-600 text-on-primary shadow'
             : 'text-surface-400 hover:text-white hover:bg-surface-700/50'
         "
       >
-        <i class="pi pi-arrow-down"></i> Deposits
-        <span class="text-[11px] px-2 py-0.5 rounded-full bg-black/20">{{ deposits.length }}</span>
+        <i class="pi pi-arrow-down hidden sm:inline-block"></i>
+        <span class="truncate">Deposits</span>
+        <span
+          class="shrink-0 text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full bg-black/20"
+          >{{ deposits.length }}</span
+        >
       </button>
       <button
         type="button"
         @click="activeTab = 'withdrawals'"
-        class="px-4 py-2 rounded-xl font-medium transition-all flex items-center gap-2"
+        class="flex-1 sm:flex-none min-w-0 px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-base font-medium transition-all flex items-center justify-center gap-1 sm:gap-2"
         :class="
           activeTab === 'withdrawals'
             ? 'bg-gradient-to-r from-primary-600 to-primary-600 text-on-primary shadow'
             : 'text-surface-400 hover:text-white hover:bg-surface-700/50'
         "
       >
-        <i class="pi pi-arrow-up"></i> Withdrawals
-        <span class="text-[11px] px-2 py-0.5 rounded-full bg-black/20">{{
-          withdrawals.length
-        }}</span>
+        <i class="pi pi-arrow-up hidden sm:inline-block"></i>
+        <span class="truncate">Withdrawals</span>
+        <span
+          class="shrink-0 text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full bg-black/20"
+          >{{ withdrawals.length }}</span
+        >
       </button>
       <button
         type="button"
         @click="activeTab = 'others'"
-        class="px-4 py-2 rounded-xl font-medium transition-all flex items-center gap-2"
+        class="flex-1 sm:flex-none min-w-0 px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-base font-medium transition-all flex items-center justify-center gap-1 sm:gap-2"
         :class="
           activeTab === 'others'
             ? 'bg-gradient-to-r from-primary-600 to-primary-600 text-on-primary shadow'
             : 'text-surface-400 hover:text-white hover:bg-surface-700/50'
         "
       >
-        <i class="pi pi-list"></i> Others
-        <span class="text-[11px] px-2 py-0.5 rounded-full bg-black/20">{{
-          financeLogs.length
-        }}</span>
+        <i class="pi pi-list hidden sm:inline-block"></i>
+        <span class="truncate">Others</span>
+        <span
+          class="shrink-0 text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full bg-black/20"
+          >{{ financeLogs.length }}</span
+        >
       </button>
     </div>
 
@@ -429,7 +449,9 @@ onMounted(() => {
           <div class="lg:col-span-2 flex lg:block items-center justify-between">
             <span class="lg:hidden text-xs text-surface-400">Total Deducted</span>
             <span class="text-sm font-semibold text-white">
-              ${{ parseFloat(w.to_deduct || 0).toLocaleString(undefined, { minimumFractionDigits: 2 }) }}
+              ${{
+                parseFloat(w.to_deduct || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })
+              }}
             </span>
           </div>
 

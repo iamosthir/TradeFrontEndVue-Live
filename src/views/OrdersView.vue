@@ -60,6 +60,15 @@ const formatPrice = (value) => {
   return num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
+// Open/close prices are stored multiplied by the volume (base_amount). Divide it
+// back out so the displayed price is the ACTUAL per-unit price (like the API /
+// live current price). Pending orders have buying_price 0, so this is a no-op there.
+const perUnitPrice = (value, order) => {
+  const base = parseFloat(order.base_amount) || 0
+  const total = parseFloat(value) || 0
+  return base > 0 ? total / base : total
+}
+
 const getPLClass = (pl) => {
   const plValue = parseFloat(pl)
   if (plValue > 0) return 'text-green-400'
@@ -328,7 +337,7 @@ onUnmounted(() => {
               <div>
                 <div class="text-[10px] text-surface-500 mb-0.5">{{ t('trade.openPrice') }}</div>
                 <div class="text-surface-200 font-medium">
-                  ${{ formatPrice(order.buying_price) }}
+                  ${{ formatPrice(perUnitPrice(order.buying_price, order)) }}
                 </div>
               </div>
               <div>
@@ -404,7 +413,7 @@ onUnmounted(() => {
               <div>
                 <div class="text-[10px] text-surface-500 mb-0.5">{{ t('trade.openPrice') }}</div>
                 <div class="text-surface-200 font-medium">
-                  ${{ formatPrice(order.buying_price) }}
+                  ${{ formatPrice(perUnitPrice(order.buying_price, order)) }}
                 </div>
               </div>
               <div>
@@ -466,13 +475,13 @@ onUnmounted(() => {
               <div>
                 <div class="text-[10px] text-surface-500 mb-0.5">{{ t('trade.openPrice') }}</div>
                 <div class="text-surface-200 font-medium">
-                  ${{ formatPrice(order.buying_price) }}
+                  ${{ formatPrice(perUnitPrice(order.buying_price, order)) }}
                 </div>
               </div>
               <div>
                 <div class="text-[10px] text-surface-500 mb-0.5">{{ t('trade.closePrice') }}</div>
                 <div class="text-surface-200 font-medium">
-                  ${{ formatPrice(order.closed_amount) }}
+                  ${{ formatPrice(perUnitPrice(order.closed_amount, order)) }}
                 </div>
               </div>
               <div>

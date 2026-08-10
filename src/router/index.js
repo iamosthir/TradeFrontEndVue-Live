@@ -27,6 +27,7 @@ import UserAiPlans from '../views/user/UserAiPlans.vue'
 import UserVerificationDocuments from '../views/user/UserVerificationDocuments.vue'
 import { useAuthStore } from '@/stores/auth'
 import SubTradeView from '@/views/SubTradeView.vue'
+import { getAuthenticatedLandingRoute } from '@/utils/authenticatedLandingRoute'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -235,8 +236,8 @@ router.beforeEach((to, from, next) => {
   }
 
   if (to.meta.requiresGuest && isAuthenticated) {
-    console.log('Route requires guest but user is authenticated, redirecting to live.trade')
-    return next({ name: 'live.trade' })
+    console.log('Route requires guest but user is authenticated, redirecting to landing page')
+    return next(getAuthenticatedLandingRoute())
   }
 
   if (isUserLoggedIn()) {

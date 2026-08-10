@@ -101,10 +101,9 @@ onMounted(() => {
         <div class="flex items-start">
           <i class="pi pi-info-circle text-primary-400 mr-3 mt-1"></i>
           <div class="text-sm text-surface-300">
-            <p class="font-medium">Profile Information</p>
+            <p class="font-medium">{{ $t('userSettings.profileInformation') }}</p>
             <p class="text-surface-400">
-              Your profile information is read-only. If you need to make changes, please contact
-              support.
+              {{ $t('userSettings.readOnlyNote') }}
             </p>
           </div>
         </div>
@@ -120,7 +119,7 @@ onMounted(() => {
             id="first-name"
             v-model="profile.firstName"
             class="bg-surface-800 border-surface-600 text-white"
-            placeholder="Enter first name"
+            :placeholder="$t('userSettings.enterFirstName')"
             readonly
           />
         </div>
@@ -134,7 +133,7 @@ onMounted(() => {
             id="last-name"
             v-model="profile.lastName"
             class="bg-surface-800 border-surface-600 text-white"
-            placeholder="Enter last name"
+            :placeholder="$t('userSettings.enterLastName')"
             readonly
           />
         </div>
@@ -149,7 +148,7 @@ onMounted(() => {
             v-model="profile.email"
             type="email"
             class="bg-surface-800 border-surface-600 text-white"
-            placeholder="Enter email address"
+            :placeholder="$t('userSettings.enterEmailAddress')"
             readonly
           />
         </div>
@@ -163,7 +162,7 @@ onMounted(() => {
             id="phone"
             v-model="profile.phone"
             class="bg-surface-800 border-surface-600 text-white"
-            placeholder="Enter phone number"
+            :placeholder="$t('userSettings.enterPhoneNumber')"
             readonly
           />
         </div>
@@ -221,7 +220,7 @@ onMounted(() => {
       <p v-else>{{ $t('user.accountCreatedNotAvailable') }}</p>
       <div class="flex space-x-4">
         <Button
-          label="Change Password"
+          :label="$t('userSettings.changePassword')"
           @click="$router.push('/user/security')"
           class="bg-primary-600 hover:bg-primary-700 text-on-primary font-semibold"
           icon="pi pi-key"

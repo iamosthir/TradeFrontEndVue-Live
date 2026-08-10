@@ -69,7 +69,7 @@ const fetchVerificationDocuments = async () => {
     // Show error toast
     toast.add({
       severity: 'error',
-      summary: 'Error',
+      summary: t('verificationDocuments.error'),
       detail: t('verificationDocuments.errorLoading'),
       life: 5000,
     })
@@ -84,7 +84,7 @@ const openDocumentPreview = (documentType) => {
   if (!documentUrl) {
     toast.add({
       severity: 'warn',
-      summary: 'Warning',
+      summary: t('verificationDocuments.warning'),
       detail: t('verificationDocuments.documentNotAvailable'),
       life: 3000,
     })
@@ -104,7 +104,7 @@ const openDocumentInNewTab = (documentType) => {
   if (!documentUrl) {
     toast.add({
       severity: 'warn',
-      summary: 'Warning',
+      summary: t('verificationDocuments.warning'),
       detail: t('verificationDocuments.documentNotAvailable'),
       life: 3000,
     })
@@ -262,7 +262,7 @@ onMounted(() => {
       <h3 class="text-xl font-semibold text-surface-400 mb-2">
         {{ t('verificationDocuments.noDocuments') }}
       </h3>
-      <p class="text-surface-500">You haven't submitted any verification documents yet.</p>
+      <p class="text-surface-500">{{ t('verificationDocuments.noSubmitted') }}</p>
     </div>
 
     <!-- Document Preview Modal -->

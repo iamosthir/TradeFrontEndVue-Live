@@ -106,8 +106,8 @@ const pollActiveOrders = async () => {
         // Show notification
         toast.add({
           severity: 'info',
-          summary: 'Order Closed',
-          detail: `${removedOrderIds.length} order(s) automatically closed by Stop Loss or Take Profit`,
+          summary: t('trade.orderClosed'),
+          detail: t('trade.ordersAutoClosed', { count: removedOrderIds.length }),
           life: 5000,
         })
       } else if (newOrders.length !== currentOrderIds.size) {
@@ -203,12 +203,25 @@ const enhancedOrders = computed(() => {
         }
       }
 
+      // The DB stores open/close prices multiplied by the volume (base_amount).
+      // Show the ACTUAL per-unit price instead — i.e. divide the stored value by
+      // base_amount (this matches the live current price, which is per-unit).
+      const baseAmt = parseFloat(order.base_amount) || 0
+      const openPriceUnit =
+        baseAmt > 0
+          ? parseFloat(order.buying_price) / baseAmt
+          : parseFloat(order.buying_price) || 0
+      const closedTotal = parseFloat(order.closed_amount) || 0
+      const closePriceUnit = baseAmt > 0 ? closedTotal / baseAmt : closedTotal
+
       return {
         ...order,
         symbol,
         currentPrice,
         calculatedPL: pl,
         usdRate,
+        openPriceUnit,
+        closePriceUnit,
       }
     })
     .sort((a, b) => b.id - a.id) // Sort by ID descending - newest first
@@ -272,7 +285,7 @@ const updateTakeProfit = async () => {
       toast.add({
         severity: 'success',
         summary: t('trade.updateSuccess'),
-        detail: 'Take profit updated successfully',
+        detail: t('trade.takeProfitUpdated'),
         life: 3000,
       })
 
@@ -322,7 +335,7 @@ const updateStopLoss = async () => {
       toast.add({
         severity: 'success',
         summary: t('trade.updateSuccess'),
-        detail: 'Stop loss updated successfully',
+        detail: t('trade.stopLossUpdated'),
         life: 3000,
       })
 
@@ -400,8 +413,8 @@ const handleCloseOrder = async () => {
 
       toast.add({
         severity: 'warn',
-        summary: 'Account Suspended',
-        detail: data.msg || 'Your account has been suspended due to low balance',
+        summary: t('trade.accountSuspended'),
+        detail: data.msg || t('trade.accountSuspendedLowBalance'),
         life: 6000,
       })
 
@@ -409,8 +422,8 @@ const handleCloseOrder = async () => {
     } else if (data.status === 'ok') {
       toast.add({
         severity: 'success',
-        summary: 'Order Closed',
-        detail: data.msg || 'Order closed successfully',
+        summary: t('trade.orderClosed'),
+        detail: data.msg || t('trade.orderClosedSuccess'),
         life: 5000,
       })
 
@@ -436,8 +449,8 @@ const handleCloseOrder = async () => {
     } else if (data.status === 'fail') {
       toast.add({
         severity: 'error',
-        summary: 'Failed to Close Order',
-        detail: data.msg || 'Invalid or illegal request',
+        summary: t('trade.failedToCloseOrder'),
+        detail: data.msg || t('trade.invalidRequest'),
         life: 3000,
       })
     }
@@ -445,8 +458,8 @@ const handleCloseOrder = async () => {
     console.error('Error closing order:', error)
     toast.add({
       severity: 'error',
-      summary: 'Error',
-      detail: error.response?.data?.msg || 'An error occurred while closing the order',
+      summary: t('trade.error'),
+      detail: error.response?.data?.msg || t('trade.errorClosingOrder'),
       life: 3000,
     })
   } finally {
@@ -513,7 +526,7 @@ const handleCloseOrder = async () => {
           <span class="text-surface-400 md:hidden mr-2">{{ $t('trade.openPrice') }}:</span>
           <span class="text-[12px]"
             >${{
-              parseFloat(order.buying_price).toLocaleString(undefined, {
+              order.openPriceUnit.toLocaleString(undefined, {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })
@@ -549,7 +562,7 @@ const handleCloseOrder = async () => {
           <span class="text-surface-400 md:hidden mr-2">{{ $t('trade.closePrice') }}:</span>
           <span
             >${{
-              parseFloat(order.closed_amount || 0).toLocaleString(undefined, {
+              order.closePriceUnit.toLocaleString(undefined, {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })
@@ -643,7 +656,7 @@ const handleCloseOrder = async () => {
       <template #header>
         <div class="flex items-center gap-2">
           <i class="pi pi-chart-line text-green-400 text-xl"></i>
-          <span class="font-bold text-lg">Edit Take Profit</span>
+          <span class="font-bold text-lg">{{ t('trade.editTakeProfit') }}</span>
         </div>
       </template>
 
@@ -679,12 +692,12 @@ const handleCloseOrder = async () => {
       <template #footer>
         <div class="flex gap-2 w-full">
           <Button
-            label="Cancel"
+            :label="t('common.cancel')"
             @click="showEditTPDialog = false"
             class="flex-1 bg-surface-600 hover:bg-surface-700 text-white px-4 py-2"
           />
           <Button
-            label="Update"
+            :label="t('trade.update')"
             @click="updateTakeProfit"
             :loading="isUpdatingTP"
             :disabled="isUpdatingTP"
@@ -705,7 +718,7 @@ const handleCloseOrder = async () => {
       <template #header>
         <div class="flex items-center gap-2">
           <i class="pi pi-exclamation-triangle text-red-400 text-xl"></i>
-          <span class="font-bold text-lg">Edit Stop Loss</span>
+          <span class="font-bold text-lg">{{ t('trade.editStopLoss') }}</span>
         </div>
       </template>
 
@@ -741,12 +754,12 @@ const handleCloseOrder = async () => {
       <template #footer>
         <div class="flex gap-2">
           <Button
-            label="Cancel"
+            :label="t('common.cancel')"
             @click="showEditSLDialog = false"
             class="flex-1 bg-surface-600 hover:bg-surface-700 text-white px-4 py-2"
           />
           <Button
-            label="Update"
+            :label="t('trade.update')"
             @click="updateStopLoss"
             :loading="isUpdatingSL"
             :disabled="isUpdatingSL"
@@ -767,7 +780,7 @@ const handleCloseOrder = async () => {
       <template #header>
         <div class="flex items-center gap-2">
           <i class="pi pi-times-circle text-red-500 text-xl"></i>
-          <span class="font-bold text-lg">Close Order</span>
+          <span class="font-bold text-lg">{{ t('trade.closeOrder') }}</span>
         </div>
       </template>
 
@@ -812,12 +825,12 @@ const handleCloseOrder = async () => {
       <template #footer>
         <div class="flex gap-2 w-full">
           <Button
-            label="Cancel"
+            :label="t('common.cancel')"
             @click="showCloseOrderDialog = false"
             class="flex-1 bg-surface-600 hover:bg-surface-700 text-white px-4 py-2"
           />
           <Button
-            label="Close Order"
+            :label="t('trade.closeOrder')"
             @click="handleCloseOrder"
             :loading="isClosingOrder"
             :disabled="isClosingOrder"

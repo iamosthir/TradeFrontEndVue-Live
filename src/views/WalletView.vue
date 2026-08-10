@@ -15,15 +15,26 @@ const toggleBalances = () => {
   localStorage.setItem('hideWalletBalances', hideBalances.value ? '1' : '0')
 }
 
-const balance = computed(() => parseFloat(tradeDashboard.userData.user_balance) || 0)
+// "Balance" = withdrawable (excludes non-withdrawable bonus/loan).
+const balance = computed(
+  () =>
+    parseFloat(
+      tradeDashboard.userData.withdrawable_balance ?? tradeDashboard.userData.user_balance,
+    ) || 0,
+)
+// Full account total — drives Equity and margin level.
+const totalBalance = computed(() => parseFloat(tradeDashboard.userData.user_balance) || 0)
 const usedMargin = computed(() => parseFloat(tradeDashboard.userData.used_margin) || 0)
 const freeMargin = computed(() => parseFloat(tradeDashboard.userData.free_margin) || 0)
 const closedPL = computed(() => parseFloat(tradeDashboard.userData.closed_pl) || 0)
 // Same formulas as the Live Trade stats cards (LiveTradeView.vue) so both
-// pages show identical numbers for the same account
-const equity = computed(() => balance.value + closedPL.value)
+// pages show identical numbers for the same account.
+// Equity = balance + unrealised P/L of open trades. Realised P/L is already
+// credited to the balance when a trade closes, so adding closed_pl here would
+// count every closed trade twice.
+const equity = computed(() => totalBalance.value + (Number(totalActivePL.value) || 0))
 const marginLevel = computed(() =>
-  usedMargin.value > 0 ? ((balance.value / usedMargin.value) * 100).toFixed(2) + '%' : '-',
+  usedMargin.value > 0 ? ((totalBalance.value / usedMargin.value) * 100).toFixed(2) + '%' : '-',
 )
 
 const formatMoney = (value) => {
@@ -169,10 +180,10 @@ const getPLClass = (pl) => {
         <div class="text-center pt-2">
           <router-link
             :to="{ name: 'user.withdraw' }"
-            class="inline-flex items-center gap-1 text-sm font-medium text-primary-400 hover:text-primary-300 underline underline-offset-4 transition-colors"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-primary-500/10 text-primary-400 border border-primary-500/30 hover:bg-primary-500/20 transition-colors"
           >
-            {{ t('wallet.needWithdraw') }}
-            <i class="pi pi-angle-right text-xs rtl:rotate-180"></i>
+            <i class="pi pi-arrow-circle-up text-sm"></i>
+            {{ t('wallet.withdrawFunds') }}
           </router-link>
         </div>
       </template>

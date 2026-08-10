@@ -45,14 +45,14 @@ const navItems = computed(() => [
   { label: t('user.kyc'), icon: 'pi pi-shield', to: { name: 'user.kyc' } },
   { label: t('user.fast_kyc'), icon: 'pi pi-verified', to: { name: 'user.fast-kyc' } },
   {
-    label: t('user.paymentSettings'),
+    label: t('user.withdraw'),
     icon: 'pi pi-credit-card',
-    to: { name: 'user.payment-settings' },
+    to: { name: 'user.withdraw' },
   },
   { label: t('user.deposit'), icon: 'pi pi-upload', to: { name: 'user.deposit' } },
   { label: t('user.transactions'), icon: 'pi pi-history', to: { name: 'user.transactions' } },
   { label: t('user.aiPlans'), icon: 'pi pi-microchip-ai', to: { name: 'user.ai-plans' } },
-  { label: t('user.subtrade'), icon: 'pi pi-wallet', to: { name: 'user.subtrade' } },
+  // { label: t('user.subtrade'), icon: 'pi pi-wallet', to: { name: 'user.subtrade' } },
   {
     label: t('user.verificationDocuments'),
     icon: 'pi pi-file',
@@ -74,7 +74,7 @@ const navItems = computed(() => [
           text
           rounded
           class="!text-primary-400 hover:!text-primary-300"
-          aria-label="Toggle menu"
+          :aria-label="$t('common.toggleMenu')"
           @click="isMobileSidebarVisible = true"
         />
       </div>

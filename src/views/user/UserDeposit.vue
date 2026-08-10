@@ -38,8 +38,8 @@ const fetchPaymentMethods = async () => {
     console.error('Failed to load payment methods:', e)
     toast.add({
       severity: 'error',
-      summary: 'Error',
-      detail: 'Failed to load payment methods',
+      summary: t('userDeposit.error'),
+      detail: t('userDeposit.failedToLoadMethods'),
       life: 3000,
     })
   } finally {
@@ -57,8 +57,8 @@ const goToNext = () => {
   if (!selectedMethod.value) {
     toast.add({
       severity: 'warn',
-      summary: 'Select a method',
-      detail: 'Please choose a payment method to continue',
+      summary: t('userDeposit.selectMethodTitle'),
+      detail: t('userDeposit.selectMethodDetail'),
       life: 3000,
     })
     return
@@ -86,15 +86,15 @@ const copyToClipboard = async (text) => {
     await navigator.clipboard.writeText(String(text))
     toast.add({
       severity: 'success',
-      summary: 'Copied',
-      detail: 'Copied to clipboard',
+      summary: t('userDeposit.copied'),
+      detail: t('userDeposit.copiedToClipboard'),
       life: 1500,
     })
   } catch {
     toast.add({
       severity: 'error',
-      summary: 'Error',
-      detail: 'Failed to copy',
+      summary: t('userDeposit.error'),
+      detail: t('userDeposit.failedToCopy'),
       life: 2000,
     })
   }
@@ -133,8 +133,8 @@ const submitDeposit = async () => {
   if (!canSubmit.value) {
     toast.add({
       severity: 'warn',
-      summary: 'Missing information',
-      detail: 'Please fill amount and upload payment proof',
+      summary: t('userDeposit.missingInfo'),
+      detail: t('userDeposit.fillAmountProof'),
       life: 3000,
     })
     return
@@ -159,15 +159,15 @@ const submitDeposit = async () => {
     if (data.status === 'failed' || data.success === false) {
       toast.add({
         severity: 'error',
-        summary: 'Error',
-        detail: data.message || 'Failed to submit deposit',
+        summary: t('userDeposit.error'),
+        detail: data.message || t('userDeposit.failedToSubmit'),
         life: 4000,
       })
     } else {
       toast.add({
         severity: 'success',
-        summary: 'Success',
-        detail: data.message || 'Deposit request submitted successfully',
+        summary: t('userDeposit.success'),
+        detail: data.message || t('userDeposit.submitSuccess'),
         life: 5000,
       })
 
@@ -179,8 +179,8 @@ const submitDeposit = async () => {
     console.error('Deposit error:', e)
     toast.add({
       severity: 'error',
-      summary: 'Error',
-      detail: e.response?.data?.message || 'Error submitting deposit',
+      summary: t('userDeposit.error'),
+      detail: e.response?.data?.message || t('userDeposit.errorSubmitting'),
       life: 4000,
     })
   } finally {
@@ -199,7 +199,7 @@ const submitDeposit = async () => {
           {{ t('userDeposit.title') || 'Deposit Funds' }}
         </h1>
         <p class="text-sm text-surface-400 mt-1">
-          Add funds to your trading account in just a few steps
+          {{ t('userDeposit.subtitle') }}
         </p>
         <router-link
           :to="{ name: 'user.withdraw' }"
@@ -224,7 +224,7 @@ const submitDeposit = async () => {
             1
           </span>
           <span class="text-sm" :class="step === 1 ? 'text-white font-medium' : 'text-surface-400'">
-            Method
+            {{ t('userDeposit.stepMethod') }}
           </span>
         </div>
         <i class="pi pi-angle-right text-surface-500"></i>
@@ -241,7 +241,7 @@ const submitDeposit = async () => {
             2
           </span>
           <span class="text-sm" :class="step === 2 ? 'text-white font-medium' : 'text-surface-400'">
-            Details
+            {{ t('userDeposit.stepDetails') }}
           </span>
         </div>
       </div>
@@ -254,7 +254,7 @@ const submitDeposit = async () => {
           {{ t('userDeposit.selectPaymentMethod') || 'Select a Payment Method' }}
         </h2>
         <span v-if="paymentMethods.length" class="text-xs text-surface-400">
-          {{ paymentMethods.length }} method{{ paymentMethods.length === 1 ? '' : 's' }} available
+          {{ t('userDeposit.methodsAvailable', { count: paymentMethods.length }) }}
         </span>
       </div>
 
@@ -273,7 +273,7 @@ const submitDeposit = async () => {
         class="p-8 bg-yellow-900/20 border border-yellow-500/40 rounded-xl text-center"
       >
         <i class="pi pi-exclamation-triangle text-yellow-400 text-3xl"></i>
-        <p class="text-yellow-200 mt-3">No payment methods are currently available.</p>
+        <p class="text-yellow-200 mt-3">{{ t('userDeposit.noMethodsAvailable') }}</p>
       </div>
 
       <!-- Method Grid -->
@@ -320,7 +320,7 @@ const submitDeposit = async () => {
       <!-- Next Button -->
       <div class="mt-8 flex justify-end">
         <Button
-          label="Next"
+          :label="t('userDeposit.next')"
           icon="pi pi-arrow-right"
           iconPos="right"
           :disabled="!selectedMethod"
@@ -373,7 +373,7 @@ const submitDeposit = async () => {
                 </p>
               </div>
               <Button
-                label="Change"
+                :label="t('userDeposit.change')"
                 icon="pi pi-arrow-left"
                 @click="goBack"
                 class="p-button-text p-button-sm text-surface-300 hover:text-white"
@@ -430,7 +430,7 @@ const submitDeposit = async () => {
                     type="button"
                     @click="copyToClipboard(field.value)"
                     class="shrink-0 w-8 h-8 rounded-md bg-surface-800 hover:bg-primary-600 text-surface-300 hover:text-on-primary flex items-center justify-center transition-colors"
-                    title="Copy"
+                    :title="t('userDeposit.copy')"
                   >
                     <i class="pi pi-copy text-xs"></i>
                   </button>
@@ -444,8 +444,7 @@ const submitDeposit = async () => {
             >
               <i class="pi pi-exclamation-triangle text-yellow-400 mt-0.5"></i>
               <p class="text-xs text-yellow-200">
-                Double-check the details above before sending. Funds sent to incorrect addresses
-                cannot be recovered.
+                {{ t('userDeposit.warningIncorrectAddress') }}
               </p>
             </div>
           </div>
@@ -456,21 +455,21 @@ const submitDeposit = async () => {
       <div class="rounded-2xl border border-surface-700 bg-surface-800/60 p-6 sm:p-8">
         <h3 class="text-lg font-semibold text-white mb-5 flex items-center gap-2">
           <i class="pi pi-pencil text-primary-400"></i>
-          Submit Deposit Request
+          {{ t('userDeposit.submitButton') }}
         </h3>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           <!-- Amount -->
           <div class="md:col-span-2">
             <label class="text-sm font-medium mb-2 block text-surface-300">
-              Amount <span class="text-red-400">*</span>
+              {{ t('userDeposit.amountLabel') }} <span class="text-red-400">*</span>
             </label>
             <InputNumber
               v-model="depositForm.amount"
               mode="currency"
               currency="USD"
               :min="0"
-              placeholder="Enter amount to deposit"
+              :placeholder="t('userDeposit.amountPlaceholder')"
               class="w-full"
               :pt="{
                 input: {
@@ -484,11 +483,12 @@ const submitDeposit = async () => {
           <!-- Transaction ID -->
           <div class="md:col-span-2">
             <label class="text-sm font-medium mb-2 block text-surface-300">
-              Transaction ID <span class="text-surface-500 text-xs">(optional)</span>
+              {{ t('userDeposit.transactionId') }}
+              <span class="text-surface-500 text-xs">({{ t('userDeposit.optional') }})</span>
             </label>
             <InputText
               v-model="depositForm.txn_id"
-              placeholder="e.g. TX0xabc123..."
+              :placeholder="t('userDeposit.txnIdPlaceholder')"
               class="w-full bg-surface-900 border-surface-600 text-white"
               maxlength="255"
             />
@@ -497,10 +497,10 @@ const submitDeposit = async () => {
           <!-- Payment Proof -->
           <div class="md:col-span-2">
             <label class="text-sm font-medium mb-2 block text-surface-300">
-              Payment Proof <span class="text-red-400">*</span>
+              {{ t('userDeposit.paymentProof') }} <span class="text-red-400">*</span>
             </label>
             <p class="text-xs text-surface-500 mb-3">
-              Upload your receipt — JPG, JPEG, PNG, or PDF (max 5MB)
+              {{ t('userDeposit.uploadReceiptHint') }}
             </p>
 
             <div
@@ -512,7 +512,7 @@ const submitDeposit = async () => {
                 accept="image/jpeg,image/jpg,image/png,application/pdf"
                 :maxFileSize="5 * 1024 * 1024"
                 @select="onFileSelect"
-                chooseLabel="Choose file"
+                :chooseLabel="t('userDeposit.chooseFile')"
                 :auto="true"
                 customUpload
                 :pt="{
@@ -522,7 +522,7 @@ const submitDeposit = async () => {
                   },
                 }"
               />
-              <p class="text-xs text-surface-500 mt-3">or drop your file in this area</p>
+              <p class="text-xs text-surface-500 mt-3">{{ t('userDeposit.dropFileHint') }}</p>
             </div>
 
             <div
@@ -546,7 +546,7 @@ const submitDeposit = async () => {
                 icon="pi pi-times"
                 @click="removeFile"
                 class="p-button-text p-button-rounded p-button-sm text-red-400"
-                title="Remove file"
+                :title="t('userDeposit.removeFile')"
               />
             </div>
           </div>
@@ -555,13 +555,13 @@ const submitDeposit = async () => {
         <!-- Action Buttons -->
         <div class="mt-8 flex flex-col-reverse sm:flex-row sm:justify-between gap-3">
           <Button
-            label="Back"
+            :label="t('userDeposit.back')"
             icon="pi pi-arrow-left"
             @click="goBack"
             class="p-button-outlined text-surface-300 border-surface-600"
           />
           <Button
-            label="Submit Deposit"
+            :label="t('userDeposit.submitDeposit')"
             icon="pi pi-check-circle"
             iconPos="right"
             :loading="submitting"

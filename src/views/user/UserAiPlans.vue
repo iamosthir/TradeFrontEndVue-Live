@@ -6,12 +6,68 @@ import { useSiteSettingsStore } from '@/stores/siteSettings'
 const { t } = useI18n()
 const siteSettings = useSiteSettingsStore()
 
-const investments = ref([])
+// A client can end up with an AI plan through two different back-end flows:
+//   1. `ai_investments` — an admin assigns a program and locks the principal;
+//      profit is credited as discrete payout rows (/my-ai-investments).
+//   2. `plan_subscriptions` with plan_type 'ai' — the client applies from the AI
+//      Technology / Packages pages and an admin approves it; profit accrues
+//      daily instead of in payout rows (/my-plan-subscriptions).
+// Both are "my AI plans" to the client, so we load both and normalise them into
+// one shape for the cards below.
+const rawInvestments = ref([])
+const rawSubscriptions = ref([])
 const loading = ref(true)
 const loadError = ref(false)
 
-const activePlans = computed(() => investments.value.filter((i) => i.status === 'active'))
-const pastPlans = computed(() => investments.value.filter((i) => i.status !== 'active'))
+const normalizeInvestment = (inv) => ({
+  key: `inv-${inv.id}`,
+  source: 'investment',
+  program_name: inv.program_name,
+  subtitle: `${Number(inv.rate) || 0}% · ${
+    inv.rate_type === 'daily' ? t('ai.dailyPlan') : t('ai.monthlyPlan')
+  }`,
+  principal: inv.principal,
+  total_earned: inv.total_earned,
+  started_at: inv.started_at,
+  next_payout_at: inv.next_payout_at,
+  accrued_days: null,
+  isActive: inv.status === 'active',
+  statusLabel: inv.status === 'active' ? t('ai.mine.active') : t('ai.mine.cancelled'),
+  payouts: inv.payouts || [],
+})
+
+// Only 'ai' subscriptions belong on this page; 'investment' ones are the
+// packages shown elsewhere. Pending/Rejected applications are not plans yet, so
+// they stay on the AI Technology page where they were applied for.
+const normalizeSubscription = (sub) => ({
+  key: `sub-${sub.id}`,
+  source: 'subscription',
+  program_name: sub.plan_name,
+  subtitle:
+    sub.daily_profit != null
+      ? `${formatCurrency(sub.daily_profit)} · ${t('ai.dailyPlan')}`
+      : t('ai.dailyPlan'),
+  principal: sub.amount,
+  total_earned: sub.total_accrued,
+  started_at: sub.starts_on || sub.approved_at,
+  // Daily accrual has no discrete payout schedule, so there is no next payout
+  // date to show — the accrued-days count is the meaningful progress figure.
+  next_payout_at: null,
+  accrued_days: sub.accrued_days,
+  isActive: sub.status === 'Approved',
+  statusLabel: sub.status === 'Approved' ? t('ai.mine.active') : t('ai.mine.completed'),
+  payouts: [],
+})
+
+const investments = computed(() => [
+  ...rawInvestments.value.map(normalizeInvestment),
+  ...rawSubscriptions.value
+    .filter((s) => s.plan_type === 'ai' && ['Approved', 'Completed'].includes(s.status))
+    .map(normalizeSubscription),
+])
+
+const activePlans = computed(() => investments.value.filter((i) => i.isActive))
+const pastPlans = computed(() => investments.value.filter((i) => !i.isActive))
 const hasAny = computed(() => investments.value.length > 0)
 
 // Totals across the client's ACTIVE plans.
@@ -56,8 +112,12 @@ const fetchPlans = async () => {
   loading.value = true
   loadError.value = false
   try {
-    const resp = await window.API.post('/my-ai-investments', {})
-    investments.value = Array.isArray(resp.data?.data) ? resp.data.data : []
+    const [invResp, subResp] = await Promise.all([
+      window.API.post('/my-ai-investments', {}),
+      window.API.post('/my-plan-subscriptions', {}),
+    ])
+    rawInvestments.value = Array.isArray(invResp.data?.data) ? invResp.data.data : []
+    rawSubscriptions.value = Array.isArray(subResp.data?.data) ? subResp.data.data : []
   } catch (e) {
     console.error('Failed to load AI plans:', e)
     loadError.value = true
@@ -139,27 +199,24 @@ onMounted(fetchPlans)
       <div class="space-y-4">
         <div
           v-for="inv in [...activePlans, ...pastPlans]"
-          :key="inv.id"
+          :key="inv.key"
           class="bg-surface-800 border rounded-xl p-5 sm:p-6"
-          :class="inv.status === 'active' ? 'border-primary-500/40' : 'border-surface-700'"
+          :class="inv.isActive ? 'border-primary-500/40' : 'border-surface-700'"
         >
           <div class="flex items-center justify-between gap-3 mb-4">
             <div class="min-w-0">
               <div class="font-semibold text-white truncate">{{ inv.program_name }}</div>
-              <div class="text-xs text-surface-400">
-                {{ Number(inv.rate) }}% ·
-                {{ inv.rate_type === 'daily' ? t('ai.dailyPlan') : t('ai.monthlyPlan') }}
-              </div>
+              <div class="text-xs text-surface-400">{{ inv.subtitle }}</div>
             </div>
             <span
               class="shrink-0 text-[10px] font-semibold uppercase tracking-wide px-2 py-1 rounded-full border"
               :class="
-                inv.status === 'active'
+                inv.isActive
                   ? 'bg-green-500/15 text-green-400 border-green-500/30'
                   : 'bg-surface-700 text-surface-300 border-surface-600'
               "
             >
-              {{ inv.status === 'active' ? t('ai.mine.active') : t('ai.mine.cancelled') }}
+              {{ inv.statusLabel }}
             </span>
           </div>
 
@@ -184,12 +241,21 @@ onMounted(fetchPlans)
               </p>
               <p class="text-sm font-semibold">{{ formatDate(inv.started_at) }}</p>
             </div>
+            <!-- Assigned plans pay on a schedule; applied plans accrue daily, so
+                 each shows whichever progress figure it actually has. -->
             <div class="bg-surface-900/60 rounded-lg p-3">
               <p class="text-[10px] uppercase tracking-wide text-surface-400 mb-1">
-                {{ t('ai.mine.nextPayout') }}
+                {{
+                  inv.source === 'subscription' ? t('ai.mine.accruedDays') : t('ai.mine.nextPayout')
+                }}
               </p>
               <p class="text-sm font-semibold">
-                {{ inv.status === 'active' ? formatDate(inv.next_payout_at) : '—' }}
+                <template v-if="inv.source === 'subscription'">{{
+                  inv.accrued_days ?? 0
+                }}</template>
+                <template v-else>{{
+                  inv.isActive ? formatDate(inv.next_payout_at) : '—'
+                }}</template>
               </p>
             </div>
           </div>

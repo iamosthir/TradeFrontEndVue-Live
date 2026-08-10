@@ -1,8 +1,10 @@
 <script setup>
 import { computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useSiteSettingsStore } from '@/stores/siteSettings'
 import { useBrandLogo } from '@/composables/useBrandLogo'
 
+const { t } = useI18n()
 const siteSettingsStore = useSiteSettingsStore()
 
 const settings = computed(() => siteSettingsStore.settings)
@@ -26,17 +28,17 @@ const { logoSrc: logoUrl } = useBrandLogo()
 const statistics = computed(() => {
   return [
     {
-      label: 'Total Investors',
+      label: t('support.totalInvestors'),
       value: Number(settings.value?.total_investors) || 0,
       icon: 'pi-users',
     },
     {
-      label: 'Active Investors',
+      label: t('support.activeInvestors'),
       value: Number(settings.value?.active_investors) || 0,
       icon: 'pi-user-plus',
     },
     {
-      label: 'Contracted Companies',
+      label: t('support.contractedCompanies'),
       value: Number(settings.value?.contracted_companies) || 0,
       icon: 'pi-building',
     },
@@ -89,7 +91,7 @@ onMounted(async () => {
         <div class="p-8 md:p-12">
           <!-- Statistics Cards -->
           <div v-if="statistics.length > 0" class="mb-10">
-            <h2 class="text-2xl font-bold mb-6 text-center">Our Platform Statistics</h2>
+            <h2 class="text-2xl font-bold mb-6 text-center">{{ $t('support.platformStatistics') }}</h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div
                 v-for="stat in statistics"
@@ -117,8 +119,8 @@ onMounted(async () => {
                 </div>
               </div>
               <div class="flex-1">
-                <h3 class="font-semibold text-lg mb-1">Email Support</h3>
-                <p class="text-surface-300 text-sm mb-2">We'll respond within 24 hours</p>
+                <h3 class="font-semibold text-lg mb-1">{{ $t('support.emailSupport') }}</h3>
+                <p class="text-surface-300 text-sm mb-2">{{ $t('support.emailSupportDesc') }}</p>
                 <a
                   :href="`mailto:${contactEmail}`"
                   class="text-primary-400 hover:text-primary-300 break-all"
@@ -140,8 +142,8 @@ onMounted(async () => {
                 </div>
               </div>
               <div class="flex-1">
-                <h3 class="font-semibold text-lg mb-1">Visit Our Website</h3>
-                <p class="text-surface-300 text-sm mb-2">Learn more about our services</p>
+                <h3 class="font-semibold text-lg mb-1">{{ $t('support.visitWebsite') }}</h3>
+                <p class="text-surface-300 text-sm mb-2">{{ $t('support.visitWebsiteDesc') }}</p>
                 <a
                   :href="settings.frontend_url || settings.external_link"
                   target="_blank"
@@ -163,7 +165,7 @@ onMounted(async () => {
                 </div>
               </div>
               <div class="flex-1">
-                <h3 class="font-semibold text-lg mb-1">Our Location</h3>
+                <h3 class="font-semibold text-lg mb-1">{{ $t('support.ourLocation') }}</h3>
                 <p class="text-surface-300 text-sm break-all">{{ siteAddress }}</p>
               </div>
             </div>
@@ -179,8 +181,8 @@ onMounted(async () => {
                 </div>
               </div>
               <div class="flex-1">
-                <h3 class="font-semibold text-lg mb-1">Live Chat</h3>
-                <p class="text-surface-300 text-sm">Chat with our support team in real-time</p>
+                <h3 class="font-semibold text-lg mb-1">{{ $t('support.liveChat') }}</h3>
+                <p class="text-surface-300 text-sm">{{ $t('support.liveChatDesc') }}</p>
               </div>
             </div>
           </div>
@@ -191,7 +193,7 @@ onMounted(async () => {
               <div class="flex items-start">
                 <i class="pi pi-info-circle text-primary-400 text-2xl mr-4 mt-1"></i>
                 <div>
-                  <h3 class="font-semibold text-lg mb-2">Announcement</h3>
+                  <h3 class="font-semibold text-lg mb-2">{{ $t('support.announcement') }}</h3>
                   <p class="text-surface-300">{{ settings.announcement }}</p>
                 </div>
               </div>
@@ -200,34 +202,38 @@ onMounted(async () => {
 
           <!-- Additional Platform Details -->
           <div class="border-t border-surface-700 pt-8">
-            <h2 class="text-2xl font-bold mb-6 text-center">Platform Details</h2>
+            <h2 class="text-2xl font-bold mb-6 text-center">{{ $t('support.platformDetails') }}</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               <div
                 v-if="settings?.currency"
                 class="flex justify-between p-4 bg-surface-700/30 rounded-lg"
               >
-                <span class="text-surface-400">Base Currency:</span>
+                <span class="text-surface-400">{{ $t('support.baseCurrency') }}:</span>
                 <span class="font-semibold">{{ settings.currency }}</span>
               </div>
               <div
                 v-if="settings?.kyc_enabled !== undefined"
                 class="flex justify-between p-4 bg-surface-700/30 rounded-lg"
               >
-                <span class="text-surface-400">KYC Verification:</span>
-                <span class="font-semibold">{{ settings.kyc_enabled ? 'Enabled' : 'Disabled' }}</span>
+                <span class="text-surface-400">{{ $t('support.kycVerification') }}:</span>
+                <span class="font-semibold">{{
+                  settings.kyc_enabled ? $t('support.enabled') : $t('support.disabled')
+                }}</span>
               </div>
               <div
                 v-if="settings?.trading_enabled !== undefined"
                 class="flex justify-between p-4 bg-surface-700/30 rounded-lg"
               >
-                <span class="text-surface-400">Trading:</span>
-                <span class="font-semibold">{{ settings.trading_enabled ? 'Enabled' : 'Disabled' }}</span>
+                <span class="text-surface-400">{{ $t('support.trading') }}:</span>
+                <span class="font-semibold">{{
+                  settings.trading_enabled ? $t('support.enabled') : $t('support.disabled')
+                }}</span>
               </div>
               <div
                 v-if="settings?.withdrawal_fee_value !== undefined"
                 class="flex justify-between p-4 bg-surface-700/30 rounded-lg"
               >
-                <span class="text-surface-400">Withdrawal Fee:</span>
+                <span class="text-surface-400">{{ $t('support.withdrawalFee') }}:</span>
                 <span class="font-semibold">
                   {{ settings.withdrawal_fee_value }}{{ settings.withdrawal_fee_type === 'percentage' ? '%' : ` ${settings.currency}` }}
                 </span>
@@ -238,7 +244,7 @@ onMounted(async () => {
           <!-- Contact Info Footer -->
           <div v-if="contactEmail" class="mt-8 text-center text-surface-400 text-sm">
             <p>
-              For any inquiries or support, please email us at
+              {{ $t('support.inquiriesText') }}
               <a :href="`mailto:${contactEmail}`" class="text-primary-400 hover:text-primary-300">
                 {{ contactEmail }}
               </a>

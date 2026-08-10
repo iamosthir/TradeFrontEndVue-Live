@@ -81,10 +81,10 @@ const userMenuItems = computed(() => [
         },
       },
       {
-        label: t('user.paymentSettings'),
+        label: t('user.withdraw'),
         icon: 'pi pi-wallet',
         command: () => {
-          router.push({ name: 'user.payment-settings' })
+          router.push({ name: 'user.withdraw' })
         },
       },
     ],
@@ -201,7 +201,7 @@ const toggleUserMenu = (event) => {
             v-model="selectedLanguage"
             :options="languages"
             optionLabel="name"
-            placeholder="Select Language"
+            :placeholder="$t('common.selectLanguage')"
             :pt="{
               root: { class: 'bg-transparent border-none shadow-none w-auto' },
               input: {
@@ -237,7 +237,7 @@ const toggleUserMenu = (event) => {
             text
             rounded
             class="text-surface-300 hover:text-white"
-            aria-label="Toggle menu"
+            :aria-label="$t('common.toggleMenu')"
             @click="isMobileMenuVisible = true"
           />
         </div>
@@ -306,6 +306,14 @@ const toggleUserMenu = (event) => {
           <i :class="[userMenuItems[1].items[0].icon, 'mr-2']"></i>
           {{ userMenuItems[1].items[0].label }}
         </router-link>
+        <router-link
+          :to="{ name: 'user.ai-plans' }"
+          class="text-surface-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
+          @click="isMobileMenuVisible = false"
+        >
+          <i class="pi pi-microchip-ai mr-2"></i>
+          {{ $t('user.aiPlans') }}
+        </router-link>
 
         <a
           href="#"
@@ -346,7 +354,7 @@ const toggleUserMenu = (event) => {
           v-model="selectedLanguage"
           :options="languages"
           optionLabel="name"
-          placeholder="Select Language"
+          :placeholder="$t('common.selectLanguage')"
           :pt="{
             root: { class: 'w-full bg-surface-800 border-surface-700 rounded-md' },
             input: { class: 'text-surface-300 py-3 px-4' },
