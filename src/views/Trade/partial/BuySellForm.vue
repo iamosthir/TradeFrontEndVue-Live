@@ -11,6 +11,7 @@ import Dialog from 'primevue/dialog'
 import { useTradeDashboardStore } from '@/stores/tradeDashboard'
 import { useAuthStore } from '@/stores/auth'
 import { refreshAllTradingData } from '@/utils/initiateTradeDashboard'
+import { translateMarket } from '@/utils/marketName'
 
 // Stores
 const dashboardStore = useTradeDashboardStore()
@@ -54,8 +55,10 @@ const marketStatusKey = computed(() => {
   if (market.includes('crypto')) return 'crypto'
   if (market.includes('forex')) return 'forex'
   if (market.includes('cfd')) return 'cfd'
-  // Stock, Commd, Indices all map to equity
-  if (market.includes('stock') || market.includes('commd') || market.includes('indices')) {
+  // Stock, Commd/Commodities, Indices all map to equity. Match on 'comm' so
+  // both the abbreviated and spelled-out market names from the API resolve —
+  // 'commd' alone misses 'Commodities' and silently falls through to closed.
+  if (market.includes('stock') || market.includes('comm') || market.includes('indices')) {
     return 'equity'
   }
   return null
@@ -319,7 +322,7 @@ const confirmOrder = async () => {
     <!-- Market Status Header -->
     <div class="text-center mb-6 pb-4 border-b border-surface-700">
       <h4 class="text-lg font-semibold text-surface-300 mb-1">
-        {{ marketName }} {{ $t('trade.market') }}
+        {{ translateMarket(marketName) }} {{ $t('trade.market') }}
       </h4>
       <div class="flex items-center justify-center">
         <span

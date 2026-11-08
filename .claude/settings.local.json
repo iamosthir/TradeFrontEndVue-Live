@@ -6,7 +6,9 @@
       "Bash(npm install:*)",
       "Bash(npm run lint:eslint:*)",
       "Bash(npm run lint:oxlint:*)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "Bash(node -e ' *)",
+      "Bash(node \"C:/Users/OSTHIR/AppData/Local/Temp/claude/h--TraderNewUI-TraderFront-live/461afc0f-f45a-4076-bbfc-70312a9459b9/scratchpad/ws_probe.mjs\")"
     ],
     "deny": [],
     "ask": []

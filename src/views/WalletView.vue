@@ -29,10 +29,15 @@ const freeMargin = computed(() => parseFloat(tradeDashboard.userData.free_margin
 const closedPL = computed(() => parseFloat(tradeDashboard.userData.closed_pl) || 0)
 // Same formulas as the Live Trade stats cards (LiveTradeView.vue) so both
 // pages show identical numbers for the same account.
-// Equity = balance + unrealised P/L of open trades. Realised P/L is already
-// credited to the balance when a trade closes, so adding closed_pl here would
-// count every closed trade twice.
-const equity = computed(() => totalBalance.value + (Number(totalActivePL.value) || 0))
+// Equity = balance + excluded ledger entries + active AI principal + unrealised P/L of open
+// trades. Realised P/L is already credited to the balance when a trade closes,
+// so adding closed_pl here would count every closed trade twice.
+const equityAdjustment = computed(
+  () => parseFloat(tradeDashboard.userData.equity_adjustment) || 0,
+)
+const equity = computed(
+  () => totalBalance.value + equityAdjustment.value + (Number(totalActivePL.value) || 0),
+)
 const marginLevel = computed(() =>
   usedMargin.value > 0 ? ((totalBalance.value / usedMargin.value) * 100).toFixed(2) + '%' : '-',
 )

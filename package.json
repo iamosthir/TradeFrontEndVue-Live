@@ -18,11 +18,13 @@
   "dependencies": {
     "@primeuix/themes": "^1.2.5",
     "axios": "^1.13.1",
+    "laravel-echo": "^2.4.0",
     "moment": "^2.30.1",
     "moment-timezone": "^0.6.0",
     "pinia": "^3.0.3",
     "primeicons": "^7.0.0",
     "primevue": "^4.4.1",
+    "pusher-js": "^8.6.0",
     "swiper": "^12.0.3",
     "tailwindcss-primeui": "^0.6.1",
     "tailwindcss-rtl": "^0.9.0",

@@ -14,6 +14,7 @@ import {
   refreshClosedOrders,
   refreshUserData,
 } from '@/utils/initiateTradeDashboard'
+import { formatPrice } from '@/utils/priceFormat'
 
 const { t } = useI18n()
 const toast = useToast()
@@ -52,12 +53,6 @@ const refreshCurrentTab = async () => {
 const formatDate = (dateString) => {
   if (!dateString) return '-'
   return moment(dateString).format('D MMM YY, HH:mm')
-}
-
-const formatPrice = (value) => {
-  const num = parseFloat(value)
-  if (isNaN(num)) return '-'
-  return num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
 // Open/close prices are stored multiplied by the volume (base_amount). Divide it
@@ -180,8 +175,11 @@ const pollActiveOrders = async () => {
       const newOrderIds = new Set(newOrders.map((order) => order.id))
       const removedOrderIds = [...currentOrderIds].filter((id) => !newOrderIds.has(id))
 
+      // Always apply the fresh rows — an admin price/lot edit keeps the id set
+      // identical, and keying off ids alone discarded those edits.
+      tradeDashboard.setActiveOrders(newOrders)
+
       if (removedOrderIds.length > 0) {
-        tradeDashboard.setActiveOrders(newOrders)
         await refreshClosedOrders()
         await refreshUserData()
         toast.add({
@@ -190,8 +188,6 @@ const pollActiveOrders = async () => {
           detail: t('orders.autoClosedDetail', { count: removedOrderIds.length }),
           life: 5000,
         })
-      } else if (newOrders.length !== currentOrderIds.size) {
-        tradeDashboard.setActiveOrders(newOrders)
       }
     }
   } catch (error) {

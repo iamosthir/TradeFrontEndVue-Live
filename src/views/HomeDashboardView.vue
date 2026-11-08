@@ -6,6 +6,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useTradeDashboardStore } from '@/stores/tradeDashboard'
 import { useActiveOrdersLive } from '@/composables/useActiveOrdersLive'
 import { setExtraSubscriptions, clearExtraSubscriptions } from '@/utils/symbolPriceWebSocket'
+import { translateMarket } from '@/utils/marketName'
 import LivePriceCell from '@/components/common/LivePriceCell.vue'
 
 const { t } = useI18n()
@@ -29,22 +30,6 @@ const toggleBalances = () => {
   localStorage.setItem('hideWalletBalances', hideBalances.value ? '1' : '0')
 }
 
-// The backend has no profile photo field, so generate a unique, consistent
-// illustrated avatar per user (Binance-style) and fall back to initials.
-const avatarFailed = ref(false)
-const avatarUrl = computed(() => {
-  const seed = authStore.user?.email || authStore.getUserName || 'trader'
-  return `https://api.dicebear.com/9.x/adventurer/svg?seed=${encodeURIComponent(seed)}&backgroundColor=b6e3f4,c0aede,ffd5dc,ffdfbf`
-})
-
-const userInitials = computed(() => {
-  const user = authStore.user
-  if (!user) return 'U'
-  const first = (user.name || '').charAt(0)
-  const last = (user.l_name || '').charAt(0)
-  return `${first}${last}`.toUpperCase() || 'U'
-})
-
 const accountVerify = computed(() => authStore.user?.account_verify)
 const isVerified = computed(() => accountVerify.value === 'Verified')
 const isUnderReview = computed(() => accountVerify.value === 'Under Review')
@@ -59,10 +44,13 @@ const balance = computed(
 // Full account total — drives Equity and the P/L percentage.
 const totalBalance = computed(() => parseFloat(tradeDashboard.userData.user_balance) || 0)
 // Same formula as the Live Trade stats cards and WalletView.
-// Equity = balance + unrealised P/L of open trades. Realised P/L is already
-// credited to the balance when a trade closes, so adding closed_pl here would
-// count every closed trade twice.
-const equity = computed(() => totalBalance.value + (Number(totalActivePL.value) || 0))
+// Equity = balance + excluded ledger entries + active AI principal + unrealised P/L of open
+// trades. Realised P/L is already credited to the balance when a trade closes,
+// so adding closed_pl here would count every closed trade twice.
+const equityAdjustment = computed(() => parseFloat(tradeDashboard.userData.equity_adjustment) || 0)
+const equity = computed(
+  () => totalBalance.value + equityAdjustment.value + (Number(totalActivePL.value) || 0),
+)
 
 const activePLPercent = computed(() => {
   if (totalBalance.value <= 0) return null
@@ -118,7 +106,7 @@ const marketTabs = computed(() => {
   return favouriteSymbols.value.length ? [FAVOURITES_TAB, ...markets] : markets
 })
 
-const tabLabel = (tab) => (tab === FAVOURITES_TAB ? t('home.favourites') : tab)
+const tabLabel = (tab) => (tab === FAVOURITES_TAB ? t('home.favourites') : translateMarket(tab))
 
 const activeMarketTab = ref(null)
 
@@ -169,7 +157,7 @@ const marketStatusKeyFor = (market) => {
   if (m.includes('crypto')) return 'crypto'
   if (m.includes('forex')) return 'forex'
   if (m.includes('cfd')) return 'cfd'
-  if (m.includes('stock') || m.includes('commd') || m.includes('indices')) return 'equity'
+  if (m.includes('stock') || m.includes('comm') || m.includes('indices')) return 'equity'
   return null
 }
 
@@ -223,18 +211,12 @@ const iconFallback = (event, symbol) => {
       <!-- Profile row -->
       <div class="flex items-start justify-between mb-6">
         <div class="flex items-center gap-3">
-          <img
-            v-if="!avatarFailed"
-            :src="avatarUrl"
-            :alt="authStore.getUserName"
-            class="w-12 h-12 rounded-full bg-surface-800 object-cover"
-            @error="avatarFailed = true"
-          />
+          <!-- The backend has no profile photo field, so this is a neutral
+               placeholder rather than a generated illustration. -->
           <div
-            v-else
-            class="w-12 h-12 rounded-full bg-primary-600 text-on-primary flex items-center justify-center font-bold"
+            class="w-12 h-12 shrink-0 rounded-full bg-surface-800 text-surface-400 flex items-center justify-center"
           >
-            {{ userInitials }}
+            <i class="pi pi-user text-xl"></i>
           </div>
           <div>
             <div class="font-semibold text-base leading-tight">{{ authStore.getUserName }}</div>

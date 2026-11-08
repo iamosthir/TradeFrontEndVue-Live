@@ -24,23 +24,23 @@ const showFooter = computed(() => {
   return !routesWithoutFooter.includes(route.name)
 })
 
-// Set HTML dir attribute based on locale
-const setDirection = (currentLocale) => {
+const RTL_LOCALES = ['ar']
+
+// Keep <html lang> and <html dir> in sync with the active locale. `lang` has to
+// be the real locale, not just ar/en: declaring a French page as English tells
+// mobile browsers the content needs translating, which is exactly what we are
+// trying to avoid (see the notranslate opt-out in index.html).
+const applyLocaleToHtml = (currentLocale) => {
   const htmlElement = document.documentElement
-  if (currentLocale === 'ar') {
-    htmlElement.setAttribute('dir', 'rtl')
-    htmlElement.setAttribute('lang', 'ar')
-  } else {
-    htmlElement.setAttribute('dir', 'ltr')
-    htmlElement.setAttribute('lang', 'en')
-  }
+  htmlElement.setAttribute('lang', currentLocale)
+  htmlElement.setAttribute('dir', RTL_LOCALES.includes(currentLocale) ? 'rtl' : 'ltr')
 }
 
 // Watch for locale changes
 watch(
   locale,
   (newLocale) => {
-    setDirection(newLocale)
+    applyLocaleToHtml(newLocale)
   },
   { immediate: true },
 )
@@ -48,7 +48,7 @@ watch(
 // Initialize auth from localStorage on app mount
 onMounted(() => {
   authStore.initializeAuth()
-  setDirection(locale.value)
+  applyLocaleToHtml(locale.value)
 })
 </script>
 

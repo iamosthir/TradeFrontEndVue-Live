@@ -396,6 +396,9 @@
     "fullLegalName": "Vollständiger rechtlicher Name",
     "fullLegalNamePlaceholder": "Wie im Ausweisdokument angegeben",
     "dateOfBirth": "Geburtsdatum",
+    "dobPlaceholder": "TT/MM/JJJJ",
+    "dobHint": "Geben Sie das Datum als TT/MM/JJJJ ein oder wählen Sie es im Kalender.",
+    "dobInvalid": "Geben Sie ein gültiges Geburtsdatum ein, zum Beispiel 03/05/1990.",
     "nationality": "Staatsangehörigkeit",
     "selectNationality": "Staatsangehörigkeit auswählen",
     "idDocumentType": "Art des Ausweisdokuments",
@@ -581,7 +584,7 @@
   },
   "subTrade": {
     "title": "Portfolioverwaltung",
-    "accountManager": "Awaed-Account-Manager",
+    "accountManager": "Trading-Account-Manager",
     "noTime": "Haben Sie keine Zeit zum Handeln oder um zu lernen, wie man handelt?",
     "serviceDesc": "Unser Account-Management-Service ist die bequemste und profitabelste Lösung für Sie. Wir helfen Ihnen, Ihr Handelskonto an den Finanzmärkten über ein einfaches Abonnementmodell zu verwalten, betreut von unseren erfahrenen Fachleuten.",
     "termsApply": "Es gelten die Geschäftsbedingungen.",
@@ -730,5 +733,27 @@
     "enabled": "Aktiviert",
     "disabled": "Deaktiviert",
     "inquiriesText": "Bei Fragen oder für Support senden Sie uns bitte eine E-Mail an"
+  },
+  "markets": {
+    "forex": "Forex",
+    "stock": "Aktien",
+    "stocks": "Aktien",
+    "shares": "Aktien",
+    "commodities": "Rohstoffe",
+    "commodity": "Rohstoff",
+    "commd": "Rohstoffe",
+    "cryptocurrency": "Kryptowährungen",
+    "crypto": "Krypto",
+    "indices": "Indizes",
+    "index": "Index",
+    "cfd": "CFD",
+    "cfds": "CFDs",
+    "metals": "Metalle",
+    "energy": "Energie",
+    "futures": "Futures",
+    "bonds": "Anleihen",
+    "etf": "ETF",
+    "etfs": "ETFs",
+    "currencies": "Währungen"
   }
 }

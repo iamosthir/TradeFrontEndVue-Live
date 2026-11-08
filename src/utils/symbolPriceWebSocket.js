@@ -1,6 +1,6 @@
 /**
  * WebSocket service for real-time symbol price updates
- * Connects to wss://209-74-89-202.sslip.io/symbol-price
+ * Connects to wss://bluetrader.tech/symbol-price
  * Stays connected until page refresh or user logout
  *
  * Features:
@@ -50,7 +50,7 @@ export function initSymbolPriceWebSocket() {
 
   try {
     // live server
-    ws = new WebSocket('wss://209-74-89-202.sslip.io/symbol-price')
+    ws = new WebSocket('wss://bluetrader.tech/symbol-price')
 
     // test server
     // ws = new WebSocket('ws://127.0.0.1:3000/symbol-price')

@@ -110,15 +110,26 @@ const removeFile = () => {
 
 const fileLabel = computed(() => depositForm.value.payment_proof?.name || '')
 
-// A payment-link field (admin field of type "url") is rendered as a "Pay Now"
-// button that opens the link, instead of a copyable text row. Only http(s)
-// links are treated as pay links, to avoid opening unsafe URLs (e.g. javascript:).
-const isPayLink = (field) =>
-  field?.type === 'url' &&
-  typeof field.value === 'string' &&
-  /^https?:\/\//i.test(field.value.trim())
+// A field holding a payment link is rendered as a "Pay Now" button that opens
+// the link, instead of a copyable raw-text row. Admins can set the field type
+// to "url", but links usually arrive in plain "text" fields, so the value is
+// what decides. Only http(s) is accepted (a scheme-less "www." value is
+// upgraded), so unsafe URLs such as javascript: are never linked.
+const payLinkHref = (value) => {
+  if (typeof value !== 'string') return null
+  const raw = value.trim()
+  if (!raw) return null
+  const withScheme = /^www\./i.test(raw) ? `https://${raw}` : raw
+  return /^https?:\/\/\S+$/i.test(withScheme) ? withScheme : null
+}
 
-const payLinks = computed(() => (selectedMethod.value?.fields || []).filter(isPayLink))
+const isPayLink = (field) => payLinkHref(field?.value) !== null
+
+const payLinks = computed(() =>
+  (selectedMethod.value?.fields || [])
+    .filter(isPayLink)
+    .map((field) => ({ key: field.key, label: field.label, href: payLinkHref(field.value) })),
+)
 const infoFields = computed(() => (selectedMethod.value?.fields || []).filter((f) => !isPayLink(f)))
 
 const canSubmit = computed(
@@ -398,13 +409,17 @@ const submitDeposit = async () => {
               <a
                 v-for="link in payLinks"
                 :key="link.key"
-                :href="link.value"
+                :href="link.href"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="flex items-center justify-center gap-2 w-full py-3 rounded-lg font-semibold bg-gradient-to-r from-primary-600 to-primary-600 text-on-primary hover:opacity-90 transition-opacity"
               >
                 <i class="pi pi-external-link"></i>
-                {{ payLinks.length > 1 ? link.label : t('userDeposit.payNow') }}
+                {{
+                  payLinks.length > 1
+                    ? `${t('userDeposit.payNow')} — ${link.label}`
+                    : t('userDeposit.payNow')
+                }}
               </a>
             </div>
 

@@ -3,7 +3,7 @@ import axios from 'axios'
 import router from './router/index'
 
 const instance = axios.create({
-  baseURL: 'https://api.awaed.live/api/v1',
+  baseURL: 'https://api.bhmuae.online/api/v1',
   headers: {
     'Content-Type': 'application/json',
   },

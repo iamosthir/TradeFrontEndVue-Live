@@ -3,6 +3,7 @@ import Login from '../views/LoginView.vue'
 import ValidateUserAccess from '../views/ValidateUserAccess.vue'
 import UserDashboard from '../views/UserDashboard.vue'
 import { initiateTradeDashboard, isUserLoggedIn } from '@/utils/initiateTradeDashboard'
+import { initOrderEventsEcho } from '@/utils/orderEventsEcho'
 import LiveTradeView from '@/views/Trade/LiveTradeView.vue'
 import AboutView from '../views/AboutView.vue'
 import PackagesView from '../views/PackagesView.vue'
@@ -155,12 +156,12 @@ const router = createRouter({
           component: UserKYC,
           meta: { title: 'KYC Verification' },
         },
-        {
-          path: 'payment-settings',
-          name: 'user.payment-settings',
-          component: UserPaymentSettings,
-          meta: { title: 'Payment Settings' },
-        },
+        // {
+        //   path: 'payment-settings',
+        //   name: 'user.withdraw',
+        //   component: UserPaymentSettings,
+        //   meta: { title: 'Payment Settings' },
+        // },
         {
           path: 'api-management',
           name: 'user.api-management',
@@ -243,6 +244,8 @@ router.beforeEach((to, from, next) => {
   if (isUserLoggedIn()) {
     console.log('User is logged in, calling initiateTradeDashboard')
     initiateTradeDashboard()
+    // Listens for admin-side order edits. Self-guards against repeat calls.
+    initOrderEventsEcho()
   }
 
   next()

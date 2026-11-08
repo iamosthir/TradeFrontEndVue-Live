@@ -92,7 +92,7 @@
                 : 'text-surface-400 hover:text-surface-200',
             ]"
           >
-            {{ tab }}
+            {{ translateMarket(tab) }}
           </button>
         </SwiperSlide>
       </Swiper>
@@ -144,7 +144,7 @@
               class="text-xs"
               :class="[selectedSymbol?.id === symbol.id ? 'text-surface-200' : 'text-surface-400']"
             >
-              {{ symbol.market }}
+              {{ translateMarket(symbol.market) }}
             </div>
           </div>
         </div>
@@ -164,6 +164,7 @@
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useTradeDashboardStore } from '@/stores/tradeDashboard'
+import { translateMarket } from '@/utils/marketName'
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import { FreeMode, Navigation } from 'swiper/modules'
 import 'swiper/css'

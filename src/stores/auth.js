@@ -2,6 +2,7 @@ import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import { useTradeDashboardStore } from './tradeDashboard'
 import { closeSymbolPriceWebSocket } from '@/utils/symbolPriceWebSocket'
+import { closeOrderEventsEcho } from '@/utils/orderEventsEcho'
 import API from '@/ClientApi'
 
 export const useAuthStore = defineStore('auth', () => {
@@ -74,6 +75,10 @@ export const useAuthStore = defineStore('auth', () => {
 
     // Close WebSocket connection
     closeSymbolPriceWebSocket()
+
+    // Drop the order-events subscription so the next user to log in on this
+    // browser doesn't inherit the previous user's channel.
+    closeOrderEventsEcho()
 
     // Reset trade dashboard store on logout
     const tradeDashboardStore = useTradeDashboardStore()

@@ -396,6 +396,9 @@
     "fullLegalName": "Nom légal complet",
     "fullLegalNamePlaceholder": "Tel qu'indiqué sur la pièce d'identité",
     "dateOfBirth": "Date de naissance",
+    "dobPlaceholder": "JJ/MM/AAAA",
+    "dobHint": "Saisissez la date au format JJ/MM/AAAA, ou choisissez-la dans le calendrier.",
+    "dobInvalid": "Saisissez une date de naissance valide, par exemple 03/05/1990.",
     "nationality": "Nationalité",
     "selectNationality": "Sélectionner la nationalité",
     "idDocumentType": "Type de pièce d'identité",
@@ -581,7 +584,7 @@
   },
   "subTrade": {
     "title": "Gestion de portefeuille",
-    "accountManager": "Gestionnaire de compte Awaed",
+    "accountManager": "Gestionnaire de compte Trading",
     "noTime": "Vous n'avez pas le temps de trader ou d'apprendre à trader ?",
     "serviceDesc": "Notre service de gestion de compte est la solution la plus pratique et la plus rentable pour vous. Nous vous aidons à gérer votre compte de trading sur les marchés financiers grâce à un modèle d'abonnement simple, pris en charge par nos professionnels expérimentés.",
     "termsApply": "Conditions générales applicables.",
@@ -730,5 +733,27 @@
     "enabled": "Activé",
     "disabled": "Désactivé",
     "inquiriesText": "Pour toute demande ou assistance, veuillez nous envoyer un e-mail à"
+  },
+  "markets": {
+    "forex": "Forex",
+    "stock": "Actions",
+    "stocks": "Actions",
+    "shares": "Actions",
+    "commodities": "Matières premières",
+    "commodity": "Matière première",
+    "commd": "Matières premières",
+    "cryptocurrency": "Cryptomonnaies",
+    "crypto": "Crypto",
+    "indices": "Indices",
+    "index": "Indice",
+    "cfd": "CFD",
+    "cfds": "CFD",
+    "metals": "Métaux",
+    "energy": "Énergie",
+    "futures": "Contrats à terme",
+    "bonds": "Obligations",
+    "etf": "ETF",
+    "etfs": "ETF",
+    "currencies": "Devises"
   }
 }

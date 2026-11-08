@@ -3,13 +3,14 @@ import InputText from 'primevue/inputtext'
 import Button from 'primevue/button'
 import Dropdown from 'primevue/dropdown'
 import FileUpload from 'primevue/fileupload'
-import Calendar from 'primevue/calendar'
+import DatePicker from 'primevue/datepicker'
+import Popover from 'primevue/popover'
 import Tag from 'primevue/tag'
 import Steps from 'primevue/steps'
 import Toast from 'primevue/toast'
 import { useToast } from 'primevue/usetoast'
 import { useI18n } from 'vue-i18n'
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, nextTick } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import ClientApi from '@/ClientApi'
 import CountryCodesData from '@/data/CountryCodes.json'
@@ -254,6 +255,184 @@ const clearValidationError = (fieldName) => {
   }
 }
 
+// The date of birth is a plain numeric text input rather than PrimeVue's own,
+// for two reasons: PrimeVue hardcodes inputmode="none" on the DatePicker input,
+// which stops the on-screen keyboard from ever opening on phones, and it writes
+// that input imperatively, which a mask cannot share. The calendar is still
+// available through the icon, as an inline DatePicker inside a popover.
+const dobToday = new Date()
+const minDob = new Date(dobToday.getFullYear() - 100, dobToday.getMonth(), dobToday.getDate())
+const maxDob = dobToday
+const dobInputError = ref(false)
+const dobText = ref('')
+const dobInput = ref(null)
+const dobPanel = ref(null)
+
+// Builds "dd/mm/yyyy" from a stream of digits, dropping any digit that would
+// make the day or month impossible. Each segment completes as soon as no
+// further digit could keep it valid: a leading 4-9 is a whole day (5 -> 05),
+// a leading 2-9 a whole month (6 -> 06). A second digit that overflows the
+// segment is discarded and the leading digit is padded instead, so 32 -> 03
+// and 56 -> 05, matching how people correct a mistyped date.
+const buildDobSegments = (digits) => {
+  let day = ''
+  let month = ''
+  let year = ''
+
+  for (const char of digits) {
+    if (day.length < 2) {
+      if (day === '') {
+        day = char >= '4' ? `0${char}` : char
+      } else {
+        const candidate = day + char
+        // A leading 0 stays open, so 0 then 0 keeps waiting for a real day.
+        day = Number(candidate) >= 1 && Number(candidate) <= 31 ? candidate : `0${day}`
+      }
+      // "00" is not a day: fall back to an open segment rather than a wrong one.
+      if (day === '00') day = '0'
+    } else if (month.length < 2) {
+      if (month === '') {
+        month = char >= '2' ? `0${char}` : char
+      } else {
+        const candidate = month + char
+        month = Number(candidate) >= 1 && Number(candidate) <= 12 ? candidate : `0${month}`
+      }
+      if (month === '00') month = '0'
+    } else if (year.length < 4) {
+      year += char
+    }
+  }
+
+  return { day, month, year }
+}
+
+const formatDobSegments = ({ day, month, year }) => {
+  if (day.length < 2) return day
+  if (month.length < 2) return `${day}/${month}`
+  return `${day}/${month}/${year}`
+}
+
+// A complete, real date, or null while the field is still being filled in.
+const dobSegmentsToDate = ({ day, month, year }) => {
+  if (day.length !== 2 || month.length !== 2 || year.length !== 4) return null
+  const parsed = new Date(Number(year), Number(month) - 1, Number(day))
+  // Reject dates JavaScript would silently roll over, e.g. 31/02/1990.
+  if (
+    parsed.getFullYear() !== Number(year) ||
+    parsed.getMonth() !== Number(month) - 1 ||
+    parsed.getDate() !== Number(day)
+  ) {
+    return null
+  }
+  return parsed < minDob || parsed > maxDob ? null : parsed
+}
+
+const formatDobText = (date) => {
+  if (!date) return ''
+  const day = String(date.getDate()).padStart(2, '0')
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  return `${day}/${month}/${date.getFullYear()}`
+}
+
+// Re-runs the mask over whatever is now in the field and syncs the model.
+// Deleting is handled by the same pass: a trailing "/" disappears with the
+// digit before it, so backspace never gets stuck on a separator.
+const applyDobMask = (rawText, { trimTrailingDigit = false } = {}) => {
+  let digits = String(rawText || '').replace(/\D/g, '')
+  if (trimTrailingDigit) digits = digits.slice(0, -1)
+
+  const segments = buildDobSegments(digits)
+  dobText.value = formatDobSegments(segments)
+
+  const anyDigits = digits.length > 0
+  const parsed = dobSegmentsToDate(segments)
+  kycData.value.dateOfBirth = parsed
+  // Only complain once the field is full; a half-typed date is not an error.
+  dobInputError.value = anyDigits && segments.year.length === 4 && !parsed
+  if (parsed) clearValidationError('date_of_birth')
+}
+
+// A whole date arriving at once - pasted, or autofilled from the browser's
+// stored birthday - is not a digit stream, so read it as a date first and
+// accept the shapes people paste: 1990-05-03, 3.5.1990, 03/05/1990.
+const dobDigitsFromLooseText = (text) => {
+  const parts = String(text || '')
+    .trim()
+    .split(/\D+/)
+    .filter(Boolean)
+  if (parts.length !== 3) return null
+
+  const isIso = parts[0].length === 4
+  const [day, month, yearPart] = isIso
+    ? [parts[2], parts[1], parts[0]]
+    : [parts[0], parts[1], parts[2]]
+  if (day.length > 2 || month.length > 2 || yearPart.length > 4) return null
+
+  // A two-digit year on a birth date belongs to the past: "90" is 1990, "05" is 2005.
+  const year =
+    yearPart.length <= 2
+      ? String(Number(yearPart) + (Number(yearPart) <= dobToday.getFullYear() % 100 ? 2000 : 1900))
+      : yearPart
+
+  return `${day.padStart(2, '0')}${month.padStart(2, '0')}${year}`
+}
+
+// The mask only ever appends, so the caret belongs at the end. Rewriting the
+// element directly matters when the mask rejected the keystroke: the bound
+// value is then unchanged and Vue would leave the stray character on screen.
+const syncDobInputEl = (el) => {
+  nextTick(() => {
+    const target = el || dobInput.value
+    if (!target) return
+    target.value = dobText.value
+    if (document.activeElement === target) {
+      target.setSelectionRange(dobText.value.length, dobText.value.length)
+    }
+  })
+}
+
+const onDobInput = (event) => {
+  const el = event.target
+  // Autofill replaces the whole field rather than typing into it.
+  const isWholesale = !event.inputType || event.inputType === 'insertReplacementText'
+  const looseDigits = isWholesale ? dobDigitsFromLooseText(el.value) : null
+
+  if (looseDigits) {
+    applyDobMask(looseDigits)
+    syncDobInputEl(el)
+    return
+  }
+
+  // A deletion that removed only the auto-inserted "/" must also take the digit
+  // it belonged to, otherwise the mask puts the separator straight back.
+  const deletedSeparatorOnly =
+    event.inputType === 'deleteContentBackward' &&
+    String(el.value).replace(/\D/g, '').length === dobText.value.replace(/\D/g, '').length
+
+  applyDobMask(el.value, { trimTrailingDigit: deletedSeparatorOnly })
+  syncDobInputEl(el)
+}
+
+const onDobPaste = (event) => {
+  const digits = dobDigitsFromLooseText(event.clipboardData?.getData('text'))
+  if (!digits) return
+  event.preventDefault()
+  applyDobMask(digits)
+  syncDobInputEl(event.target)
+}
+
+const toggleDobPanel = (event) => {
+  dobPanel.value?.toggle(event)
+}
+
+const onDobCalendarSelect = (date) => {
+  dobText.value = formatDobText(date)
+  kycData.value.dateOfBirth = date
+  dobInputError.value = false
+  clearValidationError('date_of_birth')
+  dobPanel.value?.hide()
+}
+
 // Initialize verification status based on user's KYC status
 onMounted(async () => {
   // Fetch fresh user profile data to ensure KYC status is up-to-date
@@ -326,7 +505,10 @@ onMounted(async () => {
     </div>
 
     <!-- Step 1: Personal Information -->
-    <section v-if="!isKycVerified && currentStep === 0" class="mb-8 p-6 bg-surface-700/50 rounded-lg">
+    <section
+      v-if="!isKycVerified && currentStep === 0"
+      class="mb-8 p-6 bg-surface-700/50 rounded-lg"
+    >
       <h2 class="text-xl font-semibold mb-1">{{ t('userKYC.personalInfoTitle') }}</h2>
       <p class="text-surface-400 text-sm mb-6">
         {{ t('userKYC.personalInfoDesc') }}
@@ -354,26 +536,47 @@ onMounted(async () => {
           <label for="dob" class="text-sm font-medium mb-2 text-surface-300">{{
             t('userKYC.dateOfBirth')
           }}</label>
-          <Calendar
-            id="dob"
-            v-model="kycData.dateOfBirth"
-            dateFormat="mm/dd/yy"
-            :maxDate="new Date()"
-            showIcon
-            class="w-full"
-            @update:modelValue="clearValidationError('date_of_birth')"
-            :pt="{
-              root: { class: 'w-full' },
-              input: {
-                class: [
-                  'bg-surface-800 border-surface-600 text-white w-full',
-                  { 'border-red-500': getValidationError('date_of_birth') },
-                ],
-              },
-            }"
-          />
-          <small v-if="getValidationError('date_of_birth')" class="text-red-400 mt-1">
+          <div class="flex gap-2">
+            <input
+              id="dob"
+              ref="dobInput"
+              :value="dobText"
+              type="text"
+              inputmode="numeric"
+              autocomplete="bday"
+              dir="ltr"
+              maxlength="10"
+              :placeholder="t('userKYC.dobPlaceholder')"
+              class="p-inputtext flex-1 min-w-0 bg-surface-800 border-surface-600 text-white"
+              :class="{ 'border-red-500': getValidationError('date_of_birth') || dobInputError }"
+              @input="onDobInput"
+              @paste="onDobPaste"
+            />
+            <Button
+              type="button"
+              icon="pi pi-calendar"
+              :aria-label="t('userKYC.dateOfBirth')"
+              class="shrink-0 bg-surface-800 border-surface-600 text-surface-300"
+              @click="toggleDobPanel"
+            />
+          </div>
+          <Popover ref="dobPanel">
+            <DatePicker
+              :modelValue="kycData.dateOfBirth"
+              inline
+              :minDate="minDob"
+              :maxDate="maxDob"
+              @date-select="onDobCalendarSelect"
+            />
+          </Popover>
+          <small v-if="dobInputError" class="text-red-400 mt-1">
+            {{ t('userKYC.dobInvalid') }}
+          </small>
+          <small v-else-if="getValidationError('date_of_birth')" class="text-red-400 mt-1">
             {{ getValidationError('date_of_birth') }}
+          </small>
+          <small v-else class="text-surface-500 mt-1 text-xs">
+            {{ t('userKYC.dobHint') }}
           </small>
         </div>
 
@@ -511,7 +714,10 @@ onMounted(async () => {
     </section>
 
     <!-- Step 2: Document Upload -->
-    <section v-if="!isKycVerified && currentStep === 1" class="mb-8 p-6 bg-surface-700/50 rounded-lg">
+    <section
+      v-if="!isKycVerified && currentStep === 1"
+      class="mb-8 p-6 bg-surface-700/50 rounded-lg"
+    >
       <h2 class="text-xl font-semibold mb-1">{{ t('userKYC.documentUpload') }}</h2>
       <p class="text-surface-400 text-sm mb-6">
         {{ t('userKYC.documentUploadDesc') }}
@@ -608,7 +814,10 @@ onMounted(async () => {
     </section>
 
     <!-- Step 3: Review & Submit -->
-    <section v-if="!isKycVerified && currentStep === 2" class="mb-8 p-6 bg-surface-700/50 rounded-lg">
+    <section
+      v-if="!isKycVerified && currentStep === 2"
+      class="mb-8 p-6 bg-surface-700/50 rounded-lg"
+    >
       <h2 class="text-xl font-semibold mb-1">{{ t('userKYC.reviewSubmit') }}</h2>
       <p class="text-surface-400 text-sm mb-6">
         {{ t('userKYC.reviewSubmitDesc') }}
@@ -624,7 +833,7 @@ onMounted(async () => {
             </div>
             <div>
               <span class="text-surface-400">{{ t('userKYC.dateOfBirth') }}:</span>
-              <span class="ml-2">{{ kycData.dateOfBirth || t('userKYC.notProvided') }}</span>
+              <span class="ml-2">{{ dobText || t('userKYC.notProvided') }}</span>
             </div>
             <div>
               <span class="text-surface-400">{{ t('userKYC.nationality') }}:</span>

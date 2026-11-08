@@ -546,6 +546,9 @@
     "fullLegalName": "Full Legal Name",
     "fullLegalNamePlaceholder": "As shown on ID document",
     "dateOfBirth": "Date of Birth",
+    "dobPlaceholder": "DD/MM/YYYY",
+    "dobHint": "Type the date as DD/MM/YYYY, or pick it from the calendar.",
+    "dobInvalid": "Enter a valid date of birth, for example 03/05/1990.",
     "nationality": "Nationality",
     "selectNationality": "Select Nationality",
     "idDocumentType": "ID Document Type",
@@ -742,7 +745,7 @@
   },
   "subTrade": {
     "title": "Portfolio Management",
-    "accountManager": "Awaed Account Manager",
+    "accountManager": "Trading Account Manager",
     "noTime": "Don't have the time to trade or learn how to trade?",
     "serviceDesc": "Our Account Management Service is the most convenient and profitable solution for you. We help you manage your trading account in the financial markets through a simple subscription model, handled by our experienced professionals.",
     "termsApply": "Terms and conditions apply.",
@@ -902,5 +905,27 @@
     "enabled": "Enabled",
     "disabled": "Disabled",
     "inquiriesText": "For any inquiries or support, please email us at"
+  },
+  "markets": {
+    "forex": "Forex",
+    "stock": "Stock",
+    "stocks": "Stocks",
+    "shares": "Shares",
+    "commodities": "Commodities",
+    "commodity": "Commodity",
+    "commd": "Commodities",
+    "cryptocurrency": "Cryptocurrency",
+    "crypto": "Crypto",
+    "indices": "Indices",
+    "index": "Index",
+    "cfd": "CFD",
+    "cfds": "CFDs",
+    "metals": "Metals",
+    "energy": "Energy",
+    "futures": "Futures",
+    "bonds": "Bonds",
+    "etf": "ETF",
+    "etfs": "ETFs",
+    "currencies": "Currencies"
   }
 }

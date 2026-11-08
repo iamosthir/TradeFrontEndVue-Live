@@ -90,10 +90,12 @@ const pollActiveOrders = async () => {
       // Check if any orders were removed (closed by SL/TP)
       const removedOrderIds = [...currentOrderIds].filter((id) => !newOrderIds.has(id))
 
-      if (removedOrderIds.length > 0) {
-        // Update active orders
-        tradeDashboard.setActiveOrders(newOrders)
+      // Always apply the fresh rows. An admin editing open price or lots leaves
+      // the id set untouched, so keying the update off ids alone silently threw
+      // the edit away and left P/L computed from a stale unit_price.
+      tradeDashboard.setActiveOrders(newOrders)
 
+      if (removedOrderIds.length > 0) {
         // Also refresh closed orders to show newly closed orders
         const closedOrdersResp = await window.API.post('/closed-orders', {})
         if (closedOrdersResp.data.success) {
@@ -110,9 +112,6 @@ const pollActiveOrders = async () => {
           detail: t('trade.ordersAutoClosed', { count: removedOrderIds.length }),
           life: 5000,
         })
-      } else if (newOrders.length !== currentOrderIds.size) {
-        // Order count changed, update silently
-        tradeDashboard.setActiveOrders(newOrders)
       }
     }
   } catch (error) {

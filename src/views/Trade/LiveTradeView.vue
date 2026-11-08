@@ -56,10 +56,11 @@ const statsCards = computed(() => {
     },
     {
       name: t('trade.equity'),
-      // Equity = balance + unrealised P/L of open trades. Realised P/L is
-      // already credited to the balance when a trade closes, so adding
-      // closedPL here would count every closed trade twice.
-      price: `$${(Number(userData.user_balance || 0) + Number(activePL || 0)).toFixed(2)}`,
+      // Equity = balance + excluded ledger entries + active AI principal + unrealised P/L of
+      // open trades. Realised P/L is already credited to the balance when a
+      // trade closes, so adding closedPL here would count every closed trade
+      // twice.
+      price: `$${(Number(userData.user_balance || 0) + Number(userData.equity_adjustment || 0) + Number(activePL || 0)).toFixed(2)}`,
       gradient: 'from-yellow-500 to-orange-500',
       icon: 'pi pi-chart-bar',
     },

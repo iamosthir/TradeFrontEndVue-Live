@@ -289,7 +289,7 @@ const toggleUserMenu = (event) => {
           {{ userMenuItems[0].items[0].label }}
         </router-link>
         <router-link
-          :to="{ name: 'user.payment-settings' }"
+          :to="{ name: 'user.withdraw' }"
           class="text-surface-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
           @click="isMobileMenuVisible = false"
         >

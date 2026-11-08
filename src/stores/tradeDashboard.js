@@ -13,6 +13,8 @@ export const useTradeDashboardStore = defineStore('tradeDashboard', () => {
     used_margin: 0,
     free_margin: 0,
     closed_pl: 0,
+    // Excluded ledger entries and active AI principal; part of equity only.
+    equity_adjustment: 0,
   })
 
   // Active orders from /active-orders
@@ -162,6 +164,7 @@ export const useTradeDashboardStore = defineStore('tradeDashboard', () => {
       used_margin: 0,
       free_margin: 0,
       closed_pl: 0,
+      equity_adjustment: 0,
     }
     activeOrders.value = []
     pendingOrders.value = []
