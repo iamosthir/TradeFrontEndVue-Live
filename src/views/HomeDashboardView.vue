@@ -8,6 +8,7 @@ import { useActiveOrdersLive } from '@/composables/useActiveOrdersLive'
 import { setExtraSubscriptions, clearExtraSubscriptions } from '@/utils/symbolPriceWebSocket'
 import { translateMarket } from '@/utils/marketName'
 import LivePriceCell from '@/components/common/LivePriceCell.vue'
+import ClientTypeBadge from '@/components/common/ClientTypeBadge.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -219,7 +220,10 @@ const iconFallback = (event, symbol) => {
             <i class="pi pi-user text-xl"></i>
           </div>
           <div>
-            <div class="font-semibold text-base leading-tight">{{ authStore.getUserName }}</div>
+            <div class="flex items-center gap-1.5 font-semibold text-base leading-tight">
+              {{ authStore.getUserName }}
+              <ClientTypeBadge :type="authStore.clientType" size="sm" />
+            </div>
             <router-link
               v-if="!isVerified"
               :to="{ name: 'user.kyc' }"

@@ -10,6 +10,7 @@ import Dropdown from 'primevue/dropdown'
 import Menu from 'primevue/menu'
 import { RouterLink } from 'vue-router'
 import ThemeSwitcher from './ThemeSwitcher.vue'
+import ClientTypeBadge from '@/components/common/ClientTypeBadge.vue'
 import { useBrandLogo } from '@/composables/useBrandLogo'
 
 // Initialize router, auth store, site settings, and i18n
@@ -174,7 +175,10 @@ const toggleUserMenu = (event) => {
           </router-link>
 
           <div v-if="authStore.isLoggedIn" class="flex items-center space-x-2">
-            <span class="text-surface-300 text-sm font-medium">{{ authStore.getUserName }}</span>
+            <span class="inline-flex items-center gap-1.5 text-surface-300 text-sm font-medium">
+              {{ authStore.getUserName }}
+              <ClientTypeBadge :type="authStore.clientType" size="sm" />
+            </span>
             <Button
               type="button"
               icon="pi pi-user"

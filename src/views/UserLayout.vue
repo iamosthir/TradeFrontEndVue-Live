@@ -6,6 +6,7 @@ import Sidebar from 'primevue/sidebar'
 import Button from 'primevue/button'
 import { RouterView, RouterLink } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import ClientTypeBadge from '@/components/common/ClientTypeBadge.vue'
 import { useI18n } from 'vue-i18n'
 
 const authStore = useAuthStore()
@@ -92,7 +93,10 @@ const navItems = computed(() => [
             shape="circle"
             alt="User Avatar"
           />
-          <h2 class="text-xl font-semibold mb-2">{{ userProfile.name }}</h2>
+          <h2 class="flex items-center gap-2 text-xl font-semibold mb-2">
+            {{ userProfile.name }}
+            <ClientTypeBadge :type="authStore.clientType" size="md" />
+          </h2>
           <Chip :label="userProfile.email" class="text-sm bg-surface-700 text-surface-300" />
         </div>
 
@@ -127,7 +131,10 @@ const navItems = computed(() => [
               shape="circle"
               alt="User Avatar"
             />
-            <h2 class="text-xl font-semibold mb-2">{{ userProfile.name }}</h2>
+            <h2 class="flex items-center gap-2 text-xl font-semibold mb-2">
+              {{ userProfile.name }}
+              <ClientTypeBadge :type="authStore.clientType" size="md" />
+            </h2>
             <Chip :label="userProfile.email" class="text-sm bg-surface-700 text-surface-300" />
           </div>
 

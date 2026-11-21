@@ -93,11 +93,15 @@ export const useAuthStore = defineStore('auth', () => {
     return `${user.value.name || ''} ${user.value.l_name || ''}`.trim()
   })
 
+  // Account tier set in the admin panel (Gold, VIP, …), or null.
+  const clientType = computed(() => user.value?.client_type ?? null)
+
   return {
     user,
     token,
     isLoggedIn,
     getUserName,
+    clientType,
     initializeAuth,
     setAuth,
     clearAuth,
