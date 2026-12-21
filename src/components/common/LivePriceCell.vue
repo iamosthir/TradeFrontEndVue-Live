@@ -51,14 +51,27 @@ onUnmounted(() => {
 <template>
   <span
     dir="ltr"
-    class="tabular-nums transition-colors duration-500"
-    :class="
-      direction === 'up'
-        ? 'text-green-400'
-        : direction === 'down'
-          ? 'text-red-400'
-          : 'text-surface-200'
-    "
+    class="live-price"
+    :class="{ 'is-up': direction === 'up', 'is-down': direction === 'down' }"
     >{{ display }}</span
   >
 </template>
+
+<style scoped>
+/* Ticks flash in fast, then ease back to the normal text color. */
+.live-price {
+  display: inline-block;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  transition: color 600ms ease;
+}
+.live-price.is-up {
+  color: var(--up);
+  transition-duration: 60ms;
+}
+.live-price.is-down {
+  color: var(--down);
+  transition-duration: 60ms;
+}
+</style>

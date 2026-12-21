@@ -1050,9 +1050,9 @@ html:not(.dark) .ds-skel::after {
 
 /* ---- Sheets ---- */
 .ds-sheet-root {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 1000;
 }
 .ds-sheet-scrim {
   position: absolute;

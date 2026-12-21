@@ -2,5 +2,7 @@
 @import './icons/regular/style.css';
 @import './icons/fill/style.css';
 @import './tokens.css';
+@import './base.css';
 @import './utilities.css';
 @import './components.css';
+@import './shell.css';

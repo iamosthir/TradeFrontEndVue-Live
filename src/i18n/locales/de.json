@@ -755,5 +755,14 @@
     "etf": "ETF",
     "etfs": "ETFs",
     "currencies": "Währungen"
+  },
+  "shell": {
+    "back": "Zurück",
+    "language": "Sprache",
+    "preferences": "Einstellungen",
+    "explore": "Entdecken",
+    "openMenu": "Menü öffnen",
+    "accountMenu": "Kontomenü",
+    "openOrders": "Offene Orders"
   }
 }

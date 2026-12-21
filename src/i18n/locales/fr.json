@@ -755,5 +755,14 @@
     "etf": "ETF",
     "etfs": "ETF",
     "currencies": "Devises"
+  },
+  "shell": {
+    "back": "Retour",
+    "language": "Langue",
+    "preferences": "Préférences",
+    "explore": "Découvrir",
+    "openMenu": "Ouvrir le menu",
+    "accountMenu": "Menu du compte",
+    "openOrders": "Ordres ouverts"
   }
 }

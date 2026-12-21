@@ -8,8 +8,10 @@ The design system for the redesign. The reference design is `../TraderFront.mock
 | --- | --- |
 | `index.css` | Entry, imported once from `src/main.js` after `style.css` |
 | `tokens.css` | Fonts, colors, radius, spacing, motion |
+| `base.css` | Page-wide basics: font, page colors, `color-scheme`, focus ring for `ds-` controls, scroll lock |
 | `utilities.css` | Text helpers (`ds-t-2`, `ds-mono`, `ds-ltr` and so on) and shared keyframes |
 | `components.css` | Component classes (`ds-card`, `ds-btn`, `ds-group`, `ds-seg` and so on) |
+| `shell.css` | App shell: layout around pages, page transitions, popovers, sheets as dialogs on desktop, PrimeVue toast restyle, hover states |
 | `fonts/` | Geist, Geist Mono, IBM Plex Sans Arabic (SIL Open Font License 1.1) |
 | `icons/` | Phosphor icons, regular (`ph ph-house`) and fill (`ph-fill ph-house`), MIT license |
 
@@ -31,6 +33,19 @@ Nothing here replaces the theme store. `stores/theme.js` keeps setting the brand
 - The Light theme (no `.dark`) uses the mockup's light neutrals.
 - Buy and sell (`--buy`, `--sell`) and profit and loss (`--up`, `--down`) are fixed and do not follow the theme.
 
-## What is not here yet
+## Layout
 
-Page-wide base styles (body font and size, background, focus ring, `color-scheme`) come with the app shell in step 0.2, since they change every page at once. Interactive pieces such as sheets, segmented control and slide to confirm become Vue components in `src/components/v2/` when the first screen needs them.
+- Below 1024px: the app layout. A fixed top bar (brand on the main tabs, back button and title on inner screens) and the floating tab bar for signed-in users.
+- From 1024px: the website layout, with a fixed top navigation.
+- `--ds-shell-top` is the height of whichever top bar is showing; anything a page pins to the top should sit below it.
+- Pages get transitions from `App.vue`: `ds-page` on the website; `ds-tab`, `ds-push` and `ds-pop` in the app. Going back restores the scroll position.
+- Screens can add buttons to the app top bar with `<Teleport to="#ds-topbar-actions">`.
+
+## Vue components (`src/components/v2/`)
+
+| Component | Use |
+| --- | --- |
+| `DsSheet` | Bottom sheet on mobile (drag down to close), centred dialog from 1024px. `v-model:open`, `title`, `large`, `flush`, `#foot` slot. Locks page scroll while open. |
+| `DsPopover` | Menu that drops from its trigger. Put both inside a `ds-pop-wrap` element; a click outside or Esc closes it. |
+
+Other interactive pieces, such as the segmented control and slide to confirm, are added here when the first screen needs them.

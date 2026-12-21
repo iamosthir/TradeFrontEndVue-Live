@@ -11,6 +11,9 @@ const props = defineProps({
   // { id, name, icon_type: 'image' | 'emoji' | 'color', icon_url, emoji, color }
   type: { type: Object, default: null },
   size: { type: String, default: 'sm' },
+  // Inside a button or link: not focusable on its own and no tooltip, so the
+  // control around it stays the only interactive element.
+  decorative: { type: Boolean, default: false },
 })
 
 const SIZES = {
@@ -122,21 +125,20 @@ onBeforeUnmount(hide)
     v-if="type"
     ref="anchor"
     role="img"
-    tabindex="0"
+    :tabindex="decorative ? undefined : 0"
     :aria-label="type.name"
     :aria-describedby="open ? tooltipId : undefined"
     :style="badgeStyle"
     :class="[
-      'inline-grid shrink-0 select-none place-items-center overflow-hidden rounded-full align-middle cursor-default',
-      'ring-1 ring-surface-600/50 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
+      'ctb inline-grid shrink-0 select-none place-items-center overflow-hidden rounded-full align-middle',
       dims.box,
-      neutral ? 'bg-surface-800' : '',
+      neutral ? 'is-neutral' : '',
     ]"
-    @pointerenter="onPointerEnter"
-    @pointerleave="onPointerLeave"
-    @pointerup="onTap"
-    @focus="show"
-    @blur="hide"
+    @pointerenter="!decorative && onPointerEnter($event)"
+    @pointerleave="!decorative && onPointerLeave($event)"
+    @pointerup="!decorative && onTap($event)"
+    @focus="!decorative && show()"
+    @blur="!decorative && hide()"
     @keydown.esc="hide"
   >
     <img
@@ -168,9 +170,7 @@ onBeforeUnmount(hide)
           class="fixed z-[2000] pointer-events-none"
           :style="{ top: `${position.top}px`, left: `${position.left}px` }"
         >
-          <span
-            class="block -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md bg-surface-50 px-2 py-1 text-xs font-medium text-surface-900 shadow-lg"
-          >
+          <span class="ctb-tip block -translate-x-1/2 -translate-y-full whitespace-nowrap">
             {{ type.name }}
           </span>
         </span>
@@ -178,3 +178,27 @@ onBeforeUnmount(hide)
     </Teleport>
   </span>
 </template>
+
+<style scoped>
+.ctb {
+  cursor: default;
+  outline: none;
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+.ctb.is-neutral {
+  background: var(--fill);
+}
+.ctb:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.ctb-tip {
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--bg);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: var(--shadow-float);
+}
+</style>

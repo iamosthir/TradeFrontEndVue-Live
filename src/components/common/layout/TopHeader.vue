@@ -1,22 +1,23 @@
 <script setup>
-import { ref, watch, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, watch, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useSiteSettingsStore } from '@/stores/siteSettings'
+import { useTradeDashboardStore } from '@/stores/tradeDashboard'
 import { useI18n } from 'vue-i18n'
-import Sidebar from 'primevue/sidebar'
-import Button from 'primevue/button'
-import Dropdown from 'primevue/dropdown'
-import Menu from 'primevue/menu'
 import { RouterLink } from 'vue-router'
 import ThemeSwitcher from './ThemeSwitcher.vue'
 import ClientTypeBadge from '@/components/common/ClientTypeBadge.vue'
+import DsPopover from '@/components/v2/DsPopover.vue'
+import DsSheet from '@/components/v2/DsSheet.vue'
 import { useBrandLogo } from '@/composables/useBrandLogo'
 
 // Initialize router, auth store, site settings, and i18n
 const router = useRouter()
+const route = useRoute()
 const authStore = useAuthStore()
 const siteSettingsStore = useSiteSettingsStore()
+const tradeDashboard = useTradeDashboardStore()
 const { t, locale } = useI18n()
 
 // Get site name and logo from settings
@@ -24,7 +25,7 @@ const siteName = computed(() => siteSettingsStore.siteName)
 // Logo follows the active theme (dark logo in dark themes, light logo in light).
 const { logoSrc: logoUrl } = useBrandLogo()
 
-// This ref will control the visibility of the mobile sidebar
+// This ref controls the visibility of the mobile menu (now a bottom sheet)
 const isMobileMenuVisible = ref(false)
 
 // Navigation items (computed so labels update when locale changes)
@@ -68,322 +69,752 @@ watch(
   { immediate: true },
 )
 
-// --- NEW RIGHT SIDE USER MENU ITEMS ---
-// (computed so labels update when locale changes)
-const userMenuItems = computed(() => [
-  {
-    label: t('common.account'),
-    items: [
-      {
-        label: t('common.settings'),
-        icon: 'pi pi-cog',
-        command: () => {
-          router.push({ name: 'user.settings' })
-        },
-      },
-      {
-        label: t('user.withdraw'),
-        icon: 'pi pi-wallet',
-        command: () => {
-          router.push({ name: 'user.withdraw' })
-        },
-      },
-    ],
-  },
-  {
-    label: t('common.finance'),
-    items: [
-      {
-        label: t('common.deposits'),
-        icon: 'pi pi-arrow-circle-down',
-        command: () => {
-          router.push({ name: 'user.deposit' })
-        },
-      },
-      {
-        label: t('common.withdraw'),
-        icon: 'pi pi-arrow-circle-up',
-        command: () => {
-          router.push({ name: 'user.withdraw' })
-        },
-      },
-    ],
-  },
-  {
-    separator: true,
-  },
-  {
-    label: t('common.logout'),
-    icon: 'pi pi-sign-out',
-    command: () => {
-      authStore.clearAuth()
-      router.push({ name: 'login' })
-    },
-    class: 'text-red-500 hover:bg-surface-700',
-  },
+// Sign out: same sequence as before (clear auth, then go to the login page)
+const logout = () => {
+  isMobileMenuVisible.value = false
+  userMenuOpen.value = false
+  authStore.clearAuth()
+  router.push({ name: 'login' })
+}
+
+// ---------------------------------------------------------------------------
+// Design v2 — everything below is presentation only.
+// ---------------------------------------------------------------------------
+
+const ICONS = {
+  '/': 'ph-house',
+  '/packages': 'ph-briefcase',
+  '/ai-technology': 'ph-cpu',
+  '/support': 'ph-lifebuoy',
+}
+
+// Website navigation. Signed in, it carries the app's main sections too.
+// No Home link when signed in: Home is the mobile dashboard and sends desktop
+// visitors to Live Trade (HomeDashboardView). It returns with step 3.
+const desktopNav = computed(() =>
+  authStore.isLoggedIn
+    ? [
+        { label: t('bottomNav.trade'), to: '/live-trade' },
+        { label: t('bottomNav.orders'), to: '/orders', count: true },
+        { label: t('bottomNav.wallet'), to: '/wallet' },
+        { label: t('common.packages'), to: '/packages' },
+        { label: t('common.aiTechnology'), to: '/ai-technology' },
+      ]
+    : navItems.value,
+)
+
+// Account links (desktop menu and mobile sheet)
+const accountLinks = computed(() => [
+  { label: t('common.settings'), icon: 'ph-gear-six', to: { name: 'user.settings' } },
+  { label: t('user.deposit'), icon: 'ph-arrow-down', to: { name: 'user.deposit' } },
+  { label: t('user.withdraw'), icon: 'ph-arrow-up', to: { name: 'user.withdraw' } },
+  { label: t('user.aiPlans'), icon: 'ph-robot', to: { name: 'user.ai-plans' } },
 ])
 
-// Ref for the Menu component instance
-const userMenu = ref(null)
+// Pages in the mobile sheet that the tab bar does not already cover
+const sheetNavItems = computed(() =>
+  (authStore.isLoggedIn
+    ? navItems.value.filter((item) => item.to === '/ai-technology' || item.to === '/support')
+    : navItems.value
+  ).map((item) => ({ ...item, icon: ICONS[item.to] })),
+)
 
-// Method to toggle the Menu visibility
-const toggleUserMenu = (event) => {
-  userMenu.value.toggle(event)
+const openOrdersCount = computed(() =>
+  authStore.isLoggedIn ? tradeDashboard.activeOrders?.length || 0 : 0,
+)
+
+const email = computed(() => authStore.user?.email || '')
+const initials = computed(() => {
+  const u = authStore.user || {}
+  const letters = `${(u.name || '').trim().charAt(0)}${(u.l_name || '').trim().charAt(0)}`
+  return (letters || authStore.getUserName.charAt(0) || '?').toUpperCase()
+})
+const brandLetter = computed(() => (siteName.value || '').trim().charAt(0).toUpperCase())
+
+const isLinkActive = (to, isActive, isExactActive) => (to === '/' ? isExactActive : isActive)
+
+// Popovers
+const userMenuOpen = ref(false)
+const langMenuOpen = ref(false)
+const setLanguage = (lang) => {
+  selectedLanguage.value = lang
+  langMenuOpen.value = false
 }
+
+// Close every menu when the page changes (including browser back)
+watch(
+  () => route.fullPath,
+  () => {
+    isMobileMenuVisible.value = false
+    userMenuOpen.value = false
+    langMenuOpen.value = false
+  },
+)
+
+// Mobile top bar: brand on the main tabs, back + title on inner screens
+const TAB_ROUTES = ['home', 'packages', 'live.trade', 'wallet', 'orders']
+const ROUTE_TITLES = {
+  about: 'common.about',
+  support: 'common.support',
+  packages: 'common.packages',
+  'ai-technology': 'common.aiTechnology',
+  'user-dashboard': 'common.dashboard',
+  'user.settings': 'user.myProfile',
+  'user.security': 'user.security',
+  'user.notifications': 'user.notifications',
+  'user.currency-preferences': 'user.currencyPreferences',
+  'user.kyc': 'user.kyc',
+  'user.api-management': 'user.apiManagement',
+  'user.fast-kyc': 'user.fast_kyc',
+  'user.deposit': 'user.deposit',
+  'user.withdraw': 'user.withdraw',
+  'user.transactions': 'user.transactions',
+  'user.ai-plans': 'user.aiPlans',
+  'user.subtrade': 'user.subtrade',
+  'user.verification-documents': 'user.verificationDocuments',
+}
+const isRootScreen = computed(() => !authStore.isLoggedIn || TAB_ROUTES.includes(route.name))
+const screenTitle = computed(() => {
+  const key = ROUTE_TITLES[route.name]
+  return key ? t(key) : route.meta?.title || ''
+})
+const goBack = () => (window.history.state?.back ? router.back() : router.push('/'))
+
+// Bar backgrounds appear once the page scrolls
+const scrolled = ref(false)
+const onScroll = () => {
+  scrolled.value = window.scrollY > 4
+}
+
+// Sliding pill under the active website link
+const navEl = ref(null)
+const indicator = ref({ x: 0, w: 0, show: false })
+const measureIndicator = () => {
+  const el = navEl.value?.querySelector('.tb-nav-link.is-active')
+  indicator.value = el
+    ? { x: el.offsetLeft, w: el.offsetWidth, show: true }
+    : { ...indicator.value, show: false }
+}
+let resizeObserver = null
+
+onMounted(() => {
+  onScroll()
+  window.addEventListener('scroll', onScroll, { passive: true })
+  nextTick(measureIndicator)
+  document.fonts?.ready.then(measureIndicator)
+  if (navEl.value && 'ResizeObserver' in window) {
+    resizeObserver = new ResizeObserver(measureIndicator)
+    resizeObserver.observe(navEl.value)
+  }
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+  resizeObserver?.disconnect()
+})
+watch(
+  () => [route.path, locale.value, authStore.isLoggedIn],
+  () => nextTick(measureIndicator),
+)
 </script>
 
 <template>
-  <nav class="bg-surface-800 text-white shadow-lg">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16">
-        <div class="flex-shrink-0">
-          <router-link to="/" class="flex items-center gap-3">
-            <img v-if="logoUrl" :src="logoUrl" :alt="siteName" class="h-10 w-auto" />
-            <span v-else class="text-2xl font-bold tracking-wider">{{ siteName }}</span>
-          </router-link>
-        </div>
+  <!-- Website top navigation (1024px and up) -->
+  <header class="tb-desk" :class="{ 'is-scrolled': scrolled }">
+    <div class="tb-desk-in">
+      <RouterLink to="/" class="tb-brand">
+        <img v-if="logoUrl" :src="logoUrl" :alt="siteName" class="tb-logo" />
+        <template v-else>
+          <span class="ds-brand-mark ds-sm" aria-hidden="true">{{ brandLetter }}</span>
+          <span class="ds-brand-name tb-brand-name">{{ siteName }}</span>
+        </template>
+      </RouterLink>
 
-        <!-- Commented out navigation links -->
-        <div class="hidden md:flex md:items-center md:space-x-6">
-          <router-link
-            v-for="item in navItems"
-            :key="item.label"
-            :to="item.to"
-            class="text-surface-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors"
+      <nav ref="navEl" class="tb-nav" :aria-label="t('bottomNav.aria')">
+        <span
+          class="tb-nav-ind"
+          :class="{ 'is-on': indicator.show }"
+          :style="{ transform: `translate3d(${indicator.x}px, 0, 0)`, width: `${indicator.w}px` }"
+          aria-hidden="true"
+        ></span>
+        <RouterLink
+          v-for="item in desktopNav"
+          :key="item.to"
+          :to="item.to"
+          custom
+          v-slot="{ href, navigate, isActive, isExactActive }"
+        >
+          <a
+            :href="href"
+            class="tb-nav-link"
+            :class="{ 'is-active': isLinkActive(item.to, isActive, isExactActive) }"
+            :aria-current="isLinkActive(item.to, isActive, isExactActive) ? 'page' : undefined"
+            @click="navigate"
           >
             {{ item.label }}
-          </router-link>
-        </div>
+            <span
+              v-if="item.count && openOrdersCount"
+              class="tb-nav-count"
+              :aria-label="`${openOrdersCount} ${t('shell.openOrders')}`"
+              >{{ openOrdersCount }}</span
+            >
+          </a>
+        </RouterLink>
+      </nav>
 
-        <div class="hidden md:flex items-center space-x-4">
-          <ThemeSwitcher />
+      <div class="ds-spacer"></div>
 
-          <router-link
-            v-if="!authStore.isLoggedIn"
-            to="/login"
-            class="bg-primary-600 hover:bg-primary-700 text-on-primary px-4 py-2 rounded-md text-sm font-medium transition-colors"
-          >
-            {{ $t('common.login') }}
-          </router-link>
-
-          <router-link
-            v-if="authStore.isLoggedIn"
-            to="/live-trade"
-            class="bg-primary-600 hover:bg-primary-700 text-on-primary px-4 py-2 rounded-md text-sm font-medium transition-colors ml-5"
-          >
-            {{ $t('common.liveTrade') }}
-          </router-link>
-
-          <div v-if="authStore.isLoggedIn" class="flex items-center space-x-2">
-            <span class="inline-flex items-center gap-1.5 text-surface-300 text-sm font-medium">
-              {{ authStore.getUserName }}
-              <ClientTypeBadge :type="authStore.clientType" size="sm" />
-            </span>
-            <Button
-              type="button"
-              icon="pi pi-user"
-              class="p-button-rounded p-button-text p-button-lg text-surface-300 hover:text-white"
-              @click="toggleUserMenu"
-              aria-controls="user_menu"
-              aria-haspopup="true"
-            />
-            <Menu
-              ref="userMenu"
-              id="user_menu"
-              :model="userMenuItems"
-              :popup="true"
-              :pt="{
-                root: { class: 'bg-surface-800 border-surface-700 shadow-xl' },
-                menu: { class: 'text-white' },
-                menuitem: { class: 'hover:bg-surface-700' },
-                separator: { class: 'border-t border-surface-700 my-1' },
-              }"
-            />
-          </div>
-
-          <Dropdown
-            v-model="selectedLanguage"
-            :options="languages"
-            optionLabel="name"
-            :placeholder="$t('common.selectLanguage')"
-            :pt="{
-              root: { class: 'bg-transparent border-none shadow-none w-auto' },
-              input: {
-                class:
-                  'text-surface-300 hover:text-white transition-colors py-2 px-0 !pl-0 text-sm font-medium',
-              },
-              trigger: { class: 'text-surface-300' },
-              panel: { class: 'bg-surface-800 border-surface-700 shadow-lg' },
-              item: { class: 'text-white hover:bg-surface-700' },
-              header: { class: 'bg-surface-800 border-surface-700' },
-            }"
-          >
-            <template #value="slotProps">
-              <div v-if="slotProps.value" class="flex items-center cursor-pointer">
-                <i class="pi pi-globe mr-1.5"></i>
-                <span class="text-sm font-medium uppercase">{{ slotProps.value.code }}</span>
-              </div>
-              <span v-else class="text-surface-300">
-                {{ slotProps.placeholder }}
-              </span>
-            </template>
-            <template #option="slotProps">
-              <div class="flex items-center px-2 py-1">
-                <div>{{ slotProps.option.name }} ({{ slotProps.option.code }})</div>
-              </div>
-            </template>
-          </Dropdown>
-        </div>
-
-        <div class="md:hidden flex items-center">
-          <Button
-            icon="pi pi-bars"
-            text
-            rounded
-            class="text-surface-300 hover:text-white"
-            :aria-label="$t('common.toggleMenu')"
-            @click="isMobileMenuVisible = true"
-          />
-        </div>
-      </div>
-    </div>
-  </nav>
-
-  <Sidebar
-    v-model:visible="isMobileMenuVisible"
-    position="right"
-    class="bg-surface-900 text-white w-full sm:w-80"
-  >
-    <div class="p-4 flex flex-col h-full">
-      <h3 class="text-xl font-semibold mb-6">{{ $t('common.menu') }}</h3>
-
-      <!-- Commented out navigation links -->
-      <div class="flex flex-col space-y-3 mb-6">
-        <router-link
-          v-for="item in navItems"
-          :key="item.label"
-          :to="item.to"
-          class="text-surface-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
-          @click="isMobileMenuVisible = false"
-        >
-          {{ item.label }}
-        </router-link>
-      </div>
-
-      <div
+      <RouterLink
         v-if="authStore.isLoggedIn"
-        class="flex flex-col space-y-3 mb-6 border-t border-surface-700 pt-6"
+        :to="{ name: 'user.deposit' }"
+        class="ds-btn ds-btn-primary ds-btn-sm"
       >
-        <router-link
-          to="/live-trade"
-          class="bg-primary-600 hover:bg-primary-700 text-on-primary text-center px-4 py-3 rounded-md text-base font-medium transition-colors"
-          @click="isMobileMenuVisible = false"
-        >
-          {{ $t('common.liveTrade') }}
-        </router-link>
+        <i class="ph ph-arrow-down"></i>
+        <span class="ds-btn-label">{{ t('user.deposit') }}</span>
+      </RouterLink>
 
-        <h4 class="text-sm font-bold text-surface-400">{{ $t('common.account') }}</h4>
-
-        <router-link
-          :to="{ name: 'user.settings' }"
-          class="text-surface-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
-          @click="isMobileMenuVisible = false"
-        >
-          <i :class="[userMenuItems[0].items[0].icon, 'mr-2']"></i>
-          {{ userMenuItems[0].items[0].label }}
-        </router-link>
-        <router-link
-          :to="{ name: 'user.withdraw' }"
-          class="text-surface-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
-          @click="isMobileMenuVisible = false"
-        >
-          <i :class="[userMenuItems[0].items[1].icon, 'mr-2']"></i>
-          {{ userMenuItems[0].items[1].label }}
-        </router-link>
-
-        <h4 class="text-sm font-bold text-surface-400">{{ $t('common.finance') }}</h4>
-        <router-link
-          :to="{ name: 'user.deposit' }"
-          class="text-surface-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
-          @click="isMobileMenuVisible = false"
-        >
-          <i :class="[userMenuItems[1].items[0].icon, 'mr-2']"></i>
-          {{ userMenuItems[1].items[0].label }}
-        </router-link>
-        <router-link
-          :to="{ name: 'user.ai-plans' }"
-          class="text-surface-300 hover:text-white px-3 py-2 rounded-md text-base font-medium transition-colors"
-          @click="isMobileMenuVisible = false"
-        >
-          <i class="pi pi-microchip-ai mr-2"></i>
-          {{ $t('user.aiPlans') }}
-        </router-link>
-
-        <a
-          href="#"
-          class="text-red-400 hover:text-red-300 px-3 py-2 rounded-md text-base font-medium transition-colors border-t border-surface-700 mt-3 pt-3"
-          @click.prevent="
-            () => {
-              authStore.clearAuth()
-              router.push({ name: 'login' })
-              isMobileMenuVisible = false
-            }
-          "
-        >
-          <i class="pi pi-sign-out mr-2"></i> {{ $t('common.logout') }}
-        </a>
+      <div class="tb-icons">
+        <ThemeSwitcher />
+        <div class="ds-pop-wrap">
+          <button
+            type="button"
+            class="ds-icon-btn"
+            :aria-expanded="langMenuOpen"
+            :aria-label="t('common.selectLanguage')"
+            :title="t('common.selectLanguage')"
+            @click="langMenuOpen = !langMenuOpen"
+          >
+            <i class="ph ph-globe"></i>
+          </button>
+          <DsPopover v-model:open="langMenuOpen">
+            <div class="ds-pop-title">{{ t('shell.language') }}</div>
+            <button
+              v-for="lang in languages"
+              :key="lang.code"
+              type="button"
+              class="ds-pop-item"
+              role="menuitemradio"
+              :aria-checked="selectedLanguage?.code === lang.code"
+              @click="setLanguage(lang)"
+            >
+              <span>{{ lang.name }}</span>
+              <i v-if="selectedLanguage?.code === lang.code" class="ph ph-check ds-pop-check"></i>
+            </button>
+          </DsPopover>
+        </div>
       </div>
 
-      <div class="flex flex-col space-y-3 mt-auto border-t border-surface-700 pt-6">
-        <template v-if="!authStore.isLoggedIn">
-          <router-link
-            to="/login"
-            class="bg-surface-800 hover:bg-surface-700 text-white text-center px-4 py-3 rounded-md text-sm font-medium transition-colors"
-            @click="isMobileMenuVisible = false"
-          >
-            {{ $t('common.signIn') }}
-          </router-link>
-          <router-link
-            to="/register"
-            class="bg-primary-600 hover:bg-primary-700 text-on-primary text-center px-4 py-3 rounded-md text-sm font-medium transition-colors"
-            @click="isMobileMenuVisible = false"
-          >
-            {{ $t('common.signUp') }}
-          </router-link>
-        </template>
-
-        <ThemeSwitcher inline />
-
-        <Dropdown
-          v-model="selectedLanguage"
-          :options="languages"
-          optionLabel="name"
-          :placeholder="$t('common.selectLanguage')"
-          :pt="{
-            root: { class: 'w-full bg-surface-800 border-surface-700 rounded-md' },
-            input: { class: 'text-surface-300 py-3 px-4' },
-            trigger: { class: 'text-surface-300' },
-            panel: { class: 'bg-surface-800 border-surface-700' },
-            item: { class: 'text-white hover:bg-surface-700' },
-            header: { class: 'bg-surface-800 border-surface-700' },
-          }"
+      <div v-if="authStore.isLoggedIn" class="ds-pop-wrap">
+        <button
+          type="button"
+          class="tb-user"
+          :aria-expanded="userMenuOpen"
+          aria-haspopup="true"
+          :aria-label="t('shell.accountMenu')"
+          @click="userMenuOpen = !userMenuOpen"
         >
-          <template #value="slotProps">
-            <div v-if="slotProps.value" class="flex items-center justify-center">
-              <i class="pi pi-globe mr-1.5"></i>
-              <span class="text-sm font-medium uppercase">{{ slotProps.value.name }}</span>
-            </div>
-            <span v-else class="flex items-center justify-center text-surface-300">
-              {{ slotProps.placeholder }}
-            </span>
-          </template>
-          <template #option="slotProps">
-            <div class="flex items-center px-2 py-1">
-              <div>{{ slotProps.option.name }} ({{ slotProps.option.code }})</div>
-            </div>
-          </template>
-        </Dropdown>
+          <span class="ds-avatar ds-sm" aria-hidden="true">{{ initials }}</span>
+          <span class="tb-user-name">{{ authStore.getUserName }}</span>
+          <ClientTypeBadge :type="authStore.clientType" size="sm" decorative />
+          <i class="ph ph-caret-down tb-caret"></i>
+        </button>
+        <DsPopover v-model:open="userMenuOpen">
+          <div class="ds-pop-head">
+            <div class="tb-pop-name">{{ authStore.getUserName }}</div>
+            <div v-if="email" class="tb-pop-email">{{ email }}</div>
+          </div>
+          <RouterLink
+            v-for="link in accountLinks"
+            :key="link.label"
+            :to="link.to"
+            class="ds-pop-item"
+            role="menuitem"
+            @click="userMenuOpen = false"
+          >
+            <i :class="['ph', link.icon]"></i>{{ link.label }}
+          </RouterLink>
+          <RouterLink
+            to="/support"
+            class="ds-pop-item"
+            role="menuitem"
+            @click="userMenuOpen = false"
+          >
+            <i class="ph ph-lifebuoy"></i>{{ t('common.support') }}
+          </RouterLink>
+          <div class="ds-pop-sep"></div>
+          <button type="button" class="ds-pop-item ds-danger" role="menuitem" @click="logout">
+            <i class="ph ph-sign-out ds-flip-rtl"></i>{{ t('common.logout') }}
+          </button>
+        </DsPopover>
+      </div>
+      <template v-else>
+        <RouterLink to="/login" class="ds-btn ds-btn-secondary ds-btn-sm">{{
+          t('common.signIn')
+        }}</RouterLink>
+        <RouterLink to="/register" class="ds-btn ds-btn-primary ds-btn-sm">{{
+          t('common.signUp')
+        }}</RouterLink>
+      </template>
+    </div>
+  </header>
+
+  <!-- App top bar (below 1024px) -->
+  <header class="tb-mob" :class="{ 'is-scrolled': scrolled, 'has-title': !isRootScreen }">
+    <div class="tb-mob-side">
+      <button
+        v-if="!isRootScreen"
+        type="button"
+        class="ds-icon-btn"
+        :aria-label="t('shell.back')"
+        @click="goBack"
+      >
+        <i class="ph ph-caret-left ds-flip-rtl"></i>
+      </button>
+      <RouterLink v-else to="/" class="tb-brand">
+        <img v-if="logoUrl" :src="logoUrl" :alt="siteName" class="tb-logo" />
+        <template v-else>
+          <span class="ds-brand-mark ds-sm" aria-hidden="true">{{ brandLetter }}</span>
+          <span class="ds-brand-name tb-brand-name">{{ siteName }}</span>
+        </template>
+      </RouterLink>
+    </div>
+
+    <div v-if="!isRootScreen" class="tb-mob-title">{{ screenTitle }}</div>
+
+    <div class="tb-mob-side tb-end">
+      <!-- Screens can teleport their own actions here -->
+      <div id="ds-topbar-actions" class="tb-mob-actions"></div>
+      <button
+        v-if="authStore.isLoggedIn"
+        type="button"
+        class="tb-avatar-btn"
+        :aria-label="t('shell.accountMenu')"
+        @click="isMobileMenuVisible = true"
+      >
+        <span class="ds-avatar ds-sm">{{ initials }}</span>
+      </button>
+      <template v-else>
+        <RouterLink
+          v-if="route.name !== 'login'"
+          to="/login"
+          class="ds-btn ds-btn-tint ds-btn-sm"
+          >{{ t('common.signIn') }}</RouterLink
+        >
+        <button
+          type="button"
+          class="ds-icon-btn"
+          :aria-label="t('shell.openMenu')"
+          @click="isMobileMenuVisible = true"
+        >
+          <i class="ph ph-list"></i>
+        </button>
+      </template>
+    </div>
+  </header>
+
+  <!-- Keeps page content clear of the fixed bars -->
+  <div class="tb-spacer" aria-hidden="true"></div>
+
+  <!-- Mobile menu -->
+  <DsSheet v-model:open="isMobileMenuVisible" :title="t('common.menu')" flush>
+    <div v-if="authStore.isLoggedIn" class="tb-sheet-user">
+      <span class="ds-avatar">{{ initials }}</span>
+      <div class="tb-sheet-user-main">
+        <div class="tb-sheet-user-name">
+          <span>{{ authStore.getUserName }}</span>
+          <ClientTypeBadge :type="authStore.clientType" size="sm" />
+        </div>
+        <div v-if="email" class="tb-sheet-user-email">{{ email }}</div>
       </div>
     </div>
-  </Sidebar>
+
+    <section v-if="authStore.isLoggedIn" class="tb-sheet-section">
+      <div class="ds-group-label">{{ t('common.account') }}</div>
+      <div class="ds-group">
+        <RouterLink
+          v-for="link in accountLinks"
+          :key="link.label"
+          :to="link.to"
+          class="ds-row ds-press-row"
+          @click="isMobileMenuVisible = false"
+        >
+          <span class="ds-row-icon"><i :class="['ph', link.icon]"></i></span>
+          <span class="ds-row-main"
+            ><span class="ds-row-title">{{ link.label }}</span></span
+          >
+          <i class="ph ph-caret-right ds-row-chev ds-flip-rtl"></i>
+        </RouterLink>
+      </div>
+    </section>
+
+    <section class="tb-sheet-section">
+      <div class="ds-group-label">{{ t('shell.explore') }}</div>
+      <div class="ds-group">
+        <RouterLink
+          v-for="item in sheetNavItems"
+          :key="item.to"
+          :to="item.to"
+          class="ds-row ds-press-row"
+          @click="isMobileMenuVisible = false"
+        >
+          <span class="ds-row-icon"><i :class="['ph', item.icon]"></i></span>
+          <span class="ds-row-main"
+            ><span class="ds-row-title">{{ item.label }}</span></span
+          >
+          <i class="ph ph-caret-right ds-row-chev ds-flip-rtl"></i>
+        </RouterLink>
+      </div>
+    </section>
+
+    <section class="tb-sheet-section">
+      <div class="ds-group-label">{{ t('shell.preferences') }}</div>
+      <div class="ds-group tb-theme-group">
+        <ThemeSwitcher inline />
+      </div>
+    </section>
+
+    <section class="tb-sheet-section">
+      <div class="ds-group-label">{{ t('shell.language') }}</div>
+      <div class="ds-group" role="radiogroup" :aria-label="t('shell.language')">
+        <button
+          v-for="lang in languages"
+          :key="lang.code"
+          type="button"
+          class="ds-row ds-no-icon ds-press-row"
+          role="radio"
+          :aria-checked="selectedLanguage?.code === lang.code"
+          @click="selectedLanguage = lang"
+        >
+          <span class="ds-row-main"
+            ><span class="ds-row-title">{{ lang.name }}</span></span
+          >
+          <i
+            v-if="selectedLanguage?.code === lang.code"
+            class="ph ph-check ds-accent-t tb-check"
+          ></i>
+        </button>
+      </div>
+    </section>
+
+    <section v-if="authStore.isLoggedIn" class="tb-sheet-section">
+      <div class="ds-group">
+        <button type="button" class="ds-row ds-press-row is-danger" @click="logout">
+          <span class="ds-row-icon is-danger"><i class="ph ph-sign-out ds-flip-rtl"></i></span>
+          <span class="ds-row-main"
+            ><span class="ds-row-title">{{ t('common.logout') }}</span></span
+          >
+        </button>
+      </div>
+    </section>
+
+    <template v-if="!authStore.isLoggedIn" #foot>
+      <div class="ds-grid-2">
+        <RouterLink
+          to="/login"
+          class="ds-btn ds-btn-secondary ds-btn-block"
+          @click="isMobileMenuVisible = false"
+          >{{ t('common.signIn') }}</RouterLink
+        >
+        <RouterLink
+          to="/register"
+          class="ds-btn ds-btn-primary ds-btn-block"
+          @click="isMobileMenuVisible = false"
+          >{{ t('common.signUp') }}</RouterLink
+        >
+      </div>
+    </template>
+  </DsSheet>
 </template>
+
+<style scoped>
+/* ---- Shared ---- */
+.tb-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--text);
+}
+.tb-logo {
+  display: block;
+  height: 32px;
+  width: auto;
+  max-width: 168px;
+  object-fit: contain;
+}
+.tb-spacer {
+  height: var(--ds-shell-top);
+}
+
+/* ---- Website top navigation ---- */
+.tb-desk {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .tb-desk {
+    display: block;
+    position: fixed;
+    top: 0;
+    inset-inline: 0;
+    z-index: 50;
+    height: 64px;
+    background: var(--bg);
+    border-bottom: 1px solid transparent;
+    transition:
+      border-color var(--d-fast) ease,
+      box-shadow var(--d-base) ease;
+  }
+  .tb-mob {
+    display: none !important;
+  }
+}
+.tb-desk.is-scrolled {
+  border-bottom-color: var(--line);
+  box-shadow: 0 8px 24px -18px rgb(0 0 0 / 0.35);
+}
+.tb-desk-in {
+  height: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tb-desk .tb-brand {
+  margin-inline-end: 18px;
+}
+.tb-brand-name {
+  font-size: 16px;
+}
+.tb-nav {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+}
+/* positioned physically (left) because it is driven by offsetLeft */
+.tb-nav-ind {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 38px;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  opacity: 0;
+  transition:
+    transform 480ms var(--spring),
+    width 480ms var(--spring),
+    opacity var(--d-fast) ease;
+}
+.tb-nav-ind.is-on {
+  opacity: 1;
+}
+.tb-nav-link {
+  position: relative;
+  z-index: 1;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14.5px;
+  font-weight: 560;
+  color: var(--text-2);
+  white-space: nowrap;
+  transition: color var(--d-fast) ease;
+}
+.tb-nav-link:hover,
+.tb-nav-link.is-active {
+  color: var(--text);
+}
+.tb-nav-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+.tb-icons {
+  display: flex;
+  gap: 2px;
+  margin-inline-start: 4px;
+}
+.tb-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding-block: 4px;
+  padding-inline: 4px 10px;
+  border-radius: var(--r-pill);
+  color: var(--text);
+  transition: background-color var(--d-fast) ease;
+}
+.tb-user:hover,
+.tb-user[aria-expanded='true'] {
+  background: var(--fill);
+}
+.tb-user-name {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+.tb-caret {
+  color: var(--text-3);
+  font-size: 14px;
+}
+.tb-pop-name {
+  font-weight: 600;
+  font-size: 14.5px;
+}
+.tb-pop-email {
+  font-size: 12px;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1279px) {
+  .tb-desk-in {
+    padding-inline: 20px;
+  }
+  .tb-desk .tb-brand {
+    margin-inline-end: 6px;
+  }
+  .tb-desk .tb-brand-name,
+  .tb-user-name {
+    display: none;
+  }
+  .tb-nav-link {
+    padding: 0 11px;
+  }
+}
+
+/* ---- App top bar ---- */
+.tb-mob {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: 50;
+  height: var(--ds-shell-top);
+  padding: var(--safe-top) 8px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.tb-mob::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border-bottom: 1px solid var(--line);
+  opacity: 0;
+  transition: opacity var(--d-fast) ease;
+}
+.tb-mob.is-scrolled::before {
+  opacity: 1;
+}
+.tb-mob .tb-brand {
+  padding-inline-start: 8px;
+}
+.tb-mob .tb-logo {
+  height: 28px;
+  max-width: 140px;
+}
+.tb-mob-side {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.tb-mob-side.tb-end {
+  grid-column: 3;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.tb-mob-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.tb-mob-actions:empty {
+  display: none;
+}
+.tb-mob-title {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  animation: ds-fade-in 260ms ease both;
+}
+.tb-avatar-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-pill);
+  transition: transform var(--d-press) var(--ease-out);
+}
+.tb-avatar-btn:active {
+  transform: scale(0.92);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tb-mob::before {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---- Mobile menu sheet ---- */
+.tb-sheet-user {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px var(--gutter) 4px;
+}
+.tb-sheet-user-main {
+  min-width: 0;
+}
+.tb-sheet-user-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 17px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+}
+.tb-sheet-user-email {
+  margin-top: 1px;
+  font-size: 13px;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+.tb-sheet-section {
+  margin-top: 22px;
+}
+.tb-sheet-section:first-child {
+  margin-top: 8px;
+}
+.tb-theme-group {
+  padding: 14px 16px;
+}
+.tb-check {
+  font-size: 18px;
+}
+</style>

@@ -16,10 +16,11 @@ const authStore = useAuthStore()
 const tradeDashboard = useTradeDashboardStore()
 const { totalActivePL } = useActiveOrdersLive()
 
-// This dashboard is mobile-only: on md+ viewports (where the bottom nav is
-// hidden) keep the pre-existing behavior of landing on the trade page.
+// This dashboard is mobile-only: on viewports where the bottom nav is hidden
+// (1024px and up since design v2) keep the pre-existing behavior of landing on
+// the trade page.
 onMounted(() => {
-  if (window.matchMedia('(min-width: 768px)').matches) {
+  if (window.matchMedia('(min-width: 1024px)').matches) {
     router.replace({ name: 'live.trade' })
   }
 })

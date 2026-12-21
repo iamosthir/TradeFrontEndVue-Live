@@ -1,0 +1,429 @@
+/* ==========================================================================
+   Design v2: app shell
+   Layout around every page (App.vue, TopHeader, MobileBottomNav, AppFooter),
+   page transitions, popovers, sheets as dialogs on desktop, the PrimeVue
+   toast restyle and pointer hover states.
+
+   Layout: below 1024px the app layout (top bar + floating tab bar),
+   from 1024px the website layout (top navigation).
+
+   Z-index scale used by the shell:
+     50    top bar, tab bar
+     1000  sheets and dialogs (DsSheet)
+     1100+ PrimeVue overlays and toasts (PrimeVue's own scale)
+   ========================================================================== */
+
+:root {
+  /* Height of the fixed top bar; pages use it to offset anything pinned. */
+  --ds-shell-top: calc(var(--safe-top) + var(--topbar-h));
+}
+@media (min-width: 1024px) {
+  :root {
+    --ds-shell-top: 64px;
+  }
+}
+
+/* Room for the floating tab bar (signed in, app layout) */
+@media (max-width: 1023.98px) {
+  .ds-shell.is-app {
+    padding-bottom: calc(var(--safe-bottom) + var(--tabbar-h) + var(--tabbar-gap) + 16px);
+  }
+  /* An app has no website footer: hidden for signed-in users on mobile */
+  .ds-shell.is-app .ds-footer {
+    display: none;
+  }
+}
+
+/* ---- Brand and small avatar ---- */
+.ds-brand-mark {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 750;
+  font-size: 18px;
+}
+.ds-brand-mark.ds-sm {
+  width: 32px;
+  height: 32px;
+  font-size: 15px;
+  border-radius: 10px;
+}
+.ds-brand-name {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.ds-avatar.ds-sm {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+}
+
+/* ---- Page transitions (App.vue picks the name) ---- */
+/* Website: fade and rise */
+.ds-page-enter-active {
+  transition:
+    opacity 260ms ease,
+    transform 380ms var(--ease-out);
+}
+.ds-page-leave-active {
+  transition: opacity 120ms ease;
+}
+.ds-page-enter-from {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+}
+.ds-page-leave-to {
+  opacity: 0;
+}
+
+/* App: switching tabs */
+.ds-tab-enter-active {
+  transition:
+    opacity 260ms var(--ease-out),
+    transform 420ms var(--ease-out);
+}
+.ds-tab-leave-active {
+  transition: opacity 120ms ease;
+}
+.ds-tab-enter-from {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(0.992);
+}
+.ds-tab-leave-to {
+  opacity: 0;
+}
+
+/* App: opening a screen (push) and going back (pop) */
+.ds-push-enter-active,
+.ds-pop-enter-active {
+  transition:
+    transform var(--d-push) var(--ease-ios),
+    opacity 240ms ease;
+}
+.ds-push-leave-active,
+.ds-pop-leave-active {
+  transition:
+    transform 160ms var(--ease-in),
+    opacity 140ms ease;
+}
+.ds-push-enter-from {
+  opacity: 0;
+  transform: translate3d(calc(48px * var(--dir)), 0, 0);
+}
+.ds-push-leave-to {
+  opacity: 0;
+  transform: translate3d(calc(-16px * var(--dir)), 0, 0);
+}
+.ds-pop-enter-from {
+  opacity: 0;
+  transform: translate3d(calc(-48px * var(--dir)), 0, 0);
+}
+.ds-pop-leave-to {
+  opacity: 0;
+  transform: translate3d(calc(16px * var(--dir)), 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-page-enter-from,
+  .ds-tab-enter-from,
+  .ds-push-enter-from,
+  .ds-push-leave-to,
+  .ds-pop-enter-from,
+  .ds-pop-leave-to {
+    transform: none;
+  }
+}
+
+/* ---- Popover menus (DsPopover) ---- */
+.ds-pop-wrap {
+  position: relative;
+}
+.ds-popover {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 8px);
+  inset-inline-end: 0;
+  min-width: 230px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--bg-sheet);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-float);
+  color: var(--text);
+  transform-origin: top right;
+}
+.ds-popover.ds-align-start {
+  inset-inline-end: auto;
+  inset-inline-start: 0;
+  transform-origin: top left;
+}
+[dir='rtl'] .ds-popover {
+  transform-origin: top left;
+}
+[dir='rtl'] .ds-popover.ds-align-start {
+  transform-origin: top right;
+}
+.ds-pop-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--text);
+  text-align: start;
+  white-space: nowrap;
+  transition: background-color 120ms ease;
+}
+.ds-pop-item:hover {
+  background: var(--fill);
+}
+.ds-pop-item i {
+  font-size: 17px;
+  color: var(--text-2);
+}
+.ds-pop-item .ds-pop-check {
+  margin-inline-start: auto;
+  color: var(--accent-text);
+}
+.ds-pop-item.ds-danger,
+.ds-pop-item.ds-danger i {
+  color: var(--down);
+}
+.ds-pop-head {
+  padding: 8px 10px 10px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.ds-pop-title {
+  padding: 6px 10px 8px;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--text-3);
+}
+.ds-pop-sep {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--line);
+}
+.ds-pop-enter-active {
+  transition:
+    opacity 160ms ease,
+    transform 280ms var(--spring);
+}
+.ds-pop-leave-active {
+  transition:
+    opacity 120ms ease,
+    transform 160ms ease;
+}
+.ds-pop-enter-from,
+.ds-pop-leave-to {
+  opacity: 0;
+  transform: translate3d(0, -4px, 0) scale(0.97);
+}
+
+/* ---- Sheets become centred dialogs on desktop (DsSheet) ---- */
+@media (min-width: 1024px) {
+  .ds-sheet-panel {
+    inset-inline: auto;
+    left: 50%;
+    top: 50%;
+    bottom: auto;
+    width: min(480px, calc(100vw - 48px));
+    max-height: min(760px, calc(100vh - 48px));
+    border-radius: 24px;
+    border: 1px solid var(--line);
+    box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.5);
+    opacity: 0;
+    transform: translate3d(-50%, calc(-50% + 18px), 0) scale(0.97);
+    transition:
+      transform 440ms var(--spring-soft),
+      opacity 200ms ease;
+  }
+  .ds-sheet-panel.is-large {
+    width: min(560px, calc(100vw - 48px));
+    height: min(760px, calc(100vh - 48px));
+  }
+  .ds-sheet-root.is-open .ds-sheet-panel {
+    opacity: 1;
+    transform: translate3d(-50%, -50%, 0);
+  }
+  .ds-sheet-handle {
+    display: none;
+  }
+  .ds-sheet-grab {
+    padding-top: 10px;
+    cursor: default;
+    touch-action: auto;
+  }
+  .ds-sheet-foot {
+    border-radius: 0 0 24px 24px;
+    padding-bottom: 16px;
+  }
+  .ds-sheet-panel:not(:has(.ds-sheet-foot)) .ds-sheet-body {
+    padding-bottom: 20px;
+  }
+}
+
+/* ---- PrimeVue toast: dark island from the top ----
+   App.vue places it top-center. Selectors carry two classes so they win
+   over PrimeVue's own single-class rules whatever the load order. */
+.p-toast.p-toast-top-center {
+  top: calc(var(--safe-top) + 10px);
+  width: min(440px, calc(100vw - 24px));
+}
+@media (min-width: 1024px) {
+  .p-toast.p-toast-top-center {
+    top: 76px;
+  }
+}
+.p-toast .p-toast-message {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 8px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 24px;
+  background: #101319;
+  color: #eef0f4;
+  box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.5);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-family: var(--font-sans);
+}
+.p-toast .p-toast-message-content {
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 10px;
+}
+.p-toast .p-toast-message .p-toast-message-icon {
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  padding: 7px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.1);
+  color: #c9d2ff;
+}
+.p-toast .p-toast-message-success .p-toast-message-icon {
+  background: rgb(47 213 138 / 0.18);
+  color: #2fd58a;
+}
+.p-toast .p-toast-message-error .p-toast-message-icon {
+  background: rgb(255 93 99 / 0.18);
+  color: #ff6f74;
+}
+.p-toast .p-toast-message-warn .p-toast-message-icon {
+  background: rgb(245 181 68 / 0.18);
+  color: #f5b544;
+}
+.p-toast .p-toast-message .p-toast-message-text {
+  gap: 1px;
+  min-width: 0;
+}
+.p-toast .p-toast-message .p-toast-summary {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.p-toast .p-toast-message .p-toast-detail {
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #a4aab6;
+}
+.p-toast .p-toast-message .p-toast-close-button {
+  flex: none;
+  position: relative;
+  inset: auto;
+  margin: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #a4aab6;
+  outline: none;
+  box-shadow: none;
+}
+.p-toast .p-toast-message .p-toast-close-button:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.55);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+.p-toast .p-toast-message .p-toast-close-button:hover {
+  background: rgb(255 255 255 / 0.08);
+  color: #eef0f4;
+}
+.p-toast .p-toast-message .p-toast-close-icon {
+  width: 13px;
+  height: 13px;
+}
+.p-toast .p-toast-message-enter-from {
+  opacity: 0;
+  transform: translate3d(0, -16px, 0) scale(0.6, 0.7);
+}
+.p-toast .p-toast-message-enter-active {
+  transition:
+    transform 560ms var(--spring),
+    opacity 200ms ease;
+}
+.p-toast .p-toast-message-leave-active {
+  transition:
+    max-height 320ms var(--ease-ios),
+    margin-bottom 320ms var(--ease-ios),
+    transform 260ms var(--ease-in),
+    opacity 220ms ease;
+}
+.p-toast .p-toast-message.p-toast-message-leave-to {
+  opacity: 0;
+  transform: translate3d(0, -14px, 0) scale(0.85);
+}
+
+/* ---- Pointer hover states (mouse and trackpad only) ---- */
+@media (hover: hover) {
+  .ds-icon-btn:hover {
+    background: var(--fill);
+  }
+  .ds-press-row:hover,
+  .ds-row.ds-press-row:hover {
+    background: var(--fill);
+  }
+  .ds-btn-primary:hover:not(:disabled),
+  .ds-btn-buy:hover:not(:disabled),
+  .ds-btn-sell:hover:not(:disabled),
+  .ds-btn-danger:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+  .ds-btn-secondary:hover:not(:disabled) {
+    background: var(--fill-strong);
+  }
+  .ds-btn-tint:hover:not(:disabled),
+  .ds-btn-ghost:hover:not(:disabled) {
+    background: var(--accent-soft);
+  }
+  .ds-chip:hover:not(.is-active) {
+    background: var(--fill-strong);
+    color: var(--text);
+  }
+  .ds-link-btn:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .ds-seg-btn:hover:not(.is-active) {
+    color: var(--text);
+  }
+}
+@media (min-width: 1024px) {
+  .ds-press:active,
+  .ds-btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+}

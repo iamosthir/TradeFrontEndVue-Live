@@ -22,8 +22,16 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 
 - [x] **0.1 Design system.** Geist and IBM Plex Sans Arabic fonts, Phosphor icons, colors, radius, spacing and motion tokens from the mockup, added under `src/assets/design-v2/`. Connected to the existing theme store (`stores/theme.js`, `utils/themes.js`) so white-label accents, dark/light and RTL keep working. No page changes yet.
   - Done: tokens read the theme store's variables, and every component class has a `ds-` prefix (see `src/assets/design-v2/README.md`). The 24 before/after screenshots of public pages are pixel-identical.
-- [ ] **0.2 App shell.** Page-wide base styles first (body font and size, background, focus ring, `color-scheme`), then `App.vue`, `TopHeader.vue` (becomes the desktop top bar), `MobileBottomNav.vue` (becomes the mobile tab bar), `AppFooter.vue`, `ThemeSwitcher.vue`, the PrimeVue Toast style, and page transitions. Shared pieces: `LivePriceCell.vue` (price flash), `ClientTypeBadge.vue`.
+- [x] **0.2 App shell.** Page-wide base styles first (body font and size, background, focus ring, `color-scheme`), then `App.vue`, `TopHeader.vue` (becomes the desktop top bar), `MobileBottomNav.vue` (becomes the mobile tab bar), `AppFooter.vue`, `ThemeSwitcher.vue`, the PrimeVue Toast style, and page transitions. Shared pieces: `LivePriceCell.vue` (price flash), `ClientTypeBadge.vue`.
   - Keep: logout, the deposit/withdraw/profile links, the language switch, the theme switch, `authStore.initializeAuth()`, the `lang`/`dir` sync, and the routes where the footer is hidden.
+  - Done: website top bar from 1024px, app top bar and floating tab bar below it, menu sheet on mobile, page transitions, toast restyle, new footer. `DsSheet` and `DsPopover` added in `src/components/v2/`. Same API calls on all 48 checked page loads as before.
+  - Changed on purpose: Home's desktop redirect and the login landing page now switch at 1024px instead of 768px, to match where the tab bar ends. The footer is hidden on mobile for signed-in users.
+
+### Notes for later steps
+
+- **3 Home:** add Home back to the desktop nav (`desktopNav` in `TopHeader.vue`) once Home has a desktop layout. Removing the desktop redirect to Live Trade in `HomeDashboardView.vue` needs your OK.
+- **4a Live Trade:** the mockup's top bar search (with the `/` shortcut) arrives with the redesigned symbol search.
+- **Mobile top bar actions:** screens can put buttons into the app top bar with `<Teleport to="#ds-topbar-actions">`, like the mockup's eye and refresh buttons.
 
 ## 1. Public and auth
 
