@@ -1,0 +1,297 @@
+/* ==========================================================================
+   Design v2: tokens
+   Fonts, colors, shape, spacing and motion. Colors follow the theme store
+   (stores/theme.js), which already sets these on <html>:
+     --color-primary-50..950  brand accent of the selected theme
+     --color-surface-50..950  neutral ramp of the selected theme
+     --color-on-primary       text color on a solid accent fill
+     .dark                    on <html> for every dark theme, absent for Light
+   Nothing here changes how the current pages look: these are variables and
+   font declarations only, used by the ds- classes in components.css.
+
+   Shape rule:
+     controls (buttons, chips, inputs, segmented, tab bar) = full pill
+     containers (cards, grouped lists)                    = 22px
+     inner tiles (icon tiles, stat tiles, inputs in cards) = 14px
+     sheets                                                = 28px top corners
+   ========================================================================== */
+
+/* ---- Fonts (self-hosted) ---- */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./fonts/geist-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./fonts/geist-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./fonts/geist-mono-latin-wght-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2') format('woff2');
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-200E,
+    U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-weight: 500;
+  font-display: swap;
+  src: url('./fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2') format('woff2');
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-200E,
+    U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-weight: 600;
+  font-display: swap;
+  src: url('./fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2') format('woff2');
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-200E,
+    U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2') format('woff2');
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-200E,
+    U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+/* ---- Shared tokens (both modes) ---- */
+:root {
+  --font-sans: 'Geist', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+  --r-pill: 999px;
+  --r-card: 22px;
+  --r-tile: 14px;
+  --r-sheet: 28px;
+
+  --gutter: 20px;
+  --topbar-h: 52px;
+  --tabbar-h: 64px;
+  --tabbar-gap: 10px;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Reading direction as a number, for transforms that must mirror in RTL */
+  --dir: 1;
+
+  /* Motion. Springs are sampled from a damped spring and expressed with
+     linear(); older engines get the cubic fallback below. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-in: cubic-bezier(0.55, 0, 0.75, 0.2);
+  --spring: linear(
+    0,
+    0.0406,
+    0.1378,
+    0.2675,
+    0.4103,
+    0.5519,
+    0.6826,
+    0.7962,
+    0.8898,
+    0.9628,
+    1.0161,
+    1.04,
+    1.048,
+    1.048,
+    1.044,
+    1.037,
+    1.03,
+    1.023,
+    1.017,
+    1.012,
+    1.008,
+    1.005,
+    1.002,
+    1.0005,
+    0.9995,
+    0.999,
+    0.999,
+    0.9993,
+    0.9996,
+    0.9998,
+    1
+  );
+  --spring-soft: linear(
+    0,
+    0.0375,
+    0.122,
+    0.2283,
+    0.3402,
+    0.448,
+    0.5464,
+    0.6329,
+    0.7069,
+    0.7688,
+    0.8197,
+    0.8609,
+    0.8938,
+    0.9198,
+    0.9401,
+    0.9557,
+    0.9676,
+    0.9766,
+    0.9833,
+    0.9883,
+    0.992,
+    0.9946,
+    0.9965,
+    0.9978,
+    0.9987,
+    0.9993,
+    0.9997,
+    1
+  );
+
+  --d-press: 140ms;
+  --d-fast: 200ms;
+  --d-base: 320ms;
+  --d-push: 460ms;
+  --d-sheet: 540ms;
+
+  /* Accent: the selected theme's brand color, straight from the theme store. */
+  --accent: rgb(var(--color-primary-500));
+  --accent-hover: rgb(var(--color-primary-600));
+  --on-accent: rgb(var(--color-on-primary));
+
+  /* Buy / sell fills. Fixed in every theme, both pass 4.5:1 with white text. */
+  --buy: #0a8443;
+  --sell: #d7263d;
+  --on-trade: #fbfcfe;
+}
+
+[dir='rtl'] {
+  --dir: -1;
+}
+[dir='ltr'] {
+  --dir: 1;
+}
+
+@supports not (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+    --spring-soft: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+}
+
+/* ---- Light (the Light theme: no .dark on <html>) ---- */
+html:not(.dark) {
+  --bg: #f3f4f6;
+  --bg-raised: #fcfcfd;
+  --bg-sheet: #fcfcfd;
+  --fill: #eceef1;
+  --fill-strong: #e2e5ea;
+  --line: rgb(16 20 28 / 0.08);
+  --line-strong: rgb(16 20 28 / 0.14);
+  --text: #0f1218;
+  --text-2: #4b5262;
+  --text-3: #646b7a;
+  --glass: rgb(252 252 253 / 0.76);
+  --glass-solid: #fcfcfd;
+  --scrim: rgb(8 10 14 / 0.42);
+  --shadow-card: 0 1px 2px rgb(20 26 40 / 0.05), 0 12px 32px -20px rgb(20 26 40 / 0.22);
+  --shadow-float: 0 1px 2px rgb(20 26 40 / 0.06), 0 16px 40px -14px rgb(20 26 40 / 0.28);
+  --shadow-push: -14px 0 40px -12px rgb(20 26 40 / 0.22);
+
+  /* Accent text on light surfaces: a darker step of the brand, for contrast */
+  --accent-text: color-mix(
+    in srgb,
+    rgb(var(--color-primary-700)) 50%,
+    rgb(var(--color-primary-800))
+  );
+  --accent-soft: rgb(var(--color-primary-500) / 0.12);
+  --accent-softer: rgb(var(--color-primary-500) / 0.06);
+
+  --up: #0a7f4b;
+  --down: #c8232f;
+  --up-soft: rgb(10 127 75 / 0.1);
+  --down-soft: rgb(200 35 47 / 0.09);
+  --warn: #9a5b00;
+  --warn-soft: rgb(232 150 20 / 0.14);
+  --flash-up: rgb(10 127 75 / 0.16);
+  --flash-down: rgb(200 35 47 / 0.14);
+  --chart-grid: rgb(16 20 28 / 0.06);
+}
+
+/* ---- Dark (every other theme: .dark on <html>) ----
+   Near-black ink with a share of the theme's own surface color mixed in, so
+   Blue stays cool, Amber stays warm and Binance stays neutral. The raised
+   layers and secondary text are mixes of --text into --bg, which keeps the
+   same contrast steps in every theme. */
+html.dark {
+  --surface-tint: 35%;
+
+  --bg: color-mix(in srgb, rgb(var(--color-surface-900)) var(--surface-tint), #0a0c10);
+  --text: color-mix(in srgb, rgb(var(--color-surface-50)) var(--surface-tint), #eef0f4);
+  --bg-raised: color-mix(in srgb, var(--text) 4%, var(--bg));
+  --bg-sheet: color-mix(in srgb, var(--text) 5%, var(--bg));
+  --fill: color-mix(in srgb, var(--text) 8%, var(--bg));
+  --fill-strong: color-mix(in srgb, var(--text) 12%, var(--bg));
+  --text-2: color-mix(in srgb, var(--text) 68%, var(--bg));
+  --text-3: color-mix(in srgb, var(--text) 50%, var(--bg));
+  --line: rgb(255 255 255 / 0.07);
+  --line-strong: rgb(255 255 255 / 0.12);
+  --glass: color-mix(in srgb, var(--bg-raised) 72%, transparent);
+  --glass-solid: var(--bg-raised);
+  --scrim: rgb(2 3 5 / 0.62);
+  --shadow-card: none;
+  --shadow-float: 0 18px 48px -12px rgb(0 0 0 / 0.7);
+  --shadow-push: -14px 0 40px -10px rgb(0 0 0 / 0.6);
+
+  /* Accent text on dark surfaces: a lighter step of the brand */
+  --accent-text: rgb(var(--color-primary-400));
+  --accent-soft: rgb(var(--color-primary-500) / 0.16);
+  --accent-softer: rgb(var(--color-primary-500) / 0.08);
+
+  --up: #2fd58a;
+  --down: #ff5d63;
+  --up-soft: rgb(47 213 138 / 0.12);
+  --down-soft: rgb(255 93 99 / 0.12);
+  --warn: #f5b544;
+  --warn-soft: rgb(245 181 68 / 0.13);
+  --flash-up: rgb(47 213 138 / 0.18);
+  --flash-down: rgb(255 93 99 / 0.18);
+  --chart-grid: rgb(255 255 255 / 0.05);
+}
+
+/* Reduced motion (OS setting): keep fades, drop travel. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --d-press: 1ms;
+    --d-fast: 120ms;
+    --d-base: 160ms;
+    --d-push: 200ms;
+    --d-sheet: 220ms;
+    --spring: linear(0, 1);
+    --spring-soft: linear(0, 1);
+  }
+}

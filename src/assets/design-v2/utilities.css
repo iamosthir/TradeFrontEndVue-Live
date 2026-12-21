@@ -1,0 +1,78 @@
+/* ==========================================================================
+   Design v2: utilities
+   Text helpers and shared keyframes.
+
+   Every class starts with ds- so nothing here can touch current markup
+   (Tailwind and PrimeVue use names like group, card, success, truncate).
+   State classes (is-*, has-*) are only ever used together with a ds- class.
+   ========================================================================== */
+
+.ph,
+.ph-fill {
+  line-height: 1;
+  display: inline-block;
+}
+
+/* ---- Text utilities ---- */
+.ds-t-2 {
+  color: var(--text-2);
+}
+.ds-t-3 {
+  color: var(--text-3);
+}
+.ds-up {
+  color: var(--up);
+}
+.ds-down {
+  color: var(--down);
+}
+.ds-warn {
+  color: var(--warn);
+}
+.ds-accent-t {
+  color: var(--accent-text);
+}
+.ds-mono {
+  font-family: var(--font-mono);
+  letter-spacing: -0.01em;
+}
+.ds-nowrap {
+  white-space: nowrap;
+}
+.ds-flip-rtl {
+  display: inline-block;
+}
+[dir='rtl'] .ds-flip-rtl {
+  transform: scaleX(-1);
+}
+
+.ds-fs-12 {
+  font-size: 12px;
+}
+.ds-fs-13 {
+  font-size: 13px;
+}
+.ds-fw-5 {
+  font-weight: 500;
+}
+.ds-fw-6 {
+  font-weight: 600;
+}
+
+/* Numbers that must not be reordered in RTL */
+.ds-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* ---- Shared keyframes ---- */
+@keyframes ds-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ds-fade-in {
+  from {
+    opacity: 0;
+  }
+}

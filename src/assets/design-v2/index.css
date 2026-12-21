@@ -1,0 +1,6 @@
+/* Design v2 entry. Imported once from main.js, after style.css. */
+@import './icons/regular/style.css';
+@import './icons/fill/style.css';
+@import './tokens.css';
+@import './utilities.css';
+@import './components.css';

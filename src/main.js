@@ -5,6 +5,7 @@ import ToastService from 'primevue/toastservice'
 import Aura from '@primeuix/themes/aura'
 import 'primeicons/primeicons.css'
 import './style.css'
+import './assets/design-v2/index.css'
 import API from './ClientApi'
 import i18n from './i18n'
 

@@ -1,0 +1,89 @@
+# Design v2 — Redesign To-Do
+
+Branch: `Design-v2` · Design reference: `../TraderFront.mockup` (open `index.html`, resize the window to see desktop and mobile)
+
+## Rules for every screen
+
+- Only the `<template>` and `<style>` change. API calls, payloads, stores, router calls, watchers, computed values, props and emits stay exactly as they are.
+- If a screen needs new UI-only state (for example "is this sheet open"), it is added next to the existing code without touching it, and noted in the commit.
+- PrimeVue components that carry logic (Toast, DataTable, FileUpload, Dialog and similar) stay and get restyled, rather than being rewritten.
+- Each screen is checked before it is marked done:
+  - `npm run build` passes, and the linters pass on the changed files (run as `npx oxlint` / `npx eslint` without `--fix`, because `npm run lint` auto-fixes the whole project)
+  - runs against the API (`../NewApi/TraderApi`), and every call on the screen still fires and shows its data
+  - desktop (1024px and up) and mobile (below 1024px)
+  - dark and light, English and Arabic (RTL)
+- One screen per command. Each finished screen is committed and pushed to `Design-v2`.
+
+Status: `[ ]` not started · `[~]` in progress · `[x]` done
+
+---
+
+## 0. Foundation (must come first)
+
+- [x] **0.1 Design system.** Geist and IBM Plex Sans Arabic fonts, Phosphor icons, colors, radius, spacing and motion tokens from the mockup, added under `src/assets/design-v2/`. Connected to the existing theme store (`stores/theme.js`, `utils/themes.js`) so white-label accents, dark/light and RTL keep working. No page changes yet.
+  - Done: tokens read the theme store's variables, and every component class has a `ds-` prefix (see `src/assets/design-v2/README.md`). The 24 before/after screenshots of public pages are pixel-identical.
+- [ ] **0.2 App shell.** Page-wide base styles first (body font and size, background, focus ring, `color-scheme`), then `App.vue`, `TopHeader.vue` (becomes the desktop top bar), `MobileBottomNav.vue` (becomes the mobile tab bar), `AppFooter.vue`, `ThemeSwitcher.vue`, the PrimeVue Toast style, and page transitions. Shared pieces: `LivePriceCell.vue` (price flash), `ClientTypeBadge.vue`.
+  - Keep: logout, the deposit/withdraw/profile links, the language switch, the theme switch, `authStore.initializeAuth()`, the `lang`/`dir` sync, and the routes where the footer is hidden.
+
+## 1. Public and auth
+
+- [ ] **1. Login and Register** — `/login`, `/register` → `views/LoginView.vue`
+  - API: `/login`, `/register` · Mockup: Sign in (split screen on desktop), 2-step Register
+- [ ] **2. Validate user access** — `/validate-user-access/:token` → `views/ValidateUserAccess.vue`
+  - API: `/check-user` · No mockup screen: loading/success/error state in the new style
+
+## 2. Main tabs
+
+- [ ] **3. Home** — `/` → `views/HomeDashboardView.vue`
+  - Data: `tradeDashboard` store, `authStore` · Mockup: Home
+- [ ] **4a. Live Trade: layout, chart, symbol search, order form** — `/live-trade` → `views/Trade/LiveTradeView.vue`, `partial/SearchSymbol.vue`, `partial/TradingViewChart.vue`, `partial/BuySellForm.vue`, `partial/TradeDashboardSkeleton.vue`
+  - API: `/exchange` (place order), live prices over WebSocket · Mockup: Trade (desktop trading screen, mobile order sheet)
+  - The TradingView chart stays (the mockup's chart was a stand-in). Only its frame, toolbar and container are restyled.
+- [ ] **4b. Live Trade: orders panel** — `partial/OrderHistory.vue`, `components/LiveTrade/ActiveOrderHistory.vue`, `PendingOrderHistory.vue`, `ClosedOrderHistory.vue`, `AccountSummary.vue`, `Statements.vue`
+  - API: `/active-orders`, `/closed-orders`, `/close-deal`, `/update-take-profit`, `/update-stop-loss`, `/suspend-account`, `/fetch-symbol-price` · Mockup: the orders table on the trading screen, Close-position sheet
+- [ ] **5. Orders** — `/orders` → `views/OrdersView.vue`
+  - API: `/active-orders`, `/close-deal`, `/suspend-account` · Mockup: Orders (swipe to close on mobile, table on desktop)
+- [ ] **6. Wallet** — `/wallet` → `views/WalletView.vue`
+  - Data: `tradeDashboard` store · Mockup: Wallet
+- [ ] **7. Packages** — `/packages` → `views/PackagesView.vue`
+  - API: `/get-package-list`, `/my-plan-subscriptions`, `/apply-plan` · Mockup: Plans → Packages
+- [ ] **8. AI Technology** — `/ai-technology` → `views/AiTechnologyView.vue`
+  - API: `/get-ai-programs`, `/my-plan-subscriptions`, `/apply-plan` · Mockup: Plans → AI programs (kept as its own route)
+
+## 3. Account area (`/user/*`)
+
+- [ ] **9. Account layout** — `views/UserLayout.vue`
+  - Data: `authStore` · Mockup: settings layout with a side menu on desktop, Account menu screen on mobile
+- [ ] **10. Profile** — `/user/settings` → `views/user/UserSettings.vue` · Data: `authStore` · Mockup: Profile
+- [ ] **11. Security** — `/user/security` → `views/user/UserSecurity.vue` · API: `/change-password` · Mockup: Security
+- [ ] **12. KYC** — `/user/kyc` → `views/user/UserKYC.vue` · API: `/submit-kyc` (file upload) · Mockup: KYC
+- [ ] **13. Fast KYC** — `/user/fast-kyc` → `views/user/UserFastKYC.vue` · API: `/upload-kyc` · No mockup screen: built from the KYC screen style
+- [ ] **14. Verification documents** — `/user/verification-documents` → `views/user/UserVerificationDocuments.vue` · API: `/get-verified-documents` · No mockup screen
+- [ ] **15. Deposit** — `/user/deposit` → `views/user/UserDeposit.vue` · API: `/payment-methods`, `/request-deposit` · Mockup: Deposit (steps)
+- [ ] **16. Withdraw** — `/user/withdraw` → `views/user/UserWithdraw.vue` · API: `/get-withdraw-methods`, `/withdrawal-fee`, `/save-payment-details`, `/request-withdraw` · Mockup: Withdraw
+- [ ] **17. Transactions** — `/user/transactions` → `views/user/UserTransactions.vue` · Data: `tradeDashboard` store · Mockup: Transactions
+- [ ] **18. My AI plans** — `/user/ai-plans` → `views/user/UserAiPlans.vue` · API: `/my-ai-investments`, `/my-plan-subscriptions` · Mockup: AI plans
+- [ ] **19. Notifications** — `/user/notifications` → `views/user/UserNotifications.vue` · No API calls · No mockup screen
+- [ ] **20. Currency preferences** — `/user/currency-preferences` → `views/user/UserCurrencyPreferences.vue` · No API calls · No mockup screen
+- [ ] **21. API management** — `/user/api-management` → `views/user/UserAPIManagement.vue` · No API calls · No mockup screen
+- [ ] **22. Sub trade** — `/user/subtrade` → `views/SubTradeView.vue` · Uses sample data in the file (no API yet) · No mockup screen
+
+## 4. Information pages
+
+- [ ] **23. About** — `/about` → `views/AboutView.vue` · No API calls · No mockup screen
+- [ ] **24. Support** — `/support` → `views/SupportView.vue` · Data: `siteSettings` store · No mockup screen
+
+## 5. Needs your decision
+
+- [ ] **25. User dashboard** — `/user-dashboard` → `views/UserDashboard.vue`. An older "TraderVue Dashboard" page that no menu links to. Redesign it, or leave it as it is?
+
+## Not in this list
+
+These are kept as they are, because nothing uses them:
+
+- `views/user/UserPaymentSettings.vue`: its route is commented out in the router.
+- `views/HomeView.vue`: not used by any route.
+- `views/Trade/partial/BuySellForm copy.vue`: a backup copy.
+- `components/common/AnalogClock.vue`: not imported anywhere.
+
+Screens marked "No mockup screen" are designed in the same style as the mockup, using its cards, lists, fields and sheets.
