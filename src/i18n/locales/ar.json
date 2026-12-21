@@ -807,7 +807,13 @@
     "registrationSuccessful": "تم التسجيل بنجاح",
     "registrationFailed": "فشل التسجيل",
     "passwordsDoNotMatch": "كلمات المرور غير متطابقة!",
-    "errorOccurred": "حدث خطأ. يرجى المحاولة مرة أخرى."
+    "errorOccurred": "حدث خطأ. يرجى المحاولة مرة أخرى.",
+    "showPassword": "إظهار كلمة المرور",
+    "hidePassword": "إخفاء كلمة المرور",
+    "country": "الدولة",
+    "gender": "الجنس",
+    "countryCode": "رمز الدولة",
+    "stepOf": "الخطوة {current} من {total}"
   },
   "packages": {
     "title": "اختر خطتك التداولية",

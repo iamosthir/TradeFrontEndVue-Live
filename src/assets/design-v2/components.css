@@ -1345,7 +1345,22 @@ html:not(.dark) .ds-skel::after {
   inset-inline: var(--gutter);
 }
 
-/* Directional content swap (segments) */
+/* Directional content swap (segments). Wrap the swapping content in
+   .ds-swap-area so the leaving copy can sit on top while it fades out. */
+.ds-swap-area {
+  position: relative;
+}
+.ds-fade-fast-enter-active,
+.ds-fade-fast-leave-active {
+  transition:
+    opacity 180ms ease,
+    transform 260ms var(--ease-out);
+}
+.ds-fade-fast-enter-from,
+.ds-fade-fast-leave-to {
+  opacity: 0;
+  transform: translate3d(0, 4px, 0);
+}
 .ds-slide-next-enter-active,
 .ds-slide-next-leave-active,
 .ds-slide-prev-enter-active,

@@ -35,8 +35,11 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 
 ## 1. Public and auth
 
-- [ ] **1. Login and Register** — `/login`, `/register` → `views/LoginView.vue`
+- [x] **1. Login and Register** — `/login`, `/register` → `views/LoginView.vue`
   - API: `/login`, `/register` · Mockup: Sign in (split screen on desktop), 2-step Register
+  - Done: split screen on desktop, stacked on mobile, Sign in / Register switch, register in two steps (still one `/register` request), server field errors open the step that holds them. Payloads checked field by field. Adds `DsSeg`, `DsSwitch` and the `ds-select` style for PrimeVue dropdowns.
+  - Fixed: the phone code search now finds countries by name too (`filterBy` is not a PrimeVue 4 option; it is `filter-fields`). Date of birth is now a date field, so the date sent is the one picked (the old calendar sent the day before for users east of UTC).
+  - Clean-up for later: the `.login-glass` rules in `src/style.css` no longer match anything. `.auth_page_bg` is still used by About and Support.
 - [ ] **2. Validate user access** — `/validate-user-access/:token` → `views/ValidateUserAccess.vue`
   - API: `/check-user` · No mockup screen: loading/success/error state in the new style
 

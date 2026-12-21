@@ -84,7 +84,11 @@ const stopAfterEach = router.afterEach((to, from, failure) => {
 onBeforeUnmount(stopAfterEach)
 
 // Pages under one layout (the /user area) share a key, so they swap inside it.
-const pageKey = (viewRoute) => viewRoute.matched[0]?.path ?? viewRoute.path
+// /login and /register are one component that switches its form, so they
+// share a key too: the page stays mounted, as it did before design v2.
+const SHARED_PAGE_KEYS = { login: 'auth', register: 'auth' }
+const pageKey = (viewRoute) =>
+  SHARED_PAGE_KEYS[viewRoute.name] ?? viewRoute.matched[0]?.path ?? viewRoute.path
 
 // Going back restores the old position. Pages often load their content after
 // they appear, so keep trying for a moment, and stop as soon as the user scrolls.

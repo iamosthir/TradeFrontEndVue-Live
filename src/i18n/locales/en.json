@@ -807,7 +807,13 @@
     "registrationSuccessful": "Registration successful",
     "registrationFailed": "Registration failed",
     "passwordsDoNotMatch": "Passwords do not match!",
-    "errorOccurred": "An error occurred. Please try again."
+    "errorOccurred": "An error occurred. Please try again.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "country": "Country",
+    "gender": "Gender",
+    "countryCode": "Country code",
+    "stepOf": "Step {current} of {total}"
   },
   "packages": {
     "title": "Choose Your Trading Plan",

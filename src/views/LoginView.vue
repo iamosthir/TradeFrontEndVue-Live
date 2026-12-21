@@ -4,16 +4,13 @@ import { useRouter, useRoute } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
-import InputText from 'primevue/inputtext'
-import Button from 'primevue/button'
-import Checkbox from 'primevue/checkbox'
-import Password from 'primevue/password'
 import Dropdown from 'primevue/dropdown'
-import Calendar from 'primevue/calendar'
 import CountryCodes from '@/data/CountryCodes.json'
 import { useSiteSettingsStore } from '@/stores/siteSettings'
 import { useBrandLogo } from '@/composables/useBrandLogo'
 import { getAuthenticatedLandingRoute } from '@/utils/authenticatedLandingRoute'
+import DsSeg from '@/components/v2/DsSeg.vue'
+import DsSwitch from '@/components/v2/DsSwitch.vue'
 // --- State ---
 const router = useRouter()
 const route = useRoute()
@@ -284,299 +281,709 @@ const detectUserCountry = async () => {
 onMounted(() => {
   detectUserCountry()
 })
+
+// ---------------------------------------------------------------------------
+// Design v2 — everything below is presentation only. The two requests above
+// (/login, /register), their payloads and their error handling are unchanged.
+// ---------------------------------------------------------------------------
+
+// The Sign in / Register switch drives the URL, like the old links did.
+const mode = computed({
+  get: () => (showRegister.value ? 'register' : 'login'),
+  set: (value) => router.push({ name: value }),
+})
+const modeOptions = computed(() => [
+  { value: 'login', label: t('auth.signIn') },
+  { value: 'register', label: t('auth.register') },
+])
+const formTransition = ref('ds-slide-next')
+watch(showRegister, (isRegister) => {
+  formTransition.value = isRegister ? 'ds-slide-next' : 'ds-slide-prev'
+})
+
+// Registration is shown in two steps. It is still a single /register request,
+// sent from the last step; "Next" only changes what is on screen.
+const REGISTER_STEPS = 2
+const regStep = ref(1)
+const stepTransition = ref('ds-slide-next')
+const goToStep = (step) => {
+  if (step === regStep.value) return
+  stepTransition.value = step > regStep.value ? 'ds-slide-next' : 'ds-slide-prev'
+  regStep.value = step
+}
+const onRegisterSubmit = () => (regStep.value === 1 ? goToStep(2) : handleRegister())
+
+// When the server rejects a field, open the step that holds it.
+const STEP_ONE_FIELDS = ['name', 'l_name', 'email', 'phone', 'country']
+const STEP_TWO_FIELDS = ['gender', 'dob', 'password', 'password_confirmation']
+watch(registerErrors, (errors) => {
+  if (STEP_ONE_FIELDS.some((field) => hasError(errors, field))) goToStep(1)
+  else if (STEP_TWO_FIELDS.some((field) => hasError(errors, field))) goToStep(2)
+})
+
+// Show / hide password buttons
+const showLoginPassword = ref(false)
+const showRegPassword = ref(false)
+const showRegConfirm = ref(false)
+
+// Inline hint while typing; the check that blocks sending is in handleRegister.
+const passwordsMismatch = computed(
+  () =>
+    !!registerData.value.confirmPassword &&
+    registerData.value.password !== registerData.value.confirmPassword,
+)
+
+const hasBackgroundImage = computed(() => !!siteSettingsStore.loginBackground)
+const brandLetter = computed(() => (siteName.value || '').trim().charAt(0).toUpperCase())
 </script>
 
 <template>
-  <div class="min-h-screen flex items-center justify-center p-4 auth_page_bg" :style="loginBgStyle">
-    <div class="login-glass max-w-2xl w-full text-white rounded-2xl overflow-hidden">
-      <!-- Logo Section -->
-      <div class="p-8 text-center">
-        <div class="flex flex-col items-center justify-center mb-4">
-          <img v-if="logoUrl" :src="logoUrl" :alt="siteName" class="h-20 mb-3" />
-          <h1 class="text-2xl font-bold text-white">{{ siteName }}</h1>
-          <p v-if="siteDescription" class="text-sm text-surface-400 mt-1">{{ siteDescription }}</p>
-        </div>
+  <div class="au" :class="{ 'has-image': hasBackgroundImage }">
+    <div class="au-hero" :style="loginBgStyle" aria-hidden="true"></div>
+
+    <div class="au-intro-wrap">
+      <div class="au-brand">
+        <img v-if="logoUrl" :src="logoUrl" :alt="siteName" class="au-logo" />
+        <span v-else class="ds-brand-mark" aria-hidden="true">{{ brandLetter }}</span>
+        <span class="au-brand-text">
+          <span class="au-brand-name">{{ siteName }}</span>
+          <span v-if="siteDescription" class="au-brand-desc">{{ siteDescription }}</span>
+        </span>
       </div>
+      <Transition name="ds-fade-fast" mode="out-in">
+        <div :key="mode" class="au-intro">
+          <h1 class="au-title">
+            {{ showRegister ? $t('auth.registerTitle') : $t('auth.loginTitle') }}
+          </h1>
+          <p class="au-sub">
+            {{ showRegister ? $t('auth.registerSubtitle') : $t('auth.loginSubtitle') }}
+          </p>
+        </div>
+      </Transition>
+    </div>
 
-      <!-- Form Section -->
-      <div class="p-6 sm:p-8">
-        <!-- Login Form -->
-        <form v-if="!showRegister" @submit.prevent="handleLogin" class="space-y-6">
-          <!-- Login Header -->
-          <div class="text-center mb-6">
-            <h2 class="text-2xl font-bold text-white mb-2">{{ $t('auth.loginTitle') }}</h2>
-            <p class="text-surface-400 text-sm">{{ $t('auth.loginSubtitle') }}</p>
-          </div>
+    <div class="au-card">
+      <DsSeg v-model="mode" :options="modeOptions" size="lg" />
 
-          <div class="space-y-4">
-            <div>
-              <InputText
-                id="login-email"
-                v-model="loginData.email"
-                type="text"
-                autocomplete="username"
-                class="w-full"
-                :class="{ 'border-red-500': hasError(loginErrors, 'email') }"
-                :placeholder="$t('auth.accountIdOrEmail')"
-              />
-              <small v-if="hasError(loginErrors, 'email')" class="text-red-400">
-                {{ getErrorMessage(loginErrors, 'email') }}
-              </small>
-            </div>
-
-            <div>
-              <Password
-                id="login-password"
-                v-model="loginData.password"
-                class="w-full"
-                :inputClass="hasError(loginErrors, 'password') ? 'w-full border-red-500' : 'w-full'"
-                :placeholder="$t('auth.password')"
-                :toggleMask="true"
-                :feedback="false"
-              />
-              <small v-if="hasError(loginErrors, 'password')" class="text-red-400">
-                {{ getErrorMessage(loginErrors, 'password') }}
-              </small>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between">
-            <div class="flex items-center">
-              <Checkbox id="remember-me" v-model="loginData.rememberMe" :binary="true" />
-              <label for="remember-me" class="ml-2 text-sm text-surface-300">{{
-                $t('auth.rememberMe')
+      <div class="ds-swap-area au-forms">
+        <Transition :name="formTransition">
+          <!-- Login Form -->
+          <form v-if="!showRegister" key="login" class="ds-stack-16" @submit.prevent="handleLogin">
+            <div class="ds-field">
+              <label class="ds-field-label" for="login-email">{{
+                $t('auth.accountIdOrEmail')
               }}</label>
-            </div>
-            <a href="#" class="text-sm text-primary-400 hover:text-primary-300 transition-colors">
-              {{ $t('auth.forgotPassword') }}
-            </a>
-          </div>
-
-          <Button
-            type="submit"
-            :label="$t('auth.signIn')"
-            :loading="isLoggingIn"
-            class="w-full bg-primary-600 hover:bg-primary-700 border-primary-600"
-          />
-
-          <div class="text-center pt-2">
-            <p class="text-sm text-surface-400">
-              {{ $t('auth.dontHaveAccount') }}
-              <router-link
-                :to="{ name: 'register' }"
-                class="text-primary-400 hover:text-primary-300 font-semibold transition-colors"
-              >
-                {{ $t('auth.createOne') }}
-              </router-link>
-            </p>
-          </div>
-        </form>
-
-        <!-- Registration Form -->
-        <form v-if="showRegister" @submit.prevent="handleRegister" class="space-y-6">
-          <!-- Register Header -->
-          <div class="text-center mb-6">
-            <h2 class="text-2xl font-bold text-white mb-2">{{ $t('auth.registerTitle') }}</h2>
-            <p class="text-surface-400 text-sm">{{ $t('auth.registerSubtitle') }}</p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <InputText
-                id="reg-firstname"
-                v-model="registerData.firstName"
-                class="w-full"
-                :class="{ 'border-red-500': hasError(registerErrors, 'name') }"
-                :placeholder="$t('auth.firstName')"
-              />
-              <small v-if="hasError(registerErrors, 'name')" class="text-red-400">
-                {{ getErrorMessage(registerErrors, 'name') }}
-              </small>
-            </div>
-            <div>
-              <InputText
-                id="reg-lastname"
-                v-model="registerData.lastName"
-                class="w-full"
-                :class="{ 'border-red-500': hasError(registerErrors, 'l_name') }"
-                :placeholder="$t('auth.lastName')"
-              />
-              <small v-if="hasError(registerErrors, 'l_name')" class="text-red-400">
-                {{ getErrorMessage(registerErrors, 'l_name') }}
-              </small>
-            </div>
-          </div>
-
-          <div>
-            <InputText
-              id="reg-email"
-              v-model="registerData.email"
-              type="email"
-              class="w-full"
-              :class="{ 'border-red-500': hasError(registerErrors, 'email') }"
-              :placeholder="$t('auth.email')"
-            />
-            <small v-if="hasError(registerErrors, 'email')" class="text-red-400">
-              {{ getErrorMessage(registerErrors, 'email') }}
-            </small>
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-surface-300 mb-2">{{
-              $t('auth.phoneNumber')
-            }}</label>
-            <div class="flex gap-2">
-              <!-- Country Code Dropdown -->
-              <div class="w-1/3">
-                <Dropdown
-                  id="reg-phone-country"
-                  v-model="registerData.phoneCountry"
-                  :options="countryOptions"
-                  optionLabel="dial_code"
-                  placeholder="ISD"
-                  class="w-full"
-                  :class="{ 'border-red-500': hasError(registerErrors, 'phone') }"
-                  filter
-                  filterBy="name,dial_code"
-                >
-                  <template #value="{ value, placeholder }">
-                    <span v-if="value" class="text-sm">{{ value.dial_code }}</span>
-                    <span v-else class="text-surface-400">{{ placeholder }}</span>
-                  </template>
-                  <template #option="{ option }">
-                    <div class="flex items-center gap-2">
-                      <span class="font-medium">{{ option.dial_code }}</span>
-                      <span class="text-sm text-surface-500">{{ option.name }}</span>
-                    </div>
-                  </template>
-                </Dropdown>
-              </div>
-              <!-- Phone Number Input -->
-              <div class="flex-1">
-                <InputText
-                  id="reg-phone-number"
-                  v-model="registerData.phoneNumber"
-                  class="w-full"
-                  :class="{ 'border-red-500': hasError(registerErrors, 'phone') }"
-                  :placeholder="$t('auth.enterPhoneNumber')"
-                  type="tel"
+              <div class="ds-input-wrap" :class="{ 'is-invalid': hasError(loginErrors, 'email') }">
+                <i class="ph ph-user"></i>
+                <input
+                  id="login-email"
+                  v-model="loginData.email"
+                  type="text"
+                  class="ds-input"
+                  autocomplete="username"
                 />
               </div>
+              <p v-if="hasError(loginErrors, 'email')" class="ds-field-error">
+                <i class="ph ph-warning-circle"></i>{{ getErrorMessage(loginErrors, 'email') }}
+              </p>
             </div>
-            <!-- Display full phone number -->
-            <div v-if="registerData.phone" class="mt-1 text-xs text-surface-400">
-              {{ $t('auth.fullNumber') }} {{ registerData.phone }}
-            </div>
-            <small v-if="hasError(registerErrors, 'phone')" class="text-red-400">
-              {{ getErrorMessage(registerErrors, 'phone') }}
-            </small>
-          </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <Dropdown
-                id="reg-gender"
-                v-model="registerData.gender"
-                :options="genderOptions"
-                optionLabel="name"
-                :placeholder="$t('auth.selectGender')"
-                class="w-full"
-                :class="{ 'border-red-500': hasError(registerErrors, 'gender') }"
-              />
-              <small v-if="hasError(registerErrors, 'gender')" class="text-red-400">
-                {{ getErrorMessage(registerErrors, 'gender') }}
-              </small>
-            </div>
-            <div>
-              <Calendar
-                id="reg-dob"
-                v-model="registerData.dob"
-                class="w-full"
-                :class="{ 'border-red-500': hasError(registerErrors, 'dob') }"
-                :placeholder="$t('auth.dateOfBirth')"
-                dateFormat="mm/dd/yy"
-                :touchUI="true"
-              />
-              <small v-if="hasError(registerErrors, 'dob')" class="text-red-400">
-                {{ getErrorMessage(registerErrors, 'dob') }}
-              </small>
-            </div>
-          </div>
-
-          <div>
-            <Dropdown
-              id="reg-country"
-              v-model="registerData.country"
-              :options="countryOptions"
-              optionLabel="name"
-              :placeholder="$t('auth.selectCountry')"
-              class="w-full"
-              :class="{ 'border-red-500': hasError(registerErrors, 'country') }"
-              filter
-            />
-            <small v-if="hasError(registerErrors, 'country')" class="text-red-400">
-              {{ getErrorMessage(registerErrors, 'country') }}
-            </small>
-          </div>
-
-          <div>
-            <Password
-              id="reg-password"
-              v-model="registerData.password"
-              class="w-full"
-              :inputClass="
-                hasError(registerErrors, 'password') ? 'w-full border-red-500' : 'w-full'
-              "
-              :placeholder="$t('auth.password')"
-              :toggleMask="true"
-              :feedback="false"
-            />
-            <small v-if="hasError(registerErrors, 'password')" class="text-red-400">
-              {{ getErrorMessage(registerErrors, 'password') }}
-            </small>
-          </div>
-
-          <div>
-            <Password
-              id="reg-confirm-password"
-              v-model="registerData.confirmPassword"
-              class="w-full"
-              :inputClass="
-                hasError(registerErrors, 'password_confirmation')
-                  ? 'w-full border-red-500'
-                  : 'w-full'
-              "
-              :placeholder="$t('auth.confirmPassword')"
-              :toggleMask="true"
-              :feedback="false"
-            />
-            <small v-if="hasError(registerErrors, 'password_confirmation')" class="text-red-400">
-              {{ getErrorMessage(registerErrors, 'password_confirmation') }}
-            </small>
-          </div>
-
-          <Button
-            type="submit"
-            :label="$t('auth.register')"
-            :loading="isRegistering"
-            class="w-full bg-primary-600 hover:bg-primary-700 border-primary-600"
-          />
-
-          <div class="text-center pt-2">
-            <p class="text-sm text-surface-400">
-              {{ $t('auth.alreadyHaveAccount') }}
-              <router-link
-                :to="{ name: 'login' }"
-                class="text-primary-400 hover:text-primary-300 font-semibold transition-colors"
+            <div class="ds-field">
+              <label class="ds-field-label" for="login-password">{{ $t('auth.password') }}</label>
+              <div
+                class="ds-input-wrap"
+                :class="{ 'is-invalid': hasError(loginErrors, 'password') }"
               >
-                {{ $t('auth.signIn') }}
-              </router-link>
+                <i class="ph ph-lock-simple"></i>
+                <input
+                  id="login-password"
+                  v-model="loginData.password"
+                  :type="showLoginPassword ? 'text' : 'password'"
+                  class="ds-input"
+                  autocomplete="current-password"
+                />
+                <button
+                  type="button"
+                  class="ds-icon-btn ds-sm"
+                  :aria-label="
+                    showLoginPassword ? $t('auth.hidePassword') : $t('auth.showPassword')
+                  "
+                  :aria-pressed="showLoginPassword"
+                  @click="showLoginPassword = !showLoginPassword"
+                >
+                  <i :class="['ph', showLoginPassword ? 'ph-eye-slash' : 'ph-eye']"></i>
+                </button>
+              </div>
+              <p v-if="hasError(loginErrors, 'password')" class="ds-field-error">
+                <i class="ph ph-warning-circle"></i>{{ getErrorMessage(loginErrors, 'password') }}
+              </p>
+            </div>
+
+            <div class="au-row">
+              <DsSwitch id="remember-me" v-model="loginData.rememberMe" />
+              <label for="remember-me" class="au-row-label">{{ $t('auth.rememberMe') }}</label>
+              <a href="#" class="ds-link-btn au-forgot">{{ $t('auth.forgotPassword') }}</a>
+            </div>
+
+            <button
+              type="submit"
+              class="ds-btn ds-btn-primary ds-btn-lg ds-btn-block"
+              :class="{ 'is-loading': isLoggingIn }"
+              :disabled="isLoggingIn"
+              :aria-busy="isLoggingIn"
+            >
+              <span class="ds-btn-label">{{ $t('auth.signIn') }}</span>
+            </button>
+
+            <p class="au-switch">
+              {{ $t('auth.dontHaveAccount') }}
+              <router-link :to="{ name: 'register' }" class="ds-link-btn">{{
+                $t('auth.createOne')
+              }}</router-link>
             </p>
-          </div>
-        </form>
+          </form>
+
+          <!-- Registration Form -->
+          <form v-else key="register" @submit.prevent="onRegisterSubmit">
+            <div class="au-steps">
+              <div class="ds-progress" aria-hidden="true">
+                <span :style="{ '--v': regStep / REGISTER_STEPS }"></span>
+              </div>
+              <span class="au-step-label">{{
+                $t('auth.stepOf', { current: regStep, total: REGISTER_STEPS })
+              }}</span>
+            </div>
+
+            <div class="ds-swap-area">
+              <Transition :name="stepTransition">
+                <!-- Step 1: who you are -->
+                <div v-if="regStep === 1" key="step-1" class="ds-stack-16">
+                  <div class="ds-grid-2">
+                    <div class="ds-field">
+                      <label class="ds-field-label" for="reg-firstname">{{
+                        $t('auth.firstName')
+                      }}</label>
+                      <div
+                        class="ds-input-wrap"
+                        :class="{ 'is-invalid': hasError(registerErrors, 'name') }"
+                      >
+                        <input
+                          id="reg-firstname"
+                          v-model="registerData.firstName"
+                          class="ds-input"
+                          autocomplete="given-name"
+                        />
+                      </div>
+                      <p v-if="hasError(registerErrors, 'name')" class="ds-field-error">
+                        <i class="ph ph-warning-circle"></i
+                        >{{ getErrorMessage(registerErrors, 'name') }}
+                      </p>
+                    </div>
+                    <div class="ds-field">
+                      <label class="ds-field-label" for="reg-lastname">{{
+                        $t('auth.lastName')
+                      }}</label>
+                      <div
+                        class="ds-input-wrap"
+                        :class="{ 'is-invalid': hasError(registerErrors, 'l_name') }"
+                      >
+                        <input
+                          id="reg-lastname"
+                          v-model="registerData.lastName"
+                          class="ds-input"
+                          autocomplete="family-name"
+                        />
+                      </div>
+                      <p v-if="hasError(registerErrors, 'l_name')" class="ds-field-error">
+                        <i class="ph ph-warning-circle"></i
+                        >{{ getErrorMessage(registerErrors, 'l_name') }}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="ds-field">
+                    <label class="ds-field-label" for="reg-email">{{ $t('auth.email') }}</label>
+                    <div
+                      class="ds-input-wrap"
+                      :class="{ 'is-invalid': hasError(registerErrors, 'email') }"
+                    >
+                      <i class="ph ph-envelope-simple"></i>
+                      <input
+                        id="reg-email"
+                        v-model="registerData.email"
+                        type="email"
+                        class="ds-input"
+                        autocomplete="email"
+                      />
+                    </div>
+                    <p v-if="hasError(registerErrors, 'email')" class="ds-field-error">
+                      <i class="ph ph-warning-circle"></i
+                      >{{ getErrorMessage(registerErrors, 'email') }}
+                    </p>
+                  </div>
+
+                  <div class="ds-field">
+                    <label class="ds-field-label" for="reg-phone-number">{{
+                      $t('auth.phoneNumber')
+                    }}</label>
+                    <div
+                      class="ds-input-wrap au-phone"
+                      :class="{ 'is-invalid': hasError(registerErrors, 'phone') }"
+                    >
+                      <!-- Country Code Dropdown -->
+                      <Dropdown
+                        id="reg-phone-country"
+                        v-model="registerData.phoneCountry"
+                        :options="countryOptions"
+                        optionLabel="dial_code"
+                        placeholder="ISD"
+                        class="ds-select au-code"
+                        overlay-class="ds-select-overlay"
+                        :aria-label="$t('auth.countryCode')"
+                        :filter-placeholder="$t('common.search')"
+                        filter
+                        :filter-fields="['name', 'dial_code']"
+                      >
+                        <template #value="{ value, placeholder }">
+                          <span v-if="value" class="ds-ltr">{{ value.dial_code }}</span>
+                          <span v-else class="ds-t-3">{{ placeholder }}</span>
+                        </template>
+                        <template #option="{ option }">
+                          <div class="au-option">
+                            <span class="au-option-code ds-ltr">{{ option.dial_code }}</span>
+                            <span class="au-option-name">{{ option.name }}</span>
+                          </div>
+                        </template>
+                      </Dropdown>
+                      <!-- Phone Number Input -->
+                      <input
+                        id="reg-phone-number"
+                        v-model="registerData.phoneNumber"
+                        class="ds-input ds-ltr"
+                        :placeholder="$t('auth.enterPhoneNumber')"
+                        type="tel"
+                        autocomplete="tel-national"
+                      />
+                    </div>
+                    <!-- Display full phone number -->
+                    <p v-if="registerData.phone" class="ds-field-help">
+                      {{ $t('auth.fullNumber') }}
+                      <span class="ds-ltr">{{ registerData.phone }}</span>
+                    </p>
+                    <p v-if="hasError(registerErrors, 'phone')" class="ds-field-error">
+                      <i class="ph ph-warning-circle"></i
+                      >{{ getErrorMessage(registerErrors, 'phone') }}
+                    </p>
+                  </div>
+
+                  <div class="ds-field">
+                    <span id="reg-country-label" class="ds-field-label">{{
+                      $t('auth.country')
+                    }}</span>
+                    <Dropdown
+                      id="reg-country"
+                      v-model="registerData.country"
+                      :options="countryOptions"
+                      optionLabel="name"
+                      :placeholder="$t('auth.selectCountry')"
+                      class="ds-select"
+                      :class="{ 'is-invalid': hasError(registerErrors, 'country') }"
+                      overlay-class="ds-select-overlay"
+                      aria-labelledby="reg-country-label"
+                      :filter-placeholder="$t('common.search')"
+                      filter
+                    />
+                    <p v-if="hasError(registerErrors, 'country')" class="ds-field-error">
+                      <i class="ph ph-warning-circle"></i
+                      >{{ getErrorMessage(registerErrors, 'country') }}
+                    </p>
+                  </div>
+
+                  <button type="submit" class="ds-btn ds-btn-primary ds-btn-lg ds-btn-block">
+                    <span class="ds-btn-label">{{ $t('userKYC.next') }}</span>
+                    <i class="ph ph-arrow-right ds-flip-rtl"></i>
+                  </button>
+                </div>
+
+                <!-- Step 2: date of birth and password -->
+                <div v-else key="step-2" class="ds-stack-16">
+                  <div class="ds-grid-2 au-pair">
+                    <div class="ds-field">
+                      <span id="reg-gender-label" class="ds-field-label">{{
+                        $t('auth.gender')
+                      }}</span>
+                      <Dropdown
+                        id="reg-gender"
+                        v-model="registerData.gender"
+                        :options="genderOptions"
+                        optionLabel="name"
+                        :placeholder="$t('auth.selectGender')"
+                        class="ds-select"
+                        :class="{ 'is-invalid': hasError(registerErrors, 'gender') }"
+                        overlay-class="ds-select-overlay"
+                        aria-labelledby="reg-gender-label"
+                      />
+                      <p v-if="hasError(registerErrors, 'gender')" class="ds-field-error">
+                        <i class="ph ph-warning-circle"></i
+                        >{{ getErrorMessage(registerErrors, 'gender') }}
+                      </p>
+                    </div>
+                    <div class="ds-field">
+                      <label class="ds-field-label" for="reg-dob">{{
+                        $t('auth.dateOfBirth')
+                      }}</label>
+                      <div
+                        class="ds-input-wrap"
+                        :class="{ 'is-invalid': hasError(registerErrors, 'dob') }"
+                      >
+                        <input
+                          id="reg-dob"
+                          v-model="registerData.dob"
+                          type="date"
+                          class="ds-input ds-ltr"
+                          autocomplete="bday"
+                        />
+                      </div>
+                      <p v-if="hasError(registerErrors, 'dob')" class="ds-field-error">
+                        <i class="ph ph-warning-circle"></i
+                        >{{ getErrorMessage(registerErrors, 'dob') }}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="ds-field">
+                    <label class="ds-field-label" for="reg-password">{{
+                      $t('auth.password')
+                    }}</label>
+                    <div
+                      class="ds-input-wrap"
+                      :class="{ 'is-invalid': hasError(registerErrors, 'password') }"
+                    >
+                      <i class="ph ph-lock-simple"></i>
+                      <input
+                        id="reg-password"
+                        v-model="registerData.password"
+                        :type="showRegPassword ? 'text' : 'password'"
+                        class="ds-input"
+                        autocomplete="new-password"
+                      />
+                      <button
+                        type="button"
+                        class="ds-icon-btn ds-sm"
+                        :aria-label="
+                          showRegPassword ? $t('auth.hidePassword') : $t('auth.showPassword')
+                        "
+                        :aria-pressed="showRegPassword"
+                        @click="showRegPassword = !showRegPassword"
+                      >
+                        <i :class="['ph', showRegPassword ? 'ph-eye-slash' : 'ph-eye']"></i>
+                      </button>
+                    </div>
+                    <p v-if="hasError(registerErrors, 'password')" class="ds-field-error">
+                      <i class="ph ph-warning-circle"></i
+                      >{{ getErrorMessage(registerErrors, 'password') }}
+                    </p>
+                  </div>
+
+                  <div class="ds-field">
+                    <label class="ds-field-label" for="reg-confirm-password">{{
+                      $t('auth.confirmPassword')
+                    }}</label>
+                    <div
+                      class="ds-input-wrap"
+                      :class="{
+                        'is-invalid':
+                          passwordsMismatch || hasError(registerErrors, 'password_confirmation'),
+                      }"
+                    >
+                      <i class="ph ph-lock-simple"></i>
+                      <input
+                        id="reg-confirm-password"
+                        v-model="registerData.confirmPassword"
+                        :type="showRegConfirm ? 'text' : 'password'"
+                        class="ds-input"
+                        autocomplete="new-password"
+                      />
+                      <button
+                        type="button"
+                        class="ds-icon-btn ds-sm"
+                        :aria-label="
+                          showRegConfirm ? $t('auth.hidePassword') : $t('auth.showPassword')
+                        "
+                        :aria-pressed="showRegConfirm"
+                        @click="showRegConfirm = !showRegConfirm"
+                      >
+                        <i :class="['ph', showRegConfirm ? 'ph-eye-slash' : 'ph-eye']"></i>
+                      </button>
+                    </div>
+                    <p
+                      v-if="hasError(registerErrors, 'password_confirmation')"
+                      class="ds-field-error"
+                    >
+                      <i class="ph ph-warning-circle"></i
+                      >{{ getErrorMessage(registerErrors, 'password_confirmation') }}
+                    </p>
+                    <p v-else-if="passwordsMismatch" class="ds-field-error">
+                      <i class="ph ph-warning-circle"></i>{{ $t('auth.passwordsDoNotMatch') }}
+                    </p>
+                  </div>
+
+                  <div class="ds-grid-2">
+                    <button
+                      type="button"
+                      class="ds-btn ds-btn-secondary ds-btn-lg"
+                      @click="goToStep(1)"
+                    >
+                      <i class="ph ph-arrow-left ds-flip-rtl"></i>
+                      <span class="ds-btn-label">{{ $t('shell.back') }}</span>
+                    </button>
+                    <button
+                      type="submit"
+                      class="ds-btn ds-btn-primary ds-btn-lg"
+                      :class="{ 'is-loading': isRegistering }"
+                      :disabled="isRegistering"
+                      :aria-busy="isRegistering"
+                    >
+                      <span class="ds-btn-label">{{ $t('auth.register') }}</span>
+                    </button>
+                  </div>
+                </div>
+              </Transition>
+            </div>
+
+            <p class="au-switch">
+              {{ $t('auth.alreadyHaveAccount') }}
+              <router-link :to="{ name: 'login' }" class="ds-link-btn">{{
+                $t('auth.signIn')
+              }}</router-link>
+            </p>
+          </form>
+        </Transition>
       </div>
     </div>
   </div>
 </template>
 
-<style src="../css/auth.css" scoped></style>
+<style scoped>
+/* ---- Layout: app (stacked) ---- */
+.au {
+  position: relative;
+  isolation: isolate;
+  min-height: calc(100dvh - var(--ds-shell-top));
+  display: flex;
+  flex-direction: column;
+  padding: 16px var(--gutter) calc(var(--safe-bottom) + 28px);
+}
+.au-hero {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 46%;
+  overflow: hidden;
+  background: radial-gradient(90% 70% at 80% 10%, var(--accent-soft), transparent 70%), var(--bg);
+}
+/* Admin login background: fades into the page below it */
+.au.has-image .au-hero {
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  opacity: 0.9;
+}
+.au-intro-wrap {
+  margin-top: auto;
+  padding: 24px 4px 22px;
+  animation: ds-rise 640ms var(--ease-out) both;
+}
+.au-brand {
+  display: none;
+}
+.au-title {
+  font-size: 34px;
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+.au-sub {
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--text-2);
+}
+.au-card {
+  position: relative;
+  padding: 20px;
+  border-radius: 28px;
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-float);
+  animation: ds-rise 720ms var(--ease-out) 120ms both;
+}
+.au-forms {
+  margin-top: 22px;
+}
+
+/* ---- Form details ---- */
+.au-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.au-row-label {
+  flex: 1;
+  font-size: 13.5px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.au-forgot {
+  font-size: 13.5px;
+}
+.au-switch {
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--text-3);
+}
+.au-switch .ds-link-btn {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+form > .au-switch {
+  margin-top: 16px;
+}
+.au-steps {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.au-steps .ds-progress {
+  flex: 1;
+}
+.au-step-label {
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.au-phone {
+  padding-inline-start: 12px;
+}
+.au-phone :deep(.au-code) {
+  padding-inline-end: 8px;
+  margin-inline-end: 2px;
+  border-inline-end: 1px solid var(--line-strong) !important;
+  border-radius: 0;
+}
+.au-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.au-option-code {
+  min-width: 52px;
+  font-weight: 600;
+}
+.au-option-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+input[type='date'].ds-input {
+  min-width: 0;
+}
+/* Small phones: the date field needs the full width to show dd/mm/yyyy */
+@media (max-width: 419.98px) {
+  .au-pair {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+  }
+}
+
+/* ---- Layout: website (split screen) ---- */
+@media (min-width: 1024px) {
+  .au {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(420px, 460px);
+    align-items: center;
+    gap: 64px;
+    min-height: calc(100vh - var(--ds-shell-top));
+    padding: 48px max(48px, 7vw);
+  }
+  .au-hero {
+    inset: 0 auto 0 0;
+    width: 62%;
+    height: auto;
+    background: radial-gradient(80% 60% at 30% 40%, var(--accent-soft), transparent 70%), var(--bg);
+  }
+  [dir='rtl'] .au-hero {
+    inset: 0 0 0 auto;
+  }
+  .au.has-image .au-hero {
+    opacity: 1;
+    -webkit-mask-image: linear-gradient(to right, #000 72%, transparent);
+    mask-image: linear-gradient(to right, #000 72%, transparent);
+  }
+  [dir='rtl'] .au.has-image .au-hero {
+    -webkit-mask-image: linear-gradient(to left, #000 72%, transparent);
+    mask-image: linear-gradient(to left, #000 72%, transparent);
+  }
+  /* Dark wash over a photo so the headline stays readable */
+  .au.has-image .au-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(6 8 12 / 0.5);
+  }
+  .au.has-image .au-intro-wrap {
+    color: #f4f6fa;
+  }
+  .au.has-image .au-sub,
+  .au.has-image .au-brand-desc {
+    color: rgb(244 246 250 / 0.78);
+  }
+  .au-intro-wrap {
+    grid-column: 1;
+    margin: 0;
+    padding: 0;
+  }
+  .au-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+  .au-logo {
+    height: 44px;
+    width: auto;
+    max-width: 200px;
+    object-fit: contain;
+  }
+  .au-brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .au-brand-name {
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  .au-brand-desc {
+    font-size: 13.5px;
+    color: var(--text-3);
+  }
+  .au-title {
+    max-width: 12ch;
+    font-size: 54px;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+  .au-sub {
+    max-width: 44ch;
+    font-size: 17px;
+  }
+  .au-card {
+    grid-column: 2;
+    padding: 28px;
+  }
+}
+</style>

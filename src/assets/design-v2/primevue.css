@@ -1,0 +1,115 @@
+/* ==========================================================================
+   Design v2: PrimeVue components in the new style
+   Opt-in through classes, so PrimeVue on current pages keeps its old look:
+     <Dropdown class="ds-select" overlay-class="ds-select-overlay" … />
+   Selectors carry an extra class to win over PrimeVue's own rules.
+   ========================================================================== */
+
+/* ---- Select / Dropdown field ---- */
+.ds-select.p-select {
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  border-radius: var(--r-tile);
+  background: var(--fill);
+  border: 1.5px solid transparent;
+  box-shadow: none;
+  color: var(--text);
+  transition:
+    border-color var(--d-fast) ease,
+    background-color var(--d-fast) ease,
+    box-shadow var(--d-fast) ease;
+}
+.ds-select.p-select:not(.p-disabled):hover {
+  border-color: transparent;
+}
+.ds-select.p-select:not(.p-disabled).p-focus {
+  border-color: var(--accent);
+  background: var(--bg-raised);
+  box-shadow: 0 0 0 4px var(--accent-softer);
+}
+.ds-select.p-select.is-invalid {
+  border-color: var(--down);
+}
+.ds-select.p-select .p-select-label {
+  padding: 0 16px;
+  font-size: 16px;
+  color: var(--text);
+}
+.ds-select.p-select .p-select-label.p-placeholder,
+.ds-select.p-select .p-select-label.p-select-label-empty {
+  color: var(--text-3);
+}
+.ds-select.p-select .p-select-dropdown {
+  width: 42px;
+  color: var(--text-3);
+}
+
+/* Inside a ds-input-wrap (e.g. the phone country code): no box of its own */
+.ds-input-wrap .ds-select.p-select,
+.ds-input-wrap .ds-select.p-select:not(.p-disabled).p-focus {
+  flex: none;
+  width: auto;
+  min-height: 48px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.ds-input-wrap .ds-select.p-select .p-select-label {
+  padding-inline: 0 2px;
+  font-weight: 550;
+}
+.ds-input-wrap .ds-select.p-select .p-select-dropdown {
+  width: 24px;
+}
+
+/* ---- The list that opens (rendered in <body>) ---- */
+.ds-select-overlay.p-select-overlay {
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-sheet);
+  box-shadow: var(--shadow-float);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+.ds-select-overlay .p-select-header {
+  padding: 8px 8px 6px;
+  background: transparent;
+  border-bottom: 1px solid var(--line);
+}
+.ds-select-overlay .p-select-filter.p-inputtext {
+  height: 40px;
+  border-radius: 10px;
+  border: 1.5px solid transparent;
+  background: var(--fill);
+  color: var(--text);
+  box-shadow: none;
+}
+.ds-select-overlay .p-select-filter.p-inputtext:focus {
+  border-color: var(--accent);
+}
+.ds-select-overlay .p-select-list {
+  padding: 6px;
+  gap: 1px;
+}
+.ds-select-overlay .p-select-option.p-select-option {
+  border-radius: 10px;
+  padding: 9px 10px;
+  font-size: 14px;
+  color: var(--text);
+  background: transparent;
+}
+.ds-select-overlay .p-select-option.p-select-option:not(.p-disabled).p-focus {
+  background: var(--fill);
+  color: var(--text);
+}
+.ds-select-overlay .p-select-option.p-select-option-selected,
+.ds-select-overlay .p-select-option.p-select-option-selected.p-focus {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.ds-select-overlay .p-select-empty-message {
+  padding: 12px;
+  color: var(--text-3);
+}

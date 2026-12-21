@@ -645,7 +645,13 @@
     "registrationSuccessful": "Registrierung erfolgreich",
     "registrationFailed": "Registrierung fehlgeschlagen",
     "passwordsDoNotMatch": "Passwörter stimmen nicht überein!",
-    "errorOccurred": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
+    "errorOccurred": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
+    "country": "Land",
+    "gender": "Geschlecht",
+    "countryCode": "Ländervorwahl",
+    "stepOf": "Schritt {current} von {total}"
   },
   "packages": {
     "title": "Wählen Sie Ihren Handelsplan",

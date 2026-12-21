@@ -645,7 +645,13 @@
     "registrationSuccessful": "Inscription réussie",
     "registrationFailed": "Échec de l'inscription",
     "passwordsDoNotMatch": "Les mots de passe ne correspondent pas !",
-    "errorOccurred": "Une erreur s'est produite. Veuillez réessayer."
+    "errorOccurred": "Une erreur s'est produite. Veuillez réessayer.",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "country": "Pays",
+    "gender": "Genre",
+    "countryCode": "Indicatif du pays",
+    "stepOf": "Étape {current} sur {total}"
   },
   "packages": {
     "title": "Choisissez votre plan de trading",

@@ -174,6 +174,8 @@ const ROUTE_TITLES = {
   'user.verification-documents': 'user.verificationDocuments',
 }
 const isRootScreen = computed(() => !authStore.isLoggedIn || TAB_ROUTES.includes(route.name))
+// The sign in / register page has its own switch between the two forms.
+const isAuthScreen = computed(() => route.name === 'login' || route.name === 'register')
 const screenTitle = computed(() => {
   const key = ROUTE_TITLES[route.name]
   return key ? t(key) : route.meta?.title || ''
@@ -346,7 +348,7 @@ watch(
           </button>
         </DsPopover>
       </div>
-      <template v-else>
+      <template v-else-if="!isAuthScreen">
         <RouterLink to="/login" class="ds-btn ds-btn-secondary ds-btn-sm">{{
           t('common.signIn')
         }}</RouterLink>
@@ -393,12 +395,9 @@ watch(
         <span class="ds-avatar ds-sm">{{ initials }}</span>
       </button>
       <template v-else>
-        <RouterLink
-          v-if="route.name !== 'login'"
-          to="/login"
-          class="ds-btn ds-btn-tint ds-btn-sm"
-          >{{ t('common.signIn') }}</RouterLink
-        >
+        <RouterLink v-if="!isAuthScreen" to="/login" class="ds-btn ds-btn-tint ds-btn-sm">{{
+          t('common.signIn')
+        }}</RouterLink>
         <button
           type="button"
           class="ds-icon-btn"
