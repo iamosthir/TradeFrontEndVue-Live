@@ -126,7 +126,9 @@
     "loginToApply": "Please login to apply for an AI program",
     "success": "Success",
     "error": "Error",
-    "checkpoints": "Highlights"
+    "checkpoints": "Highlights",
+    "amountDown": "Decrease amount",
+    "amountUp": "Increase amount"
   },
   "bottomNav": {
     "aria": "Primary",

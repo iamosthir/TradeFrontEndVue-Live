@@ -1,14 +1,14 @@
 <script setup>
-import { reactive, computed, ref, onMounted } from 'vue'
+import { reactive, computed, ref, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useToast } from 'primevue/usetoast'
 import { useSiteSettingsStore } from '@/stores/siteSettings'
 import { useAuthStore } from '@/stores/auth'
-import Dropdown from 'primevue/dropdown'
-import Dialog from 'primevue/dialog'
-import Button from 'primevue/button'
 import InputNumber from 'primevue/inputnumber'
+import DsSheet from '@/components/v2/DsSheet.vue'
+import DsSeg from '@/components/v2/DsSeg.vue'
+import { useIsDesktop } from '@/composables/useBreakpoint'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -305,643 +305,1007 @@ const projectedTotal = computed(() => amount.value + totalInterest.value)
 // --- Early withdrawal (break lock) ---
 const refund = computed(() => positive(form.refundAmount))
 const forfeited = computed(() => Math.max(0, amount.value - refund.value))
+
+// ---------------------------------------------------------------------------
+// Design v2 — presentation only. The requests, the calculations and the apply
+// flow above are unchanged.
+// ---------------------------------------------------------------------------
+const isDesktop = useIsDesktop()
+
+// App layout: Packages and AI Technology sit under one Plans tab, as in the
+// mockup. Picking Packages opens its page (its own route and requests).
+const plansTab = ref('ai')
+const planTabs = [
+  { value: 'packages', label: t('common.packages') },
+  { value: 'ai', label: t('common.aiTechnology') },
+]
+// replace, not push: the switch is part of one screen, so Back leaves Plans.
+watch(plansTab, (value) => {
+  if (value === 'packages') router.replace({ name: 'packages' })
+})
+
+// Program cards. Plan type and rate follow the same rule as applyProgram.
+const programType = (program) =>
+  program.rate_type === 'daily' || program.rate_type === 'monthly'
+    ? program.rate_type
+    : Number(program.daily_rate) > 0
+      ? 'daily'
+      : 'monthly'
+const programRate = (program) => {
+  const daily = Number(program.daily_rate) || 0
+  const monthly = Number(program.monthly_rate) || 0
+  return programType(program) === 'daily' ? daily || monthly : monthly || daily
+}
+const subscriptionOf = (program) =>
+  mySubscriptions.value.find(
+    (s) => s.plan_type === 'ai' && Number(s.plan_id) === Number(program.id),
+  ) || null
+const STATUS_PILL = {
+  Pending: { pill: 'ds-pill-warn', icon: 'ph-clock', label: 'ai.applicationPending' },
+  Approved: { pill: 'ds-pill-up', icon: 'ph-check-circle', label: 'ai.subscribed' },
+  Rejected: { pill: 'ds-pill-down', icon: 'ph-x-circle', label: 'packages.status.rejected' },
+  Completed: { pill: '', icon: 'ph-flag-checkered', label: 'ai.mine.completed' },
+}
+
+// "My AI Plans" strip: from the applications already loaded above.
+const myAiTotals = computed(() => {
+  const running = mySubscriptions.value.filter(
+    (s) => s.plan_type === 'ai' && (s.status === 'Approved' || s.status === 'Completed'),
+  )
+  if (!running.length) return null
+  return { earned: running.reduce((sum, s) => sum + (Number(s.total_accrued) || 0), 0) }
+})
+
+// Calculator sheet. Picking a program does what the old program dropdown did.
+const calcOpen = ref(false)
+const configure = (program) => {
+  if (program && selectedProgramId.value !== program.id) {
+    selectedProgramId.value = program.id
+    applyProgram(selectedProgram.value)
+  }
+  calcOpen.value = true
+}
+const applyFromCalculator = () => {
+  calcOpen.value = false
+  openApplyDialog()
+}
+
+// Amount stepper: the browser's own step (100) and minimum
+const amountEl = ref(null)
+const stepAmount = (up) => {
+  const el = amountEl.value
+  if (!el) return
+  if (up) el.stepUp()
+  else el.stepDown()
+  el.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
+// Schedule and early withdrawal fold away inside the calculator
+const openFold = ref(null)
+const toggleFold = (name) => {
+  openFold.value = openFold.value === name ? null : name
+}
+const modelOptions = computed(() => [
+  { value: 'simple', label: t('ai.simple') },
+  { value: 'compound', label: t('ai.compound') },
+])
 </script>
 
 <template>
-  <div class="min-h-screen bg-surface-900 text-white">
-    <!-- Hero -->
-    <section class="relative overflow-hidden border-b border-surface-800">
-      <div
-        class="absolute inset-0 bg-gradient-to-br from-primary-600/10 via-surface-900 to-surface-900"
-      ></div>
-      <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 text-center">
-        <span
-          class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-500/10 border border-primary-500/30 text-primary-300 text-sm font-semibold mb-5"
+  <div :class="isDesktop ? 'ds-page' : 'ai'">
+    <!-- Header -->
+    <header v-if="isDesktop" class="ds-page-head">
+      <div>
+        <span class="ds-pill ds-pill-accent ai-badge"
+          ><i class="ph ph-cpu"></i>{{ t('ai.badge') }}</span
         >
-          <i class="pi pi-microchip-ai"></i>
-          {{ t('ai.badge') }}
-        </span>
-        <h1 class="text-3xl sm:text-5xl font-bold mb-4">{{ t('ai.title') }}</h1>
-        <p class="max-w-2xl mx-auto text-surface-300 text-base sm:text-lg">
-          {{ t('ai.subtitle') }}
-        </p>
+        <h1 class="ds-h1">{{ t('ai.title') }}</h1>
+        <p class="ds-sub ai-intro">{{ t('ai.subtitle') }}</p>
       </div>
-    </section>
+    </header>
+    <template v-else>
+      <header class="ai-head ds-pad">
+        <h1 class="ai-title">{{ t('bottomNav.plans') }}</h1>
+      </header>
+      <div class="ds-pad ai-seg">
+        <DsSeg v-model="plansTab" :options="planTabs" :label="t('bottomNav.plans')" />
+      </div>
+    </template>
 
-    <!-- My AI Plans (the signed-in client's admin-assigned plans) -->
-    <section v-if="hasMyInvestments" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14">
-      <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
-        <i class="pi pi-wallet text-primary-400"></i>
-        {{ t('ai.mine.title') }}
-      </h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div
-          v-for="inv in myInvestments"
-          :key="inv.id"
-          class="bg-surface-800 border border-surface-700 rounded-2xl p-5 sm:p-6"
+    <div :class="isDesktop ? '' : 'ds-pad ai-body'">
+      <!-- My AI plans -->
+      <RouterLink
+        v-if="myAiTotals"
+        :to="{ name: 'user.ai-plans' }"
+        class="ds-card ai-mine ds-press"
+      >
+        <span class="ai-mine-icon"><i class="ph ph-cpu"></i></span>
+        <span class="ai-mine-main">
+          <span class="ai-mine-title">{{ t('ai.mine.title') }}</span>
+          <span class="ai-mine-sub"
+            >{{ t('ai.mine.totalEarned') }}
+            <b class="ds-up ds-ltr">+{{ formatCurrency(myAiTotals.earned) }}</b></span
+          >
+        </span>
+        <i class="ph ph-caret-right ds-row-chev ds-flip-rtl"></i>
+      </RouterLink>
+      <p v-if="!isDesktop" class="ai-sub">{{ t('ai.subtitle') }}</p>
+
+      <!-- Loading -->
+      <div v-if="!programsLoaded" class="ai-list" aria-hidden="true">
+        <div v-for="n in 2" :key="n" class="ds-card ai-prog">
+          <div class="ds-skel" style="width: 120px; height: 18px"></div>
+          <div class="ds-skel" style="width: 80px; height: 12px; margin-top: 8px"></div>
+          <div class="ai-specs">
+            <div class="ds-skel" style="height: 52px"></div>
+            <div class="ds-skel" style="height: 52px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div v-else class="ai-list">
+        <!-- Admin-configured programs -->
+        <article
+          v-for="(program, index) in programs"
+          :key="program.id"
+          class="ds-card ai-prog ds-rise"
+          :style="{ '--i': index }"
         >
-          <div class="flex items-center justify-between gap-3 mb-4">
-            <div class="min-w-0">
-              <div class="font-semibold text-white truncate">{{ inv.program_name }}</div>
-              <div class="text-xs text-surface-400">
-                {{ Number(inv.rate) }}% ·
-                {{ inv.rate_type === 'daily' ? t('ai.dailyPlan') : t('ai.monthlyPlan') }}
+          <div class="ai-top">
+            <div class="ai-id">
+              <h3 class="ai-name">
+                <bdi>{{ program.name }}</bdi>
+              </h3>
+              <div class="ai-type">
+                {{ programType(program) === 'daily' ? t('ai.dailyPlan') : t('ai.monthlyPlan') }}
               </div>
             </div>
-            <span
-              class="shrink-0 text-[10px] font-semibold uppercase tracking-wide px-2 py-1 rounded-full border"
-              :class="
-                inv.status === 'active'
-                  ? 'bg-green-500/15 text-green-400 border-green-500/30'
-                  : 'bg-surface-700 text-surface-300 border-surface-600'
-              "
-            >
-              {{ inv.status === 'active' ? t('ai.mine.active') : t('ai.mine.cancelled') }}
-            </span>
-          </div>
-
-          <div class="grid grid-cols-3 gap-3 mb-4">
-            <div class="bg-surface-900/60 rounded-lg p-3">
-              <p class="text-[10px] uppercase tracking-wide text-surface-400 mb-1">
-                {{ t('ai.mine.principalLocked') }}
-              </p>
-              <p class="text-sm font-semibold">{{ formatCurrency(inv.principal) }}</p>
-            </div>
-            <div class="bg-surface-900/60 rounded-lg p-3">
-              <p class="text-[10px] uppercase tracking-wide text-surface-400 mb-1">
-                {{ t('ai.mine.totalEarned') }}
-              </p>
-              <p class="text-sm font-semibold text-green-400">
-                +{{ formatCurrency(inv.total_earned) }}
-              </p>
-            </div>
-            <div class="bg-surface-900/60 rounded-lg p-3">
-              <p class="text-[10px] uppercase tracking-wide text-surface-400 mb-1">
-                {{ t('ai.mine.nextPayout') }}
-              </p>
-              <p class="text-sm font-semibold">
-                {{ inv.status === 'active' ? formatDate(inv.next_payout_at) : '—' }}
-              </p>
-            </div>
-          </div>
-
-          <div v-if="inv.payouts && inv.payouts.length">
-            <p class="text-[10px] uppercase tracking-wide text-surface-400 mb-2">
-              {{ t('ai.mine.recentPayouts') }}
-            </p>
-            <ul class="space-y-1">
-              <li
-                v-for="(p, idx) in inv.payouts.slice(0, 5)"
-                :key="idx"
-                class="flex items-center justify-between text-xs"
+            <div class="ai-rate">
+              <b
+                ><span class="ds-ltr">{{ programRate(program) }}%</span></b
               >
-                <span class="text-surface-400">{{ formatDate(p.paid_at, true) }}</span>
-                <span class="font-medium text-green-400">+{{ formatCurrency(p.amount) }}</span>
+              <span>{{
+                programType(program) === 'daily' ? t('ai.dailyRate') : t('ai.monthlyRate')
+              }}</span>
+            </div>
+          </div>
+          <p v-if="program.description" class="ai-desc">
+            <bdi>{{ program.description }}</bdi>
+          </p>
+          <div class="ai-specs">
+            <div>
+              <span>{{ t('ai.lockPeriod') }}</span>
+              <b>{{ program.lock_days }} {{ t('ai.days') }}</b>
+            </div>
+            <div>
+              <span>{{ t('packages.dialog.minInvestment') }}</span>
+              <b
+                ><span class="ds-ltr">{{
+                  positive(program.min_amount) ? formatCurrency(program.min_amount) : '-'
+                }}</span></b
+              >
+            </div>
+          </div>
+          <div class="ai-actions">
+            <span
+              v-if="subscriptionOf(program) && STATUS_PILL[subscriptionOf(program).status]"
+              class="ds-pill"
+              :class="STATUS_PILL[subscriptionOf(program).status].pill"
+            >
+              <i :class="['ph', STATUS_PILL[subscriptionOf(program).status].icon]"></i
+              >{{ t(STATUS_PILL[subscriptionOf(program).status].label) }}
+            </span>
+            <span v-else></span>
+            <button type="button" class="ds-btn ds-btn-tint ds-btn-sm" @click="configure(program)">
+              <i class="ph ph-sliders-horizontal"></i>
+              <span class="ds-btn-label">{{ t('ai.configure') }}</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- No programs configured yet: the calculator with every input open -->
+        <article v-if="!hasPrograms" class="ds-card ai-prog ds-rise">
+          <div class="ai-top">
+            <div class="ai-id">
+              <h3 class="ai-name">
+                <bdi>{{ form.programName || t('ai.programNamePlaceholder') }}</bdi>
+              </h3>
+              <div class="ai-type">{{ isDaily ? t('ai.dailyPlan') : t('ai.monthlyPlan') }}</div>
+            </div>
+            <div class="ai-rate">
+              <b
+                ><span class="ds-ltr">{{ positive(form.monthlyRate) }}%</span></b
+              >
+              <span>{{ isDaily ? t('ai.dailyRate') : t('ai.monthlyRate') }}</span>
+            </div>
+          </div>
+          <div class="ai-specs">
+            <div>
+              <span>{{ t('ai.lockPeriod') }}</span>
+              <b>{{ lockDays }} {{ t('ai.days') }}</b>
+            </div>
+            <div>
+              <span>{{ t('ai.amount') }}</span>
+              <b
+                ><span class="ds-ltr">{{ formatCurrency(amount) }}</span></b
+              >
+            </div>
+          </div>
+          <div class="ai-actions">
+            <span></span>
+            <button type="button" class="ds-btn ds-btn-tint ds-btn-sm" @click="configure(null)">
+              <i class="ph ph-sliders-horizontal"></i>
+              <span class="ds-btn-label">{{ t('ai.configure') }}</span>
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <p class="ai-disclaimer">{{ t('ai.disclaimer') }}</p>
+    </div>
+
+    <!-- ======================== Calculator ======================== -->
+    <DsSheet v-model:open="calcOpen" :title="form.programName || t('ai.configure')" large>
+      <div class="ds-stack-16">
+        <div class="ai-calc-tags">
+          <span class="ds-pill">{{ isDaily ? t('ai.dailyPlan') : t('ai.monthlyPlan') }}</span>
+          <span v-if="hasPrograms" class="ds-pill ds-pill-accent"
+            ><span class="ds-ltr">{{ positive(form.monthlyRate) }}%</span></span
+          >
+        </div>
+
+        <!-- Program details from the admin panel -->
+        <template v-if="hasPrograms">
+          <p v-if="selectedProgram?.description" class="ds-t-2 ai-calc-desc">
+            <bdi>{{ selectedProgram.description }}</bdi>
+          </p>
+          <div v-if="selectedProgramCheckpoints.length">
+            <div class="ds-field-label">{{ t('ai.checkpoints') }}</div>
+            <ul class="ai-points">
+              <li v-for="(point, idx) in selectedProgramCheckpoints" :key="idx">
+                <i class="ph-fill ph-check-circle"></i><span dir="auto">{{ point }}</span>
               </li>
             </ul>
           </div>
-          <p v-else class="text-xs text-surface-500">{{ t('ai.mine.noPayouts') }}</p>
+        </template>
+        <!-- No programs: the name is free text -->
+        <div v-else class="ds-field">
+          <label for="ai-program-name" class="ds-field-label">{{ t('ai.program') }}</label>
+          <div class="ds-input-wrap">
+            <input
+              id="ai-program-name"
+              v-model="form.programName"
+              type="text"
+              class="ds-input"
+              :placeholder="t('ai.programNamePlaceholder')"
+            />
+          </div>
         </div>
-      </div>
-    </section>
 
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
-        <!-- Inputs -->
-        <div class="bg-surface-800 border border-surface-700 rounded-2xl p-6 sm:p-8">
-          <h2 class="text-lg font-semibold mb-6 flex items-center gap-2">
-            <i class="pi pi-sliders-h text-primary-400"></i>
-            {{ t('ai.configure') }}
-          </h2>
-
-          <div class="space-y-5">
-            <!-- Program (admin-configured) -->
-            <div>
-              <label
-                :for="hasPrograms ? 'ai-program-select' : 'ai-program-name'"
-                class="block text-sm font-medium text-surface-300 mb-2"
-                >{{ t('ai.program') }}</label
-              >
-              <!-- Admin programs available: pick one; its rate + lock are applied -->
-              <Dropdown
-                v-if="hasPrograms"
-                v-model="selectedProgramId"
-                :options="programs"
-                optionLabel="name"
-                optionValue="id"
-                inputId="ai-program-select"
-                @change="applyProgram(selectedProgram)"
-                class="w-full"
-                :pt="{
-                  root: { class: '!bg-surface-900 !border !border-surface-700 !rounded-lg' },
-                  input: { class: '!text-white !py-2.5 !px-4' },
-                  trigger: { class: '!text-surface-400 !pe-3' },
-                  panel: {
-                    class:
-                      '!bg-surface-800 !border !border-surface-700 !rounded-lg !mt-1 !shadow-xl',
-                  },
-                  item: { class: '!text-white hover:!bg-surface-700' },
-                }"
-              >
-                <template #option="{ option }">
-                  <div class="flex items-center justify-between gap-3 w-full">
-                    <span class="font-medium">{{ option.name }}</span>
-                    <span class="text-xs text-surface-400"
-                      >{{ Number(option.monthly_rate) }}% · {{ option.lock_days
-                      }}{{ t('ai.dayShort') }}</span
-                    >
-                  </div>
-                </template>
-              </Dropdown>
-              <p
-                v-if="hasPrograms && selectedProgram?.description"
-                class="text-xs text-surface-400 mt-2"
-              >
-                {{ selectedProgram.description }}
-              </p>
-              <!-- No programs configured yet: free-text fallback -->
-              <input
-                v-if="!hasPrograms"
-                id="ai-program-name"
-                v-model="form.programName"
-                type="text"
-                :placeholder="t('ai.programNamePlaceholder')"
-                class="w-full bg-surface-900 border border-surface-700 rounded-lg px-4 py-2.5 text-white placeholder:text-surface-500 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none transition-colors"
-              />
-
-              <!-- Program checkpoints -->
-              <div v-if="hasPrograms && selectedProgramCheckpoints.length" class="mt-4">
-                <div
-                  class="text-[11px] font-semibold uppercase tracking-wider text-surface-500 mb-2"
-                >
-                  {{ t('ai.checkpoints') }}
-                </div>
-                <ul class="space-y-2">
-                  <li
-                    v-for="(point, idx) in selectedProgramCheckpoints"
-                    :key="idx"
-                    class="flex items-start text-sm"
-                  >
-                    <i class="pi pi-check-circle text-green-400 me-2.5 mt-0.5 flex-shrink-0"></i>
-                    <span class="text-surface-300">{{ point }}</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            <!-- Amount -->
-            <div>
-              <label for="ai-amount" class="block text-sm font-medium text-surface-300 mb-2">{{
-                t('ai.amount')
-              }}</label>
-              <div class="relative">
-                <span
-                  class="absolute inset-y-0 start-0 flex items-center ps-4 text-surface-400 text-sm font-medium pointer-events-none"
-                >
-                  {{ currencyCode }}
-                </span>
-                <input
-                  id="ai-amount"
-                  v-model.number="form.amount"
-                  type="number"
-                  :min="minAmount || 0"
-                  step="100"
-                  class="w-full bg-surface-900 border border-surface-700 rounded-lg ps-16 pe-4 py-2.5 text-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none transition-colors"
-                />
-              </div>
-              <p v-if="minAmount > 0" class="text-xs text-surface-400 mt-2">
-                {{ t('ai.minAmountHint', { amount: formatCurrency(minAmount) }) }}
-              </p>
-            </div>
-
-            <!-- Monthly rate + Lock period (locked to the selected program) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div>
-                <label
-                  for="ai-monthly-rate"
-                  class="flex items-center gap-1.5 text-sm font-medium text-surface-300 mb-2"
-                >
-                  {{ isDaily ? t('ai.dailyRate') : t('ai.monthlyRate') }}
-                  <i v-if="hasPrograms" class="pi pi-lock text-[10px] text-surface-500"></i>
-                </label>
-                <div class="relative">
-                  <input
-                    id="ai-monthly-rate"
-                    v-model.number="form.monthlyRate"
-                    type="number"
-                    min="0"
-                    step="0.1"
-                    :readonly="hasPrograms"
-                    :class="[
-                      'w-full border border-surface-700 rounded-lg ps-4 pe-10 py-2.5 outline-none transition-colors',
-                      hasPrograms
-                        ? 'bg-surface-800 text-surface-300 cursor-not-allowed'
-                        : 'bg-surface-900 text-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500',
-                    ]"
-                  />
-                  <span
-                    class="absolute inset-y-0 end-0 flex items-center pe-4 text-surface-400 text-sm font-medium pointer-events-none"
-                    >%</span
-                  >
-                </div>
-              </div>
-              <div>
-                <label
-                  for="ai-lock-days"
-                  class="flex items-center gap-1.5 text-sm font-medium text-surface-300 mb-2"
-                >
-                  {{ t('ai.lockPeriod') }}
-                  <i v-if="hasPrograms" class="pi pi-lock text-[10px] text-surface-500"></i>
-                </label>
-                <div class="relative">
-                  <input
-                    id="ai-lock-days"
-                    v-model.number="form.lockDays"
-                    type="number"
-                    min="0"
-                    step="1"
-                    :readonly="hasPrograms"
-                    :class="[
-                      'w-full border border-surface-700 rounded-lg ps-4 pe-16 py-2.5 outline-none transition-colors',
-                      hasPrograms
-                        ? 'bg-surface-800 text-surface-300 cursor-not-allowed'
-                        : 'bg-surface-900 text-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500',
-                    ]"
-                  />
-                  <span
-                    class="absolute inset-y-0 end-0 flex items-center pe-4 text-surface-400 text-sm font-medium pointer-events-none"
-                    >{{ t('ai.days') }}</span
-                  >
-                </div>
-              </div>
-            </div>
-            <p v-if="hasPrograms" class="text-xs text-surface-500 -mt-2">
-              {{ t('ai.lockedNote') }}
-            </p>
-
-            <!-- Interest model -->
-            <div>
-              <label class="block text-sm font-medium text-surface-300 mb-2">{{
-                t('ai.interestModel')
-              }}</label>
-              <div
-                class="grid grid-cols-2 gap-2 bg-surface-900 border border-surface-700 rounded-lg p-1"
-              >
-                <button
-                  type="button"
-                  class="py-2 rounded-md text-sm font-medium transition-colors"
-                  :class="
-                    form.model === 'simple'
-                      ? 'bg-primary-600 text-on-primary'
-                      : 'text-surface-300 hover:text-white'
-                  "
-                  @click="form.model = 'simple'"
-                >
-                  {{ t('ai.simple') }}
-                </button>
-                <button
-                  type="button"
-                  class="py-2 rounded-md text-sm font-medium transition-colors"
-                  :class="
-                    form.model === 'compound'
-                      ? 'bg-primary-600 text-on-primary'
-                      : 'text-surface-300 hover:text-white'
-                  "
-                  @click="form.model = 'compound'"
-                >
-                  {{ t('ai.compound') }}
-                </button>
-              </div>
-              <p class="text-xs text-surface-400 mt-2">
-                {{ form.model === 'simple' ? t('ai.simpleHint') : t('ai.compoundHint') }}
-              </p>
-            </div>
-
+        <!-- Amount -->
+        <div class="ds-field">
+          <label for="ai-amount" class="ds-field-label">{{ t('ai.amount') }}</label>
+          <div class="ds-input-wrap ai-amount-wrap">
+            <span class="ds-input-affix">{{ currencyCode }}</span>
+            <input
+              id="ai-amount"
+              ref="amountEl"
+              v-model.number="form.amount"
+              type="number"
+              inputmode="decimal"
+              :min="minAmount || 0"
+              step="100"
+              class="ds-input ds-ltr ai-number"
+            />
             <button
               type="button"
-              class="text-sm text-primary-400 hover:text-primary-300 transition-colors inline-flex items-center gap-1.5"
-              @click="resetExample"
+              class="ai-step"
+              :aria-label="t('ai.amountDown')"
+              @click="stepAmount(false)"
             >
-              <i class="pi pi-replay"></i>
-              {{ t('ai.resetExample') }}
+              <i class="ph ph-minus"></i>
+            </button>
+            <button
+              type="button"
+              class="ai-step"
+              :aria-label="t('ai.amountUp')"
+              @click="stepAmount(true)"
+            >
+              <i class="ph ph-plus"></i>
             </button>
           </div>
+          <p v-if="minAmount > 0" class="ds-field-help">
+            {{ t('ai.minAmountHint', { amount: formatCurrency(minAmount) }) }}
+          </p>
+        </div>
+
+        <!-- Rate and lock period (set by the program when there is one) -->
+        <div class="ds-grid-2 ai-pair">
+          <div class="ds-field">
+            <label for="ai-monthly-rate" class="ds-field-label ai-label">
+              {{ isDaily ? t('ai.dailyRate') : t('ai.monthlyRate') }}
+              <i v-if="hasPrograms" class="ph ph-lock-simple"></i>
+            </label>
+            <div class="ds-input-wrap" :class="{ 'is-readonly': hasPrograms }">
+              <input
+                id="ai-monthly-rate"
+                v-model.number="form.monthlyRate"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="0.1"
+                :readonly="hasPrograms"
+                class="ds-input ds-ltr ai-number"
+              />
+              <span class="ds-input-affix">%</span>
+            </div>
+          </div>
+          <div class="ds-field">
+            <label for="ai-lock-days" class="ds-field-label ai-label">
+              {{ t('ai.lockPeriod') }}
+              <i v-if="hasPrograms" class="ph ph-lock-simple"></i>
+            </label>
+            <div class="ds-input-wrap" :class="{ 'is-readonly': hasPrograms }">
+              <input
+                id="ai-lock-days"
+                v-model.number="form.lockDays"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                step="1"
+                :readonly="hasPrograms"
+                class="ds-input ds-ltr ai-number"
+              />
+              <span class="ds-input-affix">{{ t('ai.days') }}</span>
+            </div>
+          </div>
+        </div>
+        <p v-if="hasPrograms" class="ds-field-help ai-locked-note">{{ t('ai.lockedNote') }}</p>
+
+        <!-- Interest model -->
+        <div class="ds-field">
+          <span class="ds-field-label">{{ t('ai.interestModel') }}</span>
+          <DsSeg v-model="form.model" :options="modelOptions" :label="t('ai.interestModel')" />
+          <p class="ds-field-help">
+            {{ form.model === 'simple' ? t('ai.simpleHint') : t('ai.compoundHint') }}
+          </p>
         </div>
 
         <!-- Results -->
-        <div class="space-y-6">
-          <!-- Headline numbers -->
-          <div class="bg-surface-800 border border-surface-700 rounded-2xl p-6 sm:p-8">
-            <div class="flex items-center justify-between mb-6">
-              <h2 class="text-lg font-semibold flex items-center gap-2">
-                <i class="pi pi-chart-line text-primary-400"></i>
-                {{ t('ai.results') }}
-              </h2>
-              <div class="flex items-center gap-2 max-w-[65%]">
-                <span
-                  class="text-[10px] font-semibold uppercase tracking-wide px-2 py-1 rounded-full bg-surface-700 text-surface-200 border border-surface-600 whitespace-nowrap"
-                >
-                  {{ isDaily ? t('ai.dailyPlan') : t('ai.monthlyPlan') }}
-                </span>
-                <span
-                  v-if="form.programName"
-                  class="text-xs font-medium px-3 py-1 rounded-full bg-primary-500/15 text-primary-300 border border-primary-500/30 truncate"
-                >
-                  {{ form.programName }}
-                </span>
-              </div>
-            </div>
-
-            <!-- Accrual highlight -->
-            <div
-              class="bg-gradient-to-br from-primary-600/15 to-surface-900 border border-primary-500/30 rounded-xl p-5 mb-5"
+        <section class="ds-card ai-results" :aria-label="t('ai.results')">
+          <div class="ai-big">
+            <span>{{ t('ai.projectedTotal') }}</span>
+            <b
+              ><span class="ds-ltr">{{ formatCurrency(projectedTotal) }}</span></b
             >
-              <p class="text-sm text-surface-300 mb-1">{{ t('ai.firstMonthAccrual') }}</p>
-              <p class="text-3xl font-bold text-primary-300">
-                + {{ formatCurrency(monthlyInterest) }}
+          </div>
+          <dl class="ai-kvs">
+            <div class="ds-kv">
+              <dt>{{ t('ai.firstMonthAccrual') }}</dt>
+              <dd class="ds-up ds-ltr">+ {{ formatCurrency(monthlyInterest) }}</dd>
+            </div>
+            <div class="ds-kv">
+              <dt>{{ t('ai.monthlyInterest') }}</dt>
+              <dd class="ds-ltr">{{ formatCurrency(monthlyInterest) }}</dd>
+            </div>
+            <div class="ds-kv">
+              <dt>{{ t('ai.dailyInterest') }}</dt>
+              <dd class="ds-ltr">{{ formatCurrency(dailyInterest) }}</dd>
+            </div>
+            <div class="ds-kv">
+              <dt>{{ t('ai.totalInterest') }}</dt>
+              <dd class="ds-up ds-ltr">{{ formatCurrency(totalInterest) }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <div class="ds-banner">
+          <i class="ph ph-lock-simple"></i>
+          <div>
+            <div class="ds-banner-title">
+              <span class="ds-ltr">{{ formatCurrency(amount) }}</span> {{ t('ai.principalLocked') }}
+            </div>
+            <div class="ds-banner-text">{{ t('ai.lockedFor', { days: lockDays }) }}</div>
+          </div>
+        </div>
+
+        <!-- This program's application -->
+        <div
+          v-if="hasPrograms && selectedProgramSubscription"
+          class="ds-banner"
+          :class="{
+            'ds-info':
+              selectedProgramSubscription.status === 'Approved' ||
+              selectedProgramSubscription.status === 'Completed',
+            'ds-danger': selectedProgramSubscription.status === 'Rejected',
+          }"
+        >
+          <i
+            class="ph"
+            :class="{
+              'ph-clock': selectedProgramSubscription.status === 'Pending',
+              'ph-check-circle': selectedProgramSubscription.status === 'Approved',
+              'ph-x-circle': selectedProgramSubscription.status === 'Rejected',
+              'ph-flag-checkered': selectedProgramSubscription.status === 'Completed',
+            }"
+          ></i>
+          <div class="ds-banner-text">
+            <template v-if="selectedProgramSubscription.status === 'Pending'">{{
+              t('ai.applicationPendingDetail')
+            }}</template>
+            <template v-else-if="selectedProgramSubscription.status === 'Approved'">
+              {{ t('ai.subscribed') }}
+              <template v-if="selectedProgramSubscription.daily_profit">
+                —
+                {{
+                  t('ai.earningDaily', {
+                    amount: formatCurrency(selectedProgramSubscription.daily_profit),
+                    date: selectedProgramSubscription.ends_on || '',
+                  })
+                }}
+              </template>
+            </template>
+            <template v-else-if="selectedProgramSubscription.status === 'Completed'">{{
+              t('ai.completedDetail', {
+                total: formatCurrency(selectedProgramSubscription.total_accrued || 0),
+              })
+            }}</template>
+            <template v-else>{{ t('ai.applicationRejected') }}</template>
+          </div>
+        </div>
+
+        <!-- Accrual schedule -->
+        <section v-if="schedule.length" class="ds-card ai-fold-card">
+          <button
+            type="button"
+            class="ai-fold"
+            :aria-expanded="openFold === 'schedule'"
+            aria-controls="ai-schedule"
+            @click="toggleFold('schedule')"
+          >
+            <i class="ph ph-calendar-dots"></i>
+            <span>{{ t('ai.schedule') }}</span>
+            <i
+              class="ph ph-caret-down ai-caret"
+              :class="{ 'is-open': openFold === 'schedule' }"
+            ></i>
+          </button>
+          <div class="ds-reveal" :class="{ 'is-open': openFold === 'schedule' }">
+            <div id="ai-schedule">
+              <div class="ai-table-wrap">
+                <table class="ds-table ai-table">
+                  <thead>
+                    <tr>
+                      <th>{{ isDaily ? t('ai.day') : t('ai.month') }}</th>
+                      <th class="ds-num">{{ t('ai.interest') }}</th>
+                      <th class="ds-num">{{ t('ai.cumulative') }}</th>
+                      <th class="ds-num">{{ t('ai.balance') }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="row in schedule" :key="row.period">
+                      <td>
+                        <b>{{ row.period }}</b>
+                        <span class="ds-t-3 ai-day"
+                          >({{ row.day }}{{ t('ai.dayShort') }})<template v-if="row.partial">
+                            · {{ t('ai.partial') }}</template
+                          ></span
+                        >
+                      </td>
+                      <td class="ds-num ds-up ds-ltr">+ {{ formatCurrency(row.interest) }}</td>
+                      <td class="ds-num ds-t-2 ds-ltr">{{ formatCurrency(row.cumulative) }}</td>
+                      <td class="ds-num ds-ltr ai-strong">{{ formatCurrency(row.balance) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p v-if="truncatedSchedule" class="ds-field-help ai-fold-note">
+                {{ t('ai.scheduleTruncated', { max: MAX_SCHEDULE_ROWS }) }}
               </p>
             </div>
-
-            <div class="grid grid-cols-2 gap-4">
-              <div class="bg-surface-900/60 rounded-lg p-4">
-                <p class="text-xs text-surface-400 mb-1">{{ t('ai.monthlyInterest') }}</p>
-                <p class="text-lg font-semibold">{{ formatCurrency(monthlyInterest) }}</p>
-              </div>
-              <div class="bg-surface-900/60 rounded-lg p-4">
-                <p class="text-xs text-surface-400 mb-1">{{ t('ai.dailyInterest') }}</p>
-                <p class="text-lg font-semibold">{{ formatCurrency(dailyInterest) }}</p>
-              </div>
-              <div class="bg-surface-900/60 rounded-lg p-4">
-                <p class="text-xs text-surface-400 mb-1">{{ t('ai.totalInterest') }}</p>
-                <p class="text-lg font-semibold text-primary-300">
-                  {{ formatCurrency(totalInterest) }}
-                </p>
-              </div>
-              <div class="bg-surface-900/60 rounded-lg p-4">
-                <p class="text-xs text-surface-400 mb-1">{{ t('ai.projectedTotal') }}</p>
-                <p class="text-lg font-semibold text-primary-300">
-                  {{ formatCurrency(projectedTotal) }}
-                </p>
-              </div>
-            </div>
-
-            <!-- Lock status -->
-            <div class="flex items-start gap-3 mt-5 bg-surface-900/60 rounded-lg p-4">
-              <i class="pi pi-lock text-primary-400 mt-0.5"></i>
-              <div>
-                <p class="text-sm font-medium">
-                  {{ formatCurrency(amount) }} {{ t('ai.principalLocked') }}
-                </p>
-                <p class="text-xs text-surface-400">
-                  {{ t('ai.lockedFor', { days: lockDays }) }}
-                </p>
-              </div>
-            </div>
-
-            <!-- Apply for the selected program -->
-            <div v-if="hasPrograms" class="mt-5">
-              <div
-                v-if="selectedProgramSubscription"
-                class="flex items-start gap-2 mb-3 text-sm"
-                :class="{
-                  'text-yellow-300': selectedProgramSubscription.status === 'Pending',
-                  'text-green-300': selectedProgramSubscription.status === 'Approved',
-                  'text-red-300': selectedProgramSubscription.status === 'Rejected',
-                  'text-sky-300': selectedProgramSubscription.status === 'Completed',
-                }"
-              >
-                <i
-                  class="pi mt-0.5"
-                  :class="{
-                    'pi-clock': selectedProgramSubscription.status === 'Pending',
-                    'pi-check-circle': selectedProgramSubscription.status === 'Approved',
-                    'pi-times-circle': selectedProgramSubscription.status === 'Rejected',
-                    'pi-flag-fill': selectedProgramSubscription.status === 'Completed',
-                  }"
-                ></i>
-                <span v-if="selectedProgramSubscription.status === 'Pending'">{{
-                  t('ai.applicationPendingDetail')
-                }}</span>
-                <span v-else-if="selectedProgramSubscription.status === 'Approved'">
-                  {{ t('ai.subscribed') }}
-                  <template v-if="selectedProgramSubscription.daily_profit">
-                    —
-                    {{
-                      t('ai.earningDaily', {
-                        amount: formatCurrency(selectedProgramSubscription.daily_profit),
-                        date: selectedProgramSubscription.ends_on || '',
-                      })
-                    }}
-                  </template>
-                </span>
-                <span v-else-if="selectedProgramSubscription.status === 'Completed'">{{
-                  t('ai.completedDetail', {
-                    total: formatCurrency(selectedProgramSubscription.total_accrued || 0),
-                  })
-                }}</span>
-                <span v-else>{{ t('ai.applicationRejected') }}</span>
-              </div>
-              <Button
-                :label="
-                  selectedProgramSubscription?.status === 'Pending'
-                    ? t('ai.applicationPending')
-                    : t('ai.apply')
-                "
-                :icon="
-                  selectedProgramSubscription?.status === 'Pending'
-                    ? 'pi pi-clock'
-                    : 'pi pi-arrow-right'
-                "
-                :disabled="selectedProgramSubscription?.status === 'Pending'"
-                @click="openApplyDialog"
-                class="w-full font-semibold py-3 bg-primary-600 hover:bg-primary-700 border-primary-600"
-              />
-            </div>
           </div>
+        </section>
 
-          <!-- Schedule -->
-          <div
-            v-if="schedule.length"
-            class="bg-surface-800 border border-surface-700 rounded-2xl p-6 sm:p-8"
+        <!-- Early withdrawal -->
+        <section class="ds-card ai-fold-card">
+          <button
+            type="button"
+            class="ai-fold"
+            :aria-expanded="openFold === 'early'"
+            aria-controls="ai-early"
+            @click="toggleFold('early')"
           >
-            <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
-              <i class="pi pi-calendar text-primary-400"></i>
-              {{ t('ai.schedule') }}
-            </h2>
-            <div class="overflow-x-auto -mx-2">
-              <table class="w-full text-sm">
-                <thead>
-                  <tr class="text-surface-400 border-b border-surface-700">
-                    <th class="font-medium py-2 px-2 text-start">
-                      {{ isDaily ? t('ai.day') : t('ai.month') }}
-                    </th>
-                    <th class="font-medium py-2 px-2 text-end">{{ t('ai.interest') }}</th>
-                    <th class="font-medium py-2 px-2 text-end">{{ t('ai.cumulative') }}</th>
-                    <th class="font-medium py-2 px-2 text-end">{{ t('ai.balance') }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr
-                    v-for="row in schedule"
-                    :key="row.period"
-                    class="border-b border-surface-800 last:border-0"
+            <i class="ph ph-warning ai-warn"></i>
+            <span>{{ t('ai.earlyBreak') }}</span>
+            <i class="ph ph-caret-down ai-caret" :class="{ 'is-open': openFold === 'early' }"></i>
+          </button>
+          <div class="ds-reveal" :class="{ 'is-open': openFold === 'early' }">
+            <div id="ai-early" class="ai-early">
+              <p class="ds-t-2 ai-calc-desc">{{ t('ai.earlyBreakDesc') }}</p>
+              <div class="ds-field">
+                <label for="ai-refund-amount" class="ds-field-label">{{
+                  t('ai.refundAmount')
+                }}</label>
+                <div class="ds-input-wrap">
+                  <span class="ds-input-affix">{{ currencyCode }}</span>
+                  <input
+                    id="ai-refund-amount"
+                    v-model.number="form.refundAmount"
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    step="50"
+                    placeholder="0"
+                    class="ds-input ds-ltr ai-number"
+                  />
+                </div>
+              </div>
+              <div class="ai-specs">
+                <div>
+                  <span>{{ t('ai.clientReceives') }}</span>
+                  <b class="ds-up"
+                    ><span class="ds-ltr">{{ formatCurrency(refund) }}</span></b
                   >
-                    <td class="py-2 px-2">
-                      <span class="font-medium">{{ row.period }}</span>
-                      <span class="text-surface-500 text-xs ms-1"
-                        >({{ row.day }}{{ t('ai.dayShort') }})</span
-                      >
-                      <span v-if="row.partial" class="text-surface-500 text-xs ms-1"
-                        >·{{ t('ai.partial') }}</span
-                      >
-                    </td>
-                    <td class="py-2 px-2 text-end text-primary-300">
-                      + {{ formatCurrency(row.interest) }}
-                    </td>
-                    <td class="py-2 px-2 text-end text-surface-300">
-                      {{ formatCurrency(row.cumulative) }}
-                    </td>
-                    <td class="py-2 px-2 text-end font-medium">
-                      {{ formatCurrency(row.balance) }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+                </div>
+                <div>
+                  <span>{{ t('ai.forfeited') }}</span>
+                  <b class="ds-down"
+                    ><span class="ds-ltr">{{ formatCurrency(forfeited) }}</span></b
+                  >
+                </div>
+              </div>
+              <p class="ds-field-help">{{ t('ai.earlyBreakNote') }}</p>
             </div>
-            <p v-if="truncatedSchedule" class="text-xs text-surface-500 mt-3">
-              {{ t('ai.scheduleTruncated', { max: MAX_SCHEDULE_ROWS }) }}
-            </p>
           </div>
+        </section>
 
-          <!-- Early withdrawal / break lock -->
-          <div class="bg-surface-800 border border-surface-700 rounded-2xl p-6 sm:p-8">
-            <h2 class="text-lg font-semibold mb-2 flex items-center gap-2">
-              <i class="pi pi-exclamation-triangle text-yellow-400"></i>
-              {{ t('ai.earlyBreak') }}
-            </h2>
-            <p class="text-sm text-surface-400 mb-5">{{ t('ai.earlyBreakDesc') }}</p>
-
-            <div>
-              <label
-                for="ai-refund-amount"
-                class="block text-sm font-medium text-surface-300 mb-2"
-                >{{ t('ai.refundAmount') }}</label
-              >
-              <div class="relative">
-                <span
-                  class="absolute inset-y-0 start-0 flex items-center ps-4 text-surface-400 text-sm font-medium pointer-events-none"
-                >
-                  {{ currencyCode }}
-                </span>
-                <input
-                  id="ai-refund-amount"
-                  v-model.number="form.refundAmount"
-                  type="number"
-                  min="0"
-                  step="50"
-                  :placeholder="'0'"
-                  class="w-full bg-surface-900 border border-surface-700 rounded-lg ps-16 pe-4 py-2.5 text-white placeholder:text-surface-500 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none transition-colors"
-                />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-4 mt-5">
-              <div class="bg-surface-900/60 rounded-lg p-4">
-                <p class="text-xs text-surface-400 mb-1">{{ t('ai.clientReceives') }}</p>
-                <p class="text-lg font-semibold text-green-400">{{ formatCurrency(refund) }}</p>
-              </div>
-              <div class="bg-surface-900/60 rounded-lg p-4">
-                <p class="text-xs text-surface-400 mb-1">{{ t('ai.forfeited') }}</p>
-                <p class="text-lg font-semibold text-red-400">{{ formatCurrency(forfeited) }}</p>
-              </div>
-            </div>
-            <p class="text-xs text-surface-500 mt-3">{{ t('ai.earlyBreakNote') }}</p>
-          </div>
-        </div>
+        <button type="button" class="ds-link-btn ai-reset" @click="resetExample">
+          <i class="ph ph-arrow-counter-clockwise"></i>{{ t('ai.resetExample') }}
+        </button>
       </div>
 
-      <p class="text-xs text-surface-500 text-center mt-10 max-w-2xl mx-auto">
-        {{ t('ai.disclaimer') }}
-      </p>
-    </div>
+      <template v-if="hasPrograms" #foot>
+        <button
+          type="button"
+          class="ds-btn ds-btn-primary ds-btn-lg ds-btn-block"
+          :disabled="selectedProgramSubscription?.status === 'Pending'"
+          @click="applyFromCalculator"
+        >
+          <i
+            :class="[
+              'ph',
+              selectedProgramSubscription?.status === 'Pending' ? 'ph-clock' : 'ph-arrow-right',
+              'ds-flip-rtl',
+            ]"
+          ></i>
+          <span class="ds-btn-label">{{
+            selectedProgramSubscription?.status === 'Pending'
+              ? t('ai.applicationPending')
+              : t('ai.apply')
+          }}</span>
+        </button>
+      </template>
+    </DsSheet>
 
-    <!-- Apply Dialog -->
-    <Dialog
-      v-model:visible="applyDialogVisible"
-      modal
-      :header="t('ai.applyTitle', { name: selectedProgram?.name })"
-      :style="{ width: '460px' }"
-      :pt="{
-        root: { class: 'bg-surface-800 border border-surface-700 rounded-lg shadow-2xl' },
-        header: { class: 'bg-surface-900 text-white border-b border-surface-700 px-6 py-4' },
-        content: { class: 'bg-surface-800 text-white px-6 py-6' },
-        footer: { class: 'bg-surface-900 border-t border-surface-700 px-6 py-4' },
-      }"
+    <!-- ======================== Apply ======================== -->
+    <DsSheet
+      v-model:open="applyDialogVisible"
+      :title="t('ai.applyTitle', { name: selectedProgram?.name })"
     >
-      <div class="space-y-5">
-        <p class="text-sm text-surface-300">{{ t('ai.applyDesc') }}</p>
-
-        <div class="p-4 bg-primary-900/20 border border-primary-500/40 rounded-lg space-y-2">
-          <div class="flex justify-between items-center">
-            <span class="text-surface-400 text-sm">{{ t('ai.program') }}</span>
-            <span class="font-semibold">{{ selectedProgram?.name }}</span>
+      <div class="ds-stack-16">
+        <p class="ds-t-2 ai-calc-desc">{{ t('ai.applyDesc') }}</p>
+        <dl class="ds-card ai-sheet-kv">
+          <div class="ds-kv">
+            <dt>{{ t('ai.program') }}</dt>
+            <dd>
+              <bdi>{{ selectedProgram?.name }}</bdi>
+            </dd>
           </div>
-          <div class="flex justify-between items-center">
-            <span class="text-surface-400 text-sm">{{
-              isDaily ? t('ai.dailyRate') : t('ai.monthlyRate')
-            }}</span>
-            <span class="font-semibold">{{ positive(form.monthlyRate) }}%</span>
+          <div class="ds-kv">
+            <dt>{{ isDaily ? t('ai.dailyRate') : t('ai.monthlyRate') }}</dt>
+            <dd class="ds-ltr">{{ positive(form.monthlyRate) }}%</dd>
           </div>
-          <div class="flex justify-between items-center">
-            <span class="text-surface-400 text-sm">{{ t('ai.lockPeriod') }}</span>
-            <span class="font-semibold">{{ selectedProgram?.lock_days }} {{ t('ai.days') }}</span>
+          <div class="ds-kv">
+            <dt>{{ t('ai.lockPeriod') }}</dt>
+            <dd>{{ selectedProgram?.lock_days }} {{ t('ai.days') }}</dd>
           </div>
-        </div>
-
-        <div>
-          <label for="ai-apply-amount" class="block text-sm font-medium mb-2 text-surface-300">
-            {{ t('ai.applyAmountLabel') }}
-          </label>
-          <InputNumber
-            id="ai-apply-amount"
-            v-model="applyAmount"
-            mode="currency"
-            currency="USD"
-            locale="en-US"
-            :min="minAmount || 0.01"
-            class="w-full"
-            :pt="{
-              root: { class: 'w-full' },
-              input: {
-                class:
-                  'w-full bg-surface-700 border-surface-600 text-white placeholder-surface-400 px-4 py-3 rounded-lg',
-              },
-            }"
-          />
-          <p v-if="minAmount > 0" class="text-xs text-surface-400 mt-1">
+        </dl>
+        <div class="ds-field">
+          <label for="ai-apply-amount" class="ds-field-label">{{ t('ai.applyAmountLabel') }}</label>
+          <div class="ds-input-wrap">
+            <InputNumber
+              v-model="applyAmount"
+              input-id="ai-apply-amount"
+              mode="currency"
+              currency="USD"
+              locale="en-US"
+              :min="minAmount || 0.01"
+              :pt="{ root: { class: 'ds-num-field' } }"
+            />
+          </div>
+          <p v-if="minAmount > 0" class="ds-field-help">
             {{ t('ai.minAmountHint', { amount: formatCurrency(minAmount) }) }}
           </p>
         </div>
       </div>
-
-      <template #footer>
-        <div class="flex justify-end gap-3">
-          <Button
-            :label="t('ai.applyCancel')"
-            icon="pi pi-times"
+      <template #foot>
+        <div class="ds-grid-2">
+          <button
+            type="button"
+            class="ds-btn ds-btn-secondary ds-btn-lg"
             :disabled="applySubmitting"
             @click="applyDialogVisible = false"
-            class="bg-surface-700 hover:bg-surface-600 border-surface-600"
-          />
-          <Button
-            :label="t('ai.applyConfirm')"
-            :icon="applySubmitting ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+          >
+            {{ t('ai.applyCancel') }}
+          </button>
+          <button
+            type="button"
+            class="ds-btn ds-btn-primary ds-btn-lg"
+            :class="{ 'is-loading': applySubmitting }"
             :disabled="applySubmitting || !applyAmount"
             @click="submitApplication"
-            class="bg-green-600 hover:bg-green-700 border-green-600"
-          />
+          >
+            <span class="ds-btn-label">{{ t('ai.applyConfirm') }}</span>
+          </button>
         </div>
       </template>
-    </Dialog>
+    </DsSheet>
   </div>
 </template>
+
+<style scoped>
+/* ======================== App layout ======================== */
+.ai {
+  padding-bottom: 16px;
+}
+@media (min-width: 768px) {
+  .ai {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+}
+.ai-head {
+  padding-top: 4px;
+}
+.ai-title {
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: -0.028em;
+}
+.ai-seg {
+  margin-top: 14px;
+}
+.ai-body {
+  margin-top: 18px;
+}
+.ai-sub {
+  margin-bottom: 16px;
+  padding-inline: 4px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.ai-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ai-disclaimer {
+  margin-top: 16px;
+  padding-inline: 4px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+/* ---- My AI plans strip (mockup: ai-mine) ---- */
+.ai-mine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 14px;
+  color: inherit;
+}
+.ai-mine-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 20px;
+}
+.ai-mine-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ai-mine-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.ai-mine-sub {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+/* ---- Program card (mockup: ai-prog) ---- */
+.ai-prog {
+  padding: 18px;
+}
+.ai-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ai-id {
+  min-width: 0;
+}
+.ai-name {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.ai-type {
+  font-size: 13px;
+  color: var(--text-3);
+}
+.ai-rate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: end;
+}
+.ai-rate b {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--up);
+}
+.ai-rate > span {
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+.ai-desc {
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+.ai-specs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+.ai-specs > div:not(.ds-skel) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-tile);
+  background: var(--fill);
+}
+html.dark .ai-specs > div:not(.ds-skel) {
+  background: rgb(255 255 255 / 0.035);
+}
+.ai-specs > div > span {
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+.ai-specs b {
+  font-size: 14px;
+  font-weight: 620;
+}
+.ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+}
+.ai-actions > .ds-btn {
+  margin-inline-start: auto;
+}
+
+/* ---- Calculator ---- */
+.ai-calc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ai-calc-desc {
+  font-size: 14px;
+}
+.ai-points {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.ai-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ai-points i {
+  flex: none;
+  margin-top: 2px;
+  font-size: 16px;
+  color: var(--up);
+}
+.ai-pair {
+  align-items: end;
+}
+.ai-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ai-label i {
+  font-size: 13px;
+  color: var(--text-3);
+}
+/* number fields: no browser spinners (the amount has its own buttons) */
+.ai-number {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.ai-number::-webkit-outer-spin-button,
+.ai-number::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+[dir='rtl'] .ai-number {
+  text-align: right;
+}
+.ai-amount-wrap {
+  padding-inline-end: 6px;
+}
+.ai-step {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-pill);
+  background: var(--bg-raised);
+  color: var(--text);
+  font-size: 17px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  transition: transform var(--d-fast) ease;
+}
+.ai-step:active {
+  transform: scale(0.92);
+}
+html.dark .ai-step {
+  background: rgb(255 255 255 / 0.08);
+}
+.ai-results {
+  padding: 6px 16px 4px;
+  box-shadow: none;
+}
+.ai-big {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 0 12px;
+}
+.ai-big > span {
+  font-size: 13px;
+  color: var(--text-3);
+}
+.ai-big b {
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+.ai-kvs {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.ai-fold-card {
+  box-shadow: none;
+  overflow: hidden;
+}
+.ai-fold {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: start;
+}
+.ai-fold > span {
+  flex: 1;
+}
+.ai-fold > i:first-child {
+  font-size: 19px;
+  color: var(--text-2);
+}
+.ai-fold > .ai-warn {
+  color: var(--warn);
+}
+.ai-caret {
+  color: var(--text-3);
+  transition: transform 300ms var(--ease-ios);
+}
+.ai-caret.is-open {
+  transform: rotate(180deg);
+}
+.ai-table-wrap {
+  overflow-x: auto;
+  border-top: 1px solid var(--line);
+}
+.ai-table {
+  font-size: 13px;
+}
+.ai-table :is(th, td) {
+  white-space: nowrap;
+}
+.ai-day {
+  margin-inline-start: 4px;
+  font-size: 12px;
+}
+.ai-strong {
+  font-weight: 600;
+}
+.ai-fold-note {
+  padding: 0 16px 12px;
+}
+.ai-early {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 16px 16px;
+}
+.ai-early .ai-specs {
+  margin-top: 0;
+}
+.ai-reset {
+  align-self: flex-start;
+  gap: 6px;
+  margin: 0;
+}
+.ai-sheet-kv {
+  margin: 0;
+  padding: 4px 16px;
+  box-shadow: none;
+}
+
+/* ======================== Website layout ======================== */
+.ai-badge {
+  margin-bottom: 10px;
+}
+.ai-intro {
+  max-width: 62ch;
+}
+.ds-page .ai-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.ds-page .ai-prog {
+  padding: 22px;
+}
+.ds-page .ai-mine {
+  max-width: 520px;
+  margin-bottom: 20px;
+}
+.ds-page .ai-disclaimer {
+  margin-top: 24px;
+  padding: 0;
+}
+</style>

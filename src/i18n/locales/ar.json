@@ -126,7 +126,9 @@
     "loginToApply": "يرجى تسجيل الدخول للتقديم على برنامج ذكاء اصطناعي",
     "success": "نجاح",
     "error": "خطأ",
-    "checkpoints": "أبرز المزايا"
+    "checkpoints": "أبرز المزايا",
+    "amountDown": "تقليل المبلغ",
+    "amountUp": "زيادة المبلغ"
   },
   "bottomNav": {
     "aria": "التنقل الرئيسي",

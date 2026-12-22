@@ -276,8 +276,9 @@ const planTabs = [
   { value: 'packages', label: t('common.packages') },
   { value: 'ai', label: t('common.aiTechnology') },
 ]
+// replace, not push: the switch is part of one screen, so Back leaves Plans.
 watch(plansTab, (value) => {
-  if (value === 'ai') router.push({ name: 'ai-technology' })
+  if (value === 'ai') router.replace({ name: 'ai-technology' })
 })
 
 // "All details" panel, one card at a time
