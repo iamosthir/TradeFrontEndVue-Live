@@ -99,7 +99,11 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
   - For the next steps: pages not redesigned yet sit on a surface panel (`bg-surface-800`, as before) so their old colours keep working. When a page is redesigned, add its route name to `REDESIGNED_PAGES` in `UserLayout.vue` and it renders on the page itself.
   - Shell change: the page's sideways overflow now uses `overflow-x: clip` instead of `hidden` (`base.css`), which still hides sideways overflow but lets `position: sticky` work. Checked on every main page in both layouts: nothing scrolls sideways.
   - Removed the PrimeVue Sidebar, Avatar, Chip and Button from this layout, and the drawer's open and RTL state (`isMobileSidebarVisible`, `isRTL`), which only served the old drawer.
-- [ ] **10. Profile** — `/user/settings` → `views/user/UserSettings.vue` · Data: `authStore` · Mockup: Profile
+- [x] **10. Profile** — `/user/settings` → `views/user/UserSettings.vue` · Data: `authStore` · Mockup: Profile
+  - Done: as in the mockup, the profile is a read-only list of values (first and last name, email, phone, country, address) instead of read-only inputs, with the "Active" pill, the suspended-account banner, the read-only note, the account-created date and Change Password. Website layout: page title, values in two columns.
+  - Checked: the same API calls on load; every value as before on both layouts (including the older `adress` field and its line breaks); the same status, suspended message and created date; Change Password still opens Security.
+  - Fixed: sign-up stores the country as a 2-letter code, and the old disabled dropdown matched names only, so those accounts showed "Select Country". The country's name now shows for codes and names.
+  - Waiting on you: the "Personal Information" description is placeholder text ("Lorem ipsum…") in all four languages (`userSettings.personalInfoDesc`). It still shows; give me a real sentence, or say to remove it.
 - [ ] **11. Security** — `/user/security` → `views/user/UserSecurity.vue` · API: `/change-password` · Mockup: Security
 - [ ] **12. KYC** — `/user/kyc` → `views/user/UserKYC.vue` · API: `/submit-kyc` (file upload) · Mockup: KYC
 - [ ] **13. Fast KYC** — `/user/fast-kyc` → `views/user/UserFastKYC.vue` · API: `/upload-kyc` · No mockup screen: built from the KYC screen style
