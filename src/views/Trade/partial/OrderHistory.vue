@@ -1,37 +1,26 @@
 <template>
-  <div class="bg-surface-900 text-white p-4 sm:p-6 rounded-lg shadow-lg w-full">
-    <div class="flex flex-row justify-between items-center mb-4">
-      <h2 class="text-lg md:text-2xl font-bold text-white flex items-center">
-        <i class="pi pi-history mr-2 text-primary-400 text-base md:text-xl"></i>
+  <div class="oh">
+    <div class="oh-head">
+      <h2 class="ds-h2">
+        <i class="ph ph-clock-counter-clockwise oh-head-icon"></i>
         {{ $t('orders.orderHistory') }}
       </h2>
 
       <button
-        @click="refreshData"
+        type="button"
+        class="ds-icon-btn ds-sm ds-filled"
         :disabled="isRefreshing"
-        class="p-2 bg-surface-800 border border-surface-700 rounded-lg text-surface-400 hover:text-white hover:border-surface-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0"
+        :aria-label="$t('common.refresh')"
+        :title="$t('common.refresh')"
+        @click="refreshData"
       >
-        <i :class="['pi pi-refresh h-5 w-5', isRefreshing ? 'animate-spin' : '']"></i>
+        <i class="ph ph-arrow-clockwise" :class="{ 'oh-spin': isRefreshing }"></i>
       </button>
     </div>
 
-    <div class="flex border-b border-surface-700 mb-4 overflow-x-auto">
-      <button
-        v-for="tab in tabs"
-        :key="tab.key"
-        @click="activeTab = tab.key"
-        :class="[
-          'py-2 px-4 text-sm font-medium transition-colors whitespace-nowrap',
-          activeTab === tab.key
-            ? 'border-b-2 border-primary-500 text-white'
-            : 'text-surface-400 hover:text-surface-200 border-b-2 border-transparent',
-        ]"
-      >
-        {{ tab.label }}
-      </button>
-    </div>
+    <DsUTabs v-model="activeTab" :options="tabOptions" :label="$t('orders.orderHistory')" />
 
-    <div>
+    <div class="oh-body">
       <ActiveOrderHistory v-if="activeTab === 'active'" />
       <PendingOrderHistory v-else-if="activeTab === 'pending'" />
       <ClosedOrderHistory v-else-if="activeTab === 'closed'" />
@@ -51,6 +40,7 @@ import PendingOrderHistory from '@/components/LiveTrade/PendingOrderHistory.vue'
 import ClosedOrderHistory from '@/components/LiveTrade/ClosedOrderHistory.vue'
 import AccountSummary from '@/components/LiveTrade/AccountSummary.vue'
 import Statements from '@/components/LiveTrade/Statements.vue'
+import DsUTabs from '@/components/v2/DsUTabs.vue'
 
 const toast = useToast()
 const { t } = useI18n()
@@ -98,19 +88,31 @@ const refreshData = async () => {
     isRefreshing.value = false
   }
 }
+
+// Design v2: tabs for DsUTabs
+const tabOptions = computed(() => tabs.value.map((tab) => ({ value: tab.key, label: tab.label })))
 </script>
 
 <style scoped>
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.oh {
+  --gutter: 0px;
+  min-width: 0;
 }
-
-.animate-spin {
-  animation: spin 1s linear infinite;
+.oh-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.oh-head-icon {
+  font-size: 18px;
+  color: var(--accent-text);
+}
+.oh-body {
+  margin-top: 4px;
+}
+.oh-spin {
+  animation: ds-spin 800ms linear infinite;
 }
 </style>

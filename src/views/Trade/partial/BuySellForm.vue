@@ -181,23 +181,23 @@ watch(stopLossRate, (newVal) => {
 
 // Reactive passthrough config for Take Profit input (design v2 classes)
 const takeProfitPT = computed(() => ({
-  root: { class: `bsf-num ${takeProfitColor.value}` },
-  incrementButton: { class: 'bsf-num-btn' },
-  decrementButton: { class: 'bsf-num-btn' },
+  root: { class: `ds-num ${takeProfitColor.value}` },
+  incrementButton: { class: 'ds-num-btn' },
+  decrementButton: { class: 'ds-num-btn' },
 }))
 
 // Reactive passthrough config for Stop Loss input
 const stopLossPT = computed(() => ({
-  root: { class: 'bsf-num ds-down' },
-  incrementButton: { class: 'bsf-num-btn' },
-  decrementButton: { class: 'bsf-num-btn' },
+  root: { class: 'ds-num ds-down' },
+  incrementButton: { class: 'ds-num-btn' },
+  decrementButton: { class: 'ds-num-btn' },
 }))
 
 // Reactive passthrough config for Pending Order input
 const pendingPT = computed(() => ({
-  root: { class: 'bsf-num ds-warn' },
-  incrementButton: { class: 'bsf-num-btn' },
-  decrementButton: { class: 'bsf-num-btn' },
+  root: { class: 'ds-num ds-warn' },
+  incrementButton: { class: 'ds-num-btn' },
+  decrementButton: { class: 'ds-num-btn' },
 }))
 
 // Required Margin calculation with leverage
@@ -395,9 +395,9 @@ const onSlideConfirm = async () => {
         incrementIcon="ph ph-plus"
         decrementIcon="ph ph-minus"
         :pt="{
-          root: { class: 'bsf-num' },
-          incrementButton: { class: 'bsf-num-btn' },
-          decrementButton: { class: 'bsf-num-btn' },
+          root: { class: 'ds-num' },
+          incrementButton: { class: 'ds-num-btn' },
+          decrementButton: { class: 'ds-num-btn' },
         }"
       />
       <p class="ds-field-help">
@@ -639,76 +639,12 @@ const onSlideConfirm = async () => {
   padding: 0 16px 16px;
 }
 
-/* PrimeVue InputNumber as a pill stepper */
-:deep(.bsf-num.p-inputnumber) {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  height: 52px;
-  padding: 4px;
-  border-radius: var(--r-pill);
-  background: var(--fill);
-}
-:deep(.bsf-num .p-inputnumber-decrement-button) {
-  order: -1;
-}
-:deep(.bsf-num-btn.p-inputnumber-button) {
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: var(--bg-raised);
-  color: var(--text);
-  font-size: 18px;
-  display: grid;
-  place-items: center;
-  transition: transform var(--d-press) var(--ease-out);
-}
-:deep(.bsf-num-btn.p-inputnumber-button:active) {
-  transform: scale(0.88);
-}
-:deep(.bsf-num .p-inputnumber-input) {
-  width: 100%;
-  min-width: 0;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  text-align: center;
-  font-size: 19px;
-  font-weight: 620;
-  letter-spacing: -0.01em;
-  direction: ltr;
-  color: var(--text);
-}
-:deep(.bsf-num.ds-up .p-inputnumber-input) {
-  color: var(--up);
-}
-:deep(.bsf-num.ds-down .p-inputnumber-input) {
-  color: var(--down);
-}
-:deep(.bsf-num.ds-warn .p-inputnumber-input) {
-  color: var(--warn);
-}
-:deep(.bsf-num .p-inputnumber-input:focus) {
-  outline: none;
-}
-:deep(.bsf-num.p-inputnumber:focus-within) {
-  box-shadow: 0 0 0 2px var(--accent);
-}
-.bsf-opts :deep(.bsf-num.p-inputnumber) {
+/* Steppers inside the options group sit on the page colour (ds-num is in primevue.css) */
+.bsf-opts :deep(.p-inputnumber.ds-num) {
   background: var(--bg);
 }
-.bsf-opts :deep(.bsf-num-btn.p-inputnumber-button) {
+.bsf-opts :deep(.p-inputnumber.ds-num .p-inputnumber-button.ds-num-btn) {
   background: var(--fill);
-}
-/* Dark themes: stepper buttons one step lighter than the track */
-:global(html.dark .bsf .bsf-num-btn.p-inputnumber-button) {
-  background: var(--fill-strong);
 }
 
 .bsf-perm {

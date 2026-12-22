@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useTradeDashboardStore } from '@/stores/tradeDashboard'
 import moment from 'moment'
+import { useI18n } from 'vue-i18n'
 
 const tradeDashboard = useTradeDashboardStore()
 
@@ -12,24 +13,26 @@ const formatDate = (dateString) => {
   return moment(dateString).format('D MMM YY, HH:mm')
 }
 
+// Design v2: same mapping, design-system pill colours
 const getStatusClass = (status) => {
   switch (status) {
     case 'open':
-      return 'bg-green-500/20 text-green-400'
+      return 'ds-pill-up'
     case 'pending':
-      return 'bg-yellow-500/20 text-yellow-400'
+      return 'ds-pill-warn'
     case 'closed':
-      return 'bg-surface-500/20 text-surface-400'
+      return ''
     default:
-      return 'bg-surface-600 text-surface-300'
+      return ''
   }
 }
 
+// Design v2: same rule, design-system up/down colours
 const getPLClass = (pl) => {
   const plValue = parseFloat(pl)
-  if (plValue > 0) return 'text-green-400'
-  if (plValue < 0) return 'text-red-400'
-  return 'text-surface-400'
+  if (plValue > 0) return 'ds-up'
+  if (plValue < 0) return 'ds-down'
+  return 'ds-t-3'
 }
 
 // Open/close prices are stored multiplied by the volume (base_amount). Show the
@@ -39,124 +42,114 @@ const perUnitPrice = (value, order) => {
   const total = parseFloat(value) || 0
   return base > 0 ? total / base : total
 }
+
+// Design v2 — presentation only
+const { t } = useI18n()
+const STATUS_KEYS = { open: 'common.open', pending: 'common.pending', closed: 'common.closed' }
+const statusLabel = (status) => (STATUS_KEYS[status] ? t(STATUS_KEYS[status]) : status)
 </script>
 
 <template>
-  <div>
-    <div class="hidden md:flex justify-between text-xs text-surface-400 mb-3 px-2">
-      <span class="w-2/12">{{ $t('trade.symbol') }} / {{ $t('trade.type') }}</span>
-      <span class="w-2/12">{{ $t('trade.lotsUnit') }}</span>
-      <span class="w-3/12">{{ $t('trade.openDate') }}</span>
-      <span class="w-2/12">{{ $t('trade.openPrice') }}</span>
-      <span class="w-2/12">{{ $t('trade.profitLoss') }}</span>
-      <span class="w-2/12">{{ $t('trade.closePrice') }}</span>
-      <span class="w-2/12">{{ $t('trade.tpSl') }}</span>
-      <span class="w-2/12 text-right">{{ $t('common.status') }}</span>
-    </div>
+  <div class="ds-table-scroll">
+    <table class="ds-table ds-compact">
+      <thead>
+        <tr>
+          <th>{{ $t('trade.symbol') }} / {{ $t('trade.type') }} · {{ $t('trade.openDate') }}</th>
+          <th>{{ $t('trade.lotsUnit') }}</th>
+          <th class="ds-num">{{ $t('trade.openPrice') }}</th>
+          <th class="ds-num">{{ $t('trade.profitLoss') }}</th>
+          <th class="ds-num">{{ $t('trade.closePrice') }}</th>
+          <th>{{ $t('trade.tpSl') }}</th>
+          <th>{{ $t('common.status') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="order in closedOrders" :key="order.id">
+          <!-- Symbol / Type -->
+          <td>
+            <span class="oh-sym">
+              <span class="ds-side-tag" :class="order.type === 'buy' ? 'ds-buy' : 'ds-sell'">{{
+                order.type === 'buy' ? $t('trade.buy') : $t('trade.sell')
+              }}</span>
+              <span>
+                <b class="ds-ltr"
+                  >{{ order.base_c }}{{ order.quote_c ? '/' + order.quote_c : '' }}</b
+                >
+                <span class="ds-cell-sub"
+                  ><span class="ds-ltr">#{{ order.id }}</span> ·
+                  {{ formatDate(order.start_trade_at) }}</span
+                >
+              </span>
+            </span>
+          </td>
 
-    <div class="overflow-y-auto max-h-[450px] pr-2 custom-scrollbar">
-      <div
-        v-for="order in closedOrders"
-        :key="order.id"
-        class="flex flex-col md:flex-row items-start md:items-center justify-between p-3 rounded-lg hover:bg-surface-800 border-b border-surface-700/50"
-      >
-        <!-- Symbol / Type -->
-        <div class="w-full md:w-2/12 flex items-center mb-2 md:mb-0">
-          <div
-            class="w-8 h-8 rounded-full flex text-xs items-center justify-center mr-3 text-white"
-            :class="[order.type === 'buy' ? 'bg-green-600' : 'bg-red-600']"
-          >
-            <span class="uppercase">{{ order.type }}</span>
-          </div>
-          <div>
-            <div class="font-semibold">{{ order.base_c }}/{{ order.quote_c }}</div>
-            <div class="text-sm text-primary-400">#{{ order.id }}</div>
-          </div>
-        </div>
+          <!-- Lots/Unit -->
+          <td class="ds-ltr">
+            {{ parseFloat(order.amount).toFixed(5) }} / {{ order.number_of_unit }}
+          </td>
 
-        <!-- Lots/Unit -->
-        <div class="w-full md:w-2/12 mb-2 md:mb-0">
-          <span class="text-surface-400 md:hidden mr-2">{{ $t('trade.lotsUnit') }}:</span>
-          <span>{{ parseFloat(order.amount).toFixed(5) }} / {{ order.number_of_unit }}</span>
-        </div>
-
-        <!-- Open Date -->
-        <div class="w-full md:w-3/12 text-sm text-surface-400 mb-2 md:mb-0">
-          <span class="md:hidden mr-2">{{ $t('trade.openDate') }}:</span>
-          {{ formatDate(order.start_trade_at) }}
-        </div>
-
-        <!-- Open Price -->
-        <div class="w-full md:w-2/12 mb-2 md:mb-0">
-          <span class="text-surface-400 md:hidden mr-2">{{ $t('trade.openPrice') }}:</span>
-          <span
-            >${{
+          <!-- Open Price -->
+          <td class="ds-num ds-ltr">
+            ${{
               perUnitPrice(order.buying_price, order).toLocaleString(undefined, {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })
-            }}</span
-          >
-        </div>
+            }}
+          </td>
 
-        <!-- P/L -->
-        <div class="w-full md:w-2/12 mb-2 md:mb-0">
-          <span class="text-surface-400 md:hidden mr-2">{{ $t('trade.profitLoss') }}:</span>
-          <span :class="getPLClass(order.p_l)">${{ parseFloat(order.p_l).toFixed(2) }}</span>
-        </div>
+          <!-- P/L -->
+          <td class="ds-num ds-ltr oh-pl" :class="getPLClass(order.p_l)">
+            ${{ parseFloat(order.p_l).toFixed(2) }}
+          </td>
 
-        <!-- Close Price -->
-        <div class="w-full md:w-2/12 mb-2 md:mb-0">
-          <span class="text-surface-400 md:hidden mr-2">{{ $t('trade.closePrice') }}:</span>
-          <span
-            >${{
+          <!-- Close Price -->
+          <td class="ds-num ds-ltr">
+            ${{
               perUnitPrice(order.closed_amount, order).toLocaleString(undefined, {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })
-            }}</span
-          >
-        </div>
+            }}
+          </td>
 
-        <!-- TP/SL -->
-        <div class="w-full md:w-2/12 mb-2 md:mb-0 text-sm">
-          <span class="text-surface-400 md:hidden mr-2">{{ $t('trade.tpSl') }}:</span>
-          <div class="flex flex-col">
-            <span class="text-green-400">{{ order.tp || '-' }}</span>
-            <span class="text-red-400">{{ order.sl || '-' }}</span>
-          </div>
-        </div>
+          <!-- TP/SL -->
+          <td>
+            <span class="ds-up ds-ltr oh-tp">{{ order.tp || '-' }}</span>
+            <span class="ds-down ds-ltr oh-tp">{{ order.sl || '-' }}</span>
+          </td>
 
-        <!-- Status -->
-        <div class="w-full md:w-2/12 flex justify-end">
-          <span
-            class="text-xs font-medium py-1 px-3 rounded-full uppercase"
-            :class="getStatusClass(order.status)"
-          >
-            {{ order.status }}
-          </span>
-        </div>
-      </div>
+          <!-- Status -->
+          <td>
+            <span class="ds-pill ds-pill-sm" :class="getStatusClass(order.status)">{{
+              statusLabel(order.status)
+            }}</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
 
-      <div v-if="closedOrders.length === 0" class="text-center text-surface-500 p-8">
-        {{ $t('orders.noClosedOrders') }}
-      </div>
+    <div v-if="closedOrders.length === 0" class="ds-empty">
+      <div class="ds-empty-icon"><i class="ph ph-check-circle"></i></div>
+      <div class="ds-empty-title">{{ $t('orders.noClosedOrders') }}</div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
+.oh-sym {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
+.oh-sym b {
+  font-weight: 600;
 }
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #4b5563;
-  border-radius: 3px;
+.oh-pl {
+  font-weight: 650;
 }
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #6b7280;
+.oh-tp {
+  display: block;
+  font-size: 13px;
 }
 </style>

@@ -231,3 +231,50 @@
   gap: 4px;
   font-size: 14px;
 }
+
+/* ---- Scrolling table inside a card (order history, statements) ----
+   Runs to the card edges; the header row stays visible while scrolling. */
+.ds-table-scroll {
+  --edge: 16px;
+  max-height: 450px;
+  overflow: auto;
+  margin: 0 calc(var(--edge) * -1);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.ds-table-scroll .ds-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-raised);
+}
+.ds-table-scroll .ds-table th:first-child,
+.ds-table-scroll .ds-table td:first-child {
+  padding-inline-start: var(--edge);
+}
+.ds-table-scroll .ds-table th:last-child,
+.ds-table-scroll .ds-table td:last-child {
+  padding-inline-end: var(--edge);
+}
+.ds-table .ds-cell-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--text-3);
+}
+/* A column that stays in view while a wide table scrolls sideways (actions) */
+.ds-table-scroll .ds-sticky-end {
+  position: sticky;
+  inset-inline-end: 0;
+  z-index: 1;
+  background: var(--bg-raised);
+  box-shadow: -10px 0 12px -10px rgb(0 0 0 / 0.25);
+}
+[dir='rtl'] .ds-table-scroll .ds-sticky-end {
+  box-shadow: 10px 0 12px -10px rgb(0 0 0 / 0.25);
+}
+.ds-table-scroll .ds-table th.ds-sticky-end {
+  z-index: 2;
+}
+.ds-table-scroll .ds-table tbody tr:hover .ds-sticky-end {
+  background: color-mix(in srgb, var(--accent) 4%, var(--bg-raised));
+}

@@ -7,9 +7,8 @@ import { useToast } from 'primevue/usetoast'
 import moment from 'moment'
 import { fetchMultipleUSDRates } from '@/utils/currencyConverter'
 import { refreshUserData } from '@/utils/initiateTradeDashboard'
-import Dialog from 'primevue/dialog'
 import InputNumber from 'primevue/inputnumber'
-import Button from 'primevue/button'
+import DsSheet from '@/components/v2/DsSheet.vue'
 
 const tradeDashboard = useTradeDashboardStore()
 const authStore = useAuthStore()
@@ -150,24 +149,26 @@ const formatDate = (dateString) => {
   return moment(dateString).format('D MMM YY, HH:mm')
 }
 
+// Design v2: same mapping, design-system pill colours
 const getStatusClass = (status) => {
   switch (status) {
     case 'open':
-      return 'bg-green-500/20 text-green-400'
+      return 'ds-pill-up'
     case 'pending':
-      return 'bg-yellow-500/20 text-yellow-400'
+      return 'ds-pill-warn'
     case 'closed':
-      return 'bg-surface-500/20 text-surface-400'
+      return ''
     default:
-      return 'bg-surface-600 text-surface-300'
+      return ''
   }
 }
 
+// Design v2: same rule, design-system up/down colours
 const getPLClass = (pl) => {
   const plValue = parseFloat(pl)
-  if (plValue > 0) return 'text-green-400'
-  if (plValue < 0) return 'text-red-400'
-  return 'text-surface-400'
+  if (plValue > 0) return 'ds-up'
+  if (plValue < 0) return 'ds-down'
+  return 'ds-t-3'
 }
 
 // Get current price for an order from live price data
@@ -207,9 +208,7 @@ const enhancedOrders = computed(() => {
       // base_amount (this matches the live current price, which is per-unit).
       const baseAmt = parseFloat(order.base_amount) || 0
       const openPriceUnit =
-        baseAmt > 0
-          ? parseFloat(order.buying_price) / baseAmt
-          : parseFloat(order.buying_price) || 0
+        baseAmt > 0 ? parseFloat(order.buying_price) / baseAmt : parseFloat(order.buying_price) || 0
       const closedTotal = parseFloat(order.closed_amount) || 0
       const closePriceUnit = baseAmt > 0 ? closedTotal / baseAmt : closedTotal
 
@@ -465,204 +464,162 @@ const handleCloseOrder = async () => {
     isClosingOrder.value = false
   }
 }
+
+// ---------------------------------------------------------------------------
+// Design v2 — presentation only. The requests above are unchanged.
+// ---------------------------------------------------------------------------
+const STATUS_KEYS = { open: 'common.open', pending: 'common.pending', closed: 'common.closed' }
+const statusLabel = (status) => (STATUS_KEYS[status] ? t(STATUS_KEYS[status]) : status)
+const stepperPT = {
+  root: { class: 'ds-num' },
+  incrementButton: { class: 'ds-num-btn' },
+  decrementButton: { class: 'ds-num-btn' },
+}
 </script>
 
 <template>
   <div>
-    <div class="hidden md:flex justify-between text-xs text-surface-400 mb-3 px-2">
-      <span class="w-2/12">{{ $t('trade.symbol') }} / {{ $t('trade.type') }}</span>
-      <span class="w-2/12">{{ $t('trade.lotsUnit') }}</span>
-      <span class="w-2/12">{{ $t('trade.openDate') }}</span>
-      <span class="w-2/12">{{ $t('trade.openPrice') }}</span>
-      <span class="w-2/12">{{ $t('trade.currentPrice') }}</span>
-      <span class="w-2/12">{{ $t('trade.profitLoss') }}</span>
-      <span class="w-2/12">{{ $t('trade.closePrice') }}</span>
-      <span class="w-1/12">{{ $t('trade.tpSl') }}</span>
-      <span class="w-1/12 text-right">{{ $t('common.status') }}</span>
-      <span class="w-1/12 text-right">{{ $t('common.action') }}</span>
-    </div>
+    <div class="ds-table-scroll">
+      <table class="ds-table ds-compact">
+        <thead>
+          <tr>
+            <th>{{ $t('trade.symbol') }} / {{ $t('trade.type') }} · {{ $t('trade.openDate') }}</th>
+            <th>{{ $t('trade.lotsUnit') }}</th>
+            <th class="ds-num">{{ $t('trade.openPrice') }}</th>
+            <th class="ds-num">{{ $t('trade.currentPrice') }}</th>
+            <th class="ds-num">{{ $t('trade.profitLoss') }}</th>
+            <th class="ds-num">{{ $t('trade.closePrice') }}</th>
+            <th>{{ $t('trade.tpSl') }}</th>
+            <th>{{ $t('common.status') }}</th>
+            <th class="ds-act ds-sticky-end">{{ $t('common.action') }}</th>
+          </tr>
+        </thead>
+        <TransitionGroup tag="tbody" name="ds-row">
+          <tr v-for="order in enhancedOrders" :key="order.id">
+            <!-- Symbol / Type -->
+            <td>
+              <span class="ao-sym">
+                <span class="ds-side-tag" :class="order.type === 'buy' ? 'ds-buy' : 'ds-sell'">{{
+                  order.type === 'buy' ? $t('trade.buy') : $t('trade.sell')
+                }}</span>
+                <span>
+                  <b class="ds-ltr"
+                    >{{ order.base_c }}{{ order.quote_c ? '/' + order.quote_c : '' }}</b
+                  >
+                  <span class="ds-cell-sub"
+                    ><span class="ds-ltr">#{{ order.id }}</span> ·
+                    {{ formatDate(order.start_trade_at) }}</span
+                  >
+                </span>
+              </span>
+            </td>
 
-    <div class="overflow-y-auto max-h-[450px] pr-2 custom-scrollbar">
-      <div
-        v-for="order in enhancedOrders"
-        :key="order.id"
-        class="flex flex-col md:flex-row items-start md:items-center justify-between p-3 rounded-lg hover:bg-surface-800 border-b border-surface-700/50"
-      >
-        <!-- Symbol / Type -->
-        <div class="w-full md:w-2/12 flex items-center mb-2 md:mb-0">
-          <div
-            class="w-8 h-8 rounded-full flex text-xs items-center justify-center mr-3 text-white"
-            :class="[order.type === 'buy' ? 'bg-green-600' : 'bg-red-600']"
-          >
-            <span class="uppercase">{{ order.type }}</span>
-          </div>
-          <div>
-            <div class="font-semibold">
-              {{ order.base_c }}{{ order.quote_c ? '/' + order.quote_c : '' }}
-            </div>
-            <div class="text-sm text-primary-400">#{{ order.id }}</div>
-          </div>
-        </div>
+            <!-- Lots/Unit -->
+            <td>
+              <span class="ds-ltr">{{ parseFloat(order.base_amount) }}</span> {{ $t('trade.lots') }}
+              <span class="ds-cell-sub"
+                ><span class="ds-ltr">({{ order.number_of_unit * order.base_amount }})</span>
+                {{ $t('trade.units') }}</span
+              >
+            </td>
 
-        <!-- Lots/Unit -->
-        <div class="w-full md:w-2/12 mb-2 md:mb-0">
-          <span class="text-surface-400 md:hidden mr-2">{{ $t('trade.lotsUnit') }}:</span>
-          <span>{{ parseFloat(order.base_amount) }} Lots</span>
-          <br />
-          <span class="text-[12px] text-primary-600"
-            >( {{ order.number_of_unit * order.base_amount }} ) Units</span
-          >
-        </div>
+            <!-- Open Price -->
+            <td class="ds-num ds-ltr">
+              ${{
+                order.openPriceUnit.toLocaleString(undefined, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })
+              }}
+            </td>
 
-        <!-- Open Date -->
-        <div class="w-full md:w-2/12 text-sm text-surface-400 mb-2 md:mb-0">
-          <span class="md:hidden mr-2">{{ $t('trade.openDate') }}:</span>
-          {{ formatDate(order.start_trade_at) }}
-        </div>
+            <!-- Current Price -->
+            <td class="ds-num ds-ltr" :class="order.currentPrice > 0 ? '' : 'ds-t-3'">
+              {{
+                order.currentPrice > 0
+                  ? `$${order.currentPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                  : 'N/A'
+              }}
+            </td>
 
-        <!-- Open Price -->
-        <div class="w-full md:w-2/12 mb-2 md:mb-0">
-          <span class="text-surface-400 md:hidden mr-2">{{ $t('trade.openPrice') }}:</span>
-          <span class="text-[12px]"
-            >${{
-              order.openPriceUnit.toLocaleString(undefined, {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })
-            }}</span
-          >
-        </div>
+            <!-- P/L -->
+            <td class="ds-num ds-ltr ao-pl" :class="getPLClass(order.calculatedPL)">
+              ${{ order.calculatedPL.toFixed(2) }}
+            </td>
 
-        <!-- Current Price -->
-        <div class="w-full md:w-2/12 mb-2 md:mb-0">
-          <span class="text-surface-400 md:hidden mr-2">{{ $t('trade.currentPrice') }}:</span>
-          <span
-            class="text-[12px]"
-            :class="order.currentPrice > 0 ? 'text-primary-400' : 'text-surface-500'"
-          >
-            {{
-              order.currentPrice > 0
-                ? `$${order.currentPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-                : 'N/A'
-            }}
-          </span>
-        </div>
+            <!-- Close Price -->
+            <td class="ds-num ds-ltr">
+              ${{
+                order.closePriceUnit.toLocaleString(undefined, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })
+              }}
+            </td>
 
-        <!-- P/L -->
-        <div class="w-full md:w-2/12 mb-2 md:mb-0">
-          <span class="text-surface-400 md:hidden mr-2">{{ $t('trade.profitLoss') }}:</span>
-          <span :class="getPLClass(order.calculatedPL)" class="font-bold">
-            ${{ order.calculatedPL.toFixed(2) }}
-          </span>
-        </div>
+            <!-- TP/SL (tap to edit) -->
+            <td>
+              <span class="ao-tpsl">
+                <button
+                  type="button"
+                  class="ao-edit ds-up"
+                  :aria-label="$t('trade.editTakeProfit')"
+                  @click="openEditTP(order)"
+                >
+                  <span class="ds-ltr">{{ order.profit_rate || '-' }}</span>
+                  <i class="ph ph-pencil-simple"></i>
+                </button>
+                <button
+                  type="button"
+                  class="ao-edit ds-down"
+                  :aria-label="$t('trade.editStopLoss')"
+                  @click="openEditSL(order)"
+                >
+                  <span class="ds-ltr">{{ order.loss_rate || '-' }}</span>
+                  <i class="ph ph-pencil-simple"></i>
+                </button>
+              </span>
+            </td>
 
-        <!-- Close Price -->
-        <div class="w-full md:w-2/12 mb-2 md:mb-0">
-          <span class="text-surface-400 md:hidden mr-2">{{ $t('trade.closePrice') }}:</span>
-          <span
-            >${{
-              order.closePriceUnit.toLocaleString(undefined, {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })
-            }}</span
-          >
-        </div>
+            <!-- Status -->
+            <td>
+              <span class="ds-pill ds-pill-sm" :class="getStatusClass(order.status)">{{
+                statusLabel(order.status)
+              }}</span>
+            </td>
 
-        <!-- TP/SL -->
-        <div class="w-full md:w-1/12 mb-2 md:mb-0 text-sm">
-          <span class="text-surface-400 md:hidden mr-2">{{ $t('trade.tpSl') }}:</span>
-          <div class="flex flex-col gap-1">
-            <!-- Take Profit -->
-            <div
-              class="flex items-center gap-1 group cursor-pointer hover:bg-surface-700/50 px-1 py-0.5 rounded transition-colors"
-              @click="openEditTP(order)"
-            >
-              <span class="text-green-400">{{ order.profit_rate || '-' }}</span>
-              <i
-                class="pi pi-pencil text-[10px] text-surface-500 opacity-0 group-hover:opacity-100 transition-opacity"
-              ></i>
-            </div>
-            <!-- Stop Loss -->
-            <div
-              class="flex items-center gap-1 group cursor-pointer hover:bg-surface-700/50 px-1 py-0.5 rounded transition-colors"
-              @click="openEditSL(order)"
-            >
-              <span class="text-red-400">{{ order.loss_rate || '-' }}</span>
-              <i
-                class="pi pi-pencil text-[10px] text-surface-500 opacity-0 group-hover:opacity-100 transition-opacity"
-              ></i>
-            </div>
-          </div>
-        </div>
+            <!-- Action - Close Button -->
+            <td class="ds-act ds-sticky-end">
+              <button
+                type="button"
+                class="ds-btn ds-btn-danger-soft ds-btn-sm"
+                @click="openCloseOrder(order)"
+              >
+                {{ $t('common.close') }}
+              </button>
+            </td>
+          </tr>
+        </TransitionGroup>
+      </table>
 
-        <!-- Status -->
-        <div class="w-full md:w-1/12 flex justify-end mb-2 md:mb-0">
-          <span
-            class="text-xs font-medium py-1 px-3 rounded-full uppercase"
-            :class="getStatusClass(order.status)"
-          >
-            {{ order.status }}
-          </span>
-        </div>
-
-        <!-- Action - Close Button -->
-        <div class="w-full md:w-1/12 flex justify-end">
-          <button
-            @click="openCloseOrder(order)"
-            class="px-3 py-1 text-xs font-medium bg-red-600 hover:bg-red-700 text-white rounded transition-colors"
-          >
-            {{ $t('common.close') }}
-          </button>
-        </div>
-      </div>
-
-      <div v-if="enhancedOrders.length === 0" class="text-center text-surface-500 p-8">
-        {{ $t('orders.noActiveOrders') }}
+      <div v-if="enhancedOrders.length === 0" class="ds-empty">
+        <div class="ds-empty-icon"><i class="ph ph-tray"></i></div>
+        <div class="ds-empty-title">{{ $t('orders.noActiveOrders') }}</div>
       </div>
     </div>
 
     <!-- Total Active P/L Display -->
-    <div
-      v-if="enhancedOrders.length > 0"
-      class="mt-4 p-4 bg-surface-800 rounded-lg border border-surface-700"
-    >
-      <div class="flex justify-between items-center">
-        <span class="text-surface-300 font-medium">{{ $t('trade.totalActivePL') }}</span>
-        <span
-          :class="[
-            'text-xl font-bold',
-            tradeDashboard.totalActivePL > 0
-              ? 'text-green-400'
-              : tradeDashboard.totalActivePL < 0
-                ? 'text-red-400'
-                : 'text-surface-400',
-          ]"
-        >
-          ${{ tradeDashboard.totalActivePL.toFixed(2) }}
-        </span>
-      </div>
+    <div v-if="enhancedOrders.length > 0" class="ao-total">
+      <span>{{ $t('trade.totalActivePL') }}</span>
+      <span class="ao-total-v ds-ltr" :class="getPLClass(tradeDashboard.totalActivePL)">
+        ${{ tradeDashboard.totalActivePL.toFixed(2) }}
+      </span>
     </div>
 
     <!-- Edit Take Profit Dialog -->
-    <Dialog
-      v-model:visible="showEditTPDialog"
-      modal
-      :closable="true"
-      :draggable="false"
-      class="w-[90vw] max-w-md"
-    >
-      <template #header>
-        <div class="flex items-center gap-2">
-          <i class="pi pi-chart-line text-green-400 text-xl"></i>
-          <span class="font-bold text-lg">{{ t('trade.editTakeProfit') }}</span>
-        </div>
-      </template>
-
-      <div class="py-4">
-        <label class="text-surface-700 dark:text-surface-300 text-sm font-medium mb-2 block">
-          Take Profit Rate
-        </label>
+    <DsSheet v-model:open="showEditTPDialog" :title="t('trade.editTakeProfit')">
+      <div class="ds-field">
+        <span class="ds-field-label">{{ $t('trade.takeProfit') }}</span>
         <InputNumber
           v-model="editTPValue"
           :min="0"
@@ -671,60 +628,38 @@ const handleCloseOrder = async () => {
           :maxFractionDigits="2"
           showButtons
           buttonLayout="horizontal"
-          incrementButtonIcon="pi pi-plus"
-          decrementButtonIcon="pi pi-minus"
-          class="w-full"
-          :pt="{
-            root: { class: 'w-full' },
-            input: {
-              class:
-                'bg-surface-100 dark:bg-surface-700 border-surface-300 dark:border-surface-600 text-surface-900 dark:text-white text-center w-full',
-            },
-            incrementButton: {
-              class: 'bg-green-600 hover:bg-green-500 border-surface-600 text-white',
-            },
-            decrementButton: { class: 'bg-red-600 hover:bg-red-500 border-surface-600 text-white' },
-          }"
+          incrementIcon="ph ph-plus"
+          decrementIcon="ph ph-minus"
+          :aria-label="$t('trade.takeProfit')"
+          :pt="stepperPT"
         />
       </div>
-
-      <template #footer>
-        <div class="flex gap-2 w-full">
-          <Button
-            :label="t('common.cancel')"
+      <template #foot>
+        <div class="ds-grid-2">
+          <button
+            type="button"
+            class="ds-btn ds-btn-secondary ds-btn-lg"
             @click="showEditTPDialog = false"
-            class="flex-1 bg-surface-600 hover:bg-surface-700 text-white px-4 py-2"
-          />
-          <Button
-            :label="t('trade.update')"
-            @click="updateTakeProfit"
-            :loading="isUpdatingTP"
+          >
+            {{ t('common.cancel') }}
+          </button>
+          <button
+            type="button"
+            class="ds-btn ds-btn-buy ds-btn-lg"
+            :class="{ 'is-loading': isUpdatingTP }"
             :disabled="isUpdatingTP"
-            class="flex-1 bg-green-600 hover:bg-green-700 text-white px-4 py-2"
-          />
+            @click="updateTakeProfit"
+          >
+            <span class="ds-btn-label">{{ t('trade.update') }}</span>
+          </button>
         </div>
       </template>
-    </Dialog>
+    </DsSheet>
 
     <!-- Edit Stop Loss Dialog -->
-    <Dialog
-      v-model:visible="showEditSLDialog"
-      modal
-      :closable="true"
-      :draggable="false"
-      class="w-[90vw] max-w-md"
-    >
-      <template #header>
-        <div class="flex items-center gap-2">
-          <i class="pi pi-exclamation-triangle text-red-400 text-xl"></i>
-          <span class="font-bold text-lg">{{ t('trade.editStopLoss') }}</span>
-        </div>
-      </template>
-
-      <div class="py-4">
-        <label class="text-surface-700 dark:text-surface-300 text-sm font-medium mb-2 block">
-          Stop Loss Rate
-        </label>
+    <DsSheet v-model:open="showEditSLDialog" :title="t('trade.editStopLoss')">
+      <div class="ds-field">
+        <span class="ds-field-label">{{ $t('trade.stopLoss') }}</span>
         <InputNumber
           v-model="editSLValue"
           :min="0"
@@ -733,126 +668,180 @@ const handleCloseOrder = async () => {
           :maxFractionDigits="2"
           showButtons
           buttonLayout="horizontal"
-          incrementButtonIcon="pi pi-plus"
-          decrementButtonIcon="pi pi-minus"
-          class="w-full"
-          :pt="{
-            root: { class: 'w-full' },
-            input: {
-              class:
-                'bg-surface-100 dark:bg-surface-700 border-surface-300 dark:border-surface-600 text-surface-900 dark:text-white text-center w-full',
-            },
-            incrementButton: {
-              class: 'bg-green-600 hover:bg-green-500 border-surface-600 text-white',
-            },
-            decrementButton: { class: 'bg-red-600 hover:bg-red-500 border-surface-600 text-white' },
-          }"
+          incrementIcon="ph ph-plus"
+          decrementIcon="ph ph-minus"
+          :aria-label="$t('trade.stopLoss')"
+          :pt="stepperPT"
         />
       </div>
-
-      <template #footer>
-        <div class="flex gap-2">
-          <Button
-            :label="t('common.cancel')"
+      <template #foot>
+        <div class="ds-grid-2">
+          <button
+            type="button"
+            class="ds-btn ds-btn-secondary ds-btn-lg"
             @click="showEditSLDialog = false"
-            class="flex-1 bg-surface-600 hover:bg-surface-700 text-white px-4 py-2"
-          />
-          <Button
-            :label="t('trade.update')"
-            @click="updateStopLoss"
-            :loading="isUpdatingSL"
+          >
+            {{ t('common.cancel') }}
+          </button>
+          <button
+            type="button"
+            class="ds-btn ds-btn-sell ds-btn-lg"
+            :class="{ 'is-loading': isUpdatingSL }"
             :disabled="isUpdatingSL"
-            class="flex-1 bg-red-600 hover:bg-red-700 text-white px-4 py-2"
-          />
+            @click="updateStopLoss"
+          >
+            <span class="ds-btn-label">{{ t('trade.update') }}</span>
+          </button>
         </div>
       </template>
-    </Dialog>
+    </DsSheet>
 
     <!-- Close Order Confirmation Dialog -->
-    <Dialog
-      v-model:visible="showCloseOrderDialog"
-      modal
-      :closable="true"
-      :draggable="false"
-      class="w-[90vw] max-w-md"
-    >
-      <template #header>
-        <div class="flex items-center gap-2">
-          <i class="pi pi-times-circle text-red-500 text-xl"></i>
-          <span class="font-bold text-lg">{{ t('trade.closeOrder') }}</span>
-        </div>
-      </template>
-
-      <div class="py-4" v-if="closingOrder">
-        <p class="text-surface-700 dark:text-surface-300 mb-4">
-          Are you sure you want to close this order?
-        </p>
-        <div class="bg-surface-100 dark:bg-surface-800 p-4 rounded-lg space-y-2">
-          <div class="flex justify-between">
-            <span class="text-surface-600 dark:text-surface-400">Symbol:</span>
-            <span class="font-semibold dark:text-white"
-              >{{ closingOrder.base_c
-              }}{{ closingOrder.quote_c ? '/' + closingOrder.quote_c : '' }}</span
-            >
-          </div>
-          <div class="flex justify-between">
-            <span class="text-surface-600 dark:text-surface-400">Type:</span>
-            <span class="font-semibold uppercase dark:text-white">{{ closingOrder.type }}</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-surface-600 dark:text-surface-400">Lots:</span>
-            <span class="font-semibold dark:text-white">{{ closingOrder.base_amount }}</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-surface-600 dark:text-surface-400">Current P/L:</span>
-            <span
-              class="font-bold text-lg"
-              :class="
-                closingOrder.calculatedPL > 0
-                  ? 'text-green-500'
-                  : closingOrder.calculatedPL < 0
-                    ? 'text-red-500'
-                    : 'text-surface-500'
-              "
-            >
+    <DsSheet v-model:open="showCloseOrderDialog" :title="t('trade.closeOrder')">
+      <div v-if="closingOrder" class="ao-close">
+        <p class="ds-t-2">{{ $t('orders.closeOrderConfirm') }}</p>
+        <div class="ds-card ao-close-card">
+          <div class="ao-close-head">
+            <div>
+              <div class="ao-close-name">
+                <span class="ds-ltr"
+                  >{{ closingOrder.base_c
+                  }}{{ closingOrder.quote_c ? '/' + closingOrder.quote_c : '' }}</span
+                >
+                <span
+                  class="ds-side-tag"
+                  :class="closingOrder.type === 'buy' ? 'ds-buy' : 'ds-sell'"
+                  >{{ closingOrder.type === 'buy' ? $t('trade.buy') : $t('trade.sell') }}</span
+                >
+              </div>
+              <div class="ds-cell-sub ds-ltr">#{{ closingOrder.id }}</div>
+            </div>
+            <div class="ao-close-pl ds-ltr" :class="getPLClass(closingOrder.calculatedPL)">
               ${{ closingOrder.calculatedPL.toFixed(2) }}
-            </span>
+            </div>
+          </div>
+          <div class="ds-kv">
+            <span class="ds-k">{{ $t('trade.lots') }}</span>
+            <span class="ds-v ds-ltr">{{ closingOrder.base_amount }}</span>
           </div>
         </div>
       </div>
-
-      <template #footer>
-        <div class="flex gap-2 w-full">
-          <Button
-            :label="t('common.cancel')"
-            @click="showCloseOrderDialog = false"
-            class="flex-1 bg-surface-600 hover:bg-surface-700 text-white px-4 py-2"
-          />
-          <Button
-            :label="t('trade.closeOrder')"
-            @click="handleCloseOrder"
-            :loading="isClosingOrder"
+      <template #foot>
+        <div class="ds-grid-2">
+          <button
+            type="button"
+            class="ds-btn ds-btn-secondary ds-btn-lg"
             :disabled="isClosingOrder"
-            class="flex-1 bg-red-600 hover:bg-red-700 text-white px-4 py-2"
-          />
+            @click="showCloseOrderDialog = false"
+          >
+            {{ t('common.cancel') }}
+          </button>
+          <button
+            type="button"
+            class="ds-btn ds-btn-danger ds-btn-lg"
+            :class="{ 'is-loading': isClosingOrder }"
+            :disabled="isClosingOrder"
+            @click="handleCloseOrder"
+          >
+            <span class="ds-btn-label">{{ t('trade.closeOrder') }}</span>
+          </button>
         </div>
       </template>
-    </Dialog>
+    </DsSheet>
   </div>
 </template>
 
 <style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
+.ao-sym {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
+.ao-sym b {
+  font-weight: 600;
 }
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #4b5563;
-  border-radius: 3px;
+.ao-pl {
+  font-weight: 650;
 }
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #6b7280;
+.ao-tpsl {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.ao-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  margin-inline-start: -6px;
+  border-radius: 8px;
+  font-size: 13px;
+  transition: background-color var(--d-fast) ease;
+}
+.ao-edit i {
+  font-size: 12px;
+  color: var(--text-3);
+  opacity: 0;
+  transition: opacity var(--d-fast) ease;
+}
+.ao-edit:hover,
+.ao-edit:focus-visible {
+  background: var(--fill);
+}
+.ao-edit:hover i,
+.ao-edit:focus-visible i {
+  opacity: 1;
+}
+@media (hover: none) {
+  .ao-edit i {
+    opacity: 1;
+  }
+}
+.ao-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: var(--r-tile);
+  background: var(--fill);
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--text-2);
+}
+.ao-total-v {
+  font-size: 18px;
+  font-weight: 700;
+}
+.ao-close {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ao-close-card {
+  padding: 14px 16px 6px;
+  box-shadow: none;
+  background: var(--fill);
+  border-color: transparent;
+}
+.ao-close-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 6px;
+}
+.ao-close-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 620;
+}
+.ao-close-pl {
+  font-size: 20px;
+  font-weight: 700;
 }
 </style>

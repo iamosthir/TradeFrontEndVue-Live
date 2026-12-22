@@ -59,8 +59,11 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
   - Checked: the same order sends an identical `/exchange` payload as before, on desktop and mobile; the same API calls on load, polling included.
   - Fixed: the chart follows each theme's colours (and rebuilds when switching between dark themes); the take-profit colour cue now shows (PrimeVue 4 dropped the pass-through key the old code used); `trade.orderFailed` was missing, so failed orders showed the raw key.
   - Adds `DsSlideConfirm`. Removes `src/css/trade.css` and the Swiper tabs (the `swiper` package is no longer imported anywhere).
-- [ ] **4b. Live Trade: orders panel** — `partial/OrderHistory.vue`, `components/LiveTrade/ActiveOrderHistory.vue`, `PendingOrderHistory.vue`, `ClosedOrderHistory.vue`, `AccountSummary.vue`, `Statements.vue`
+- [x] **4b. Live Trade: orders panel** — `partial/OrderHistory.vue`, `components/LiveTrade/ActiveOrderHistory.vue`, `PendingOrderHistory.vue`, `ClosedOrderHistory.vue`, `AccountSummary.vue`, `Statements.vue`
   - API: `/active-orders`, `/closed-orders`, `/close-deal`, `/update-take-profit`, `/update-stop-loss`, `/suspend-account`, `/fetch-symbol-price` · Mockup: the orders table on the trading screen, Close-position sheet
+  - Done: underline tabs, tables with a sticky header (the action column stays in view while wide tables scroll), TP/SL edited in place, edit and close dialogs as sheets, Deposits/Withdrawals switch, translated labels and statuses. Same numbers in every row of every tab, and the same requests for edit TP, edit SL, close and refresh, as before.
+  - Not changed: the pending tab's Open button still does nothing (its handler is a TODO in the code). `AccountSummary.vue` keeps an unused `currentData` the linter reports (it was there before).
+  - Adds the shared `ds-num` stepper (`primevue.css`) and `ds-table-scroll` (`pages.css`).
 - [ ] **5. Orders** — `/orders` → `views/OrdersView.vue`
   - API: `/active-orders`, `/close-deal`, `/suspend-account` · Mockup: Orders (swipe to close on mobile, table on desktop)
 - [ ] **6. Wallet** — `/wallet` → `views/WalletView.vue`

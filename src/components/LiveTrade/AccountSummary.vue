@@ -4,6 +4,7 @@ import { ref, computed } from 'vue'
 import { useTradeDashboardStore } from '@/stores/tradeDashboard'
 import { useI18n } from 'vue-i18n'
 import moment from 'moment'
+import DsSeg from '@/components/v2/DsSeg.vue'
 
 const store = useTradeDashboardStore()
 const { t } = useI18n()
@@ -24,182 +25,114 @@ const formatDate = (date) => {
   return moment(date).format('D MMM YYYY, HH:mm')
 }
 
+// Design v2: same mapping, design-system pill colours
 const getStatusClass = (status) => {
   switch (status?.toLowerCase()) {
     case 'completed':
     case 'approved':
-      return 'bg-green-500/20 text-green-400'
+      return 'ds-pill-up'
     case 'pending':
-      return 'bg-yellow-500/20 text-yellow-400'
+      return 'ds-pill-warn'
     case 'rejected':
     case 'failed':
-      return 'bg-red-500/20 text-red-400'
+      return 'ds-pill-down'
     default:
-      return 'bg-surface-600 text-surface-300'
+      return ''
   }
 }
+
+// Design v2 — the Deposits / Withdrawals switch
+const tabOptions = computed(() => [
+  { value: 'deposits', label: t('finance.deposits'), count: deposits.value.length },
+  { value: 'withdrawals', label: t('finance.withdrawals'), count: withdrawals.value.length },
+])
 </script>
 
 <template>
   <div>
     <!-- Tab Buttons -->
-    <div class="flex gap-2 mb-4">
-      <button
-        @click="activeTab = 'deposits'"
-        :class="[
-          'px-4 py-2 rounded-lg font-medium transition-all',
-          activeTab === 'deposits'
-            ? 'bg-primary-600 text-on-primary'
-            : 'bg-surface-800 text-surface-400 hover:bg-surface-700',
-        ]"
-      >
-        {{ $t('finance.deposits') }} ({{ deposits.length }})
-      </button>
-      <button
-        @click="activeTab = 'withdrawals'"
-        :class="[
-          'px-4 py-2 rounded-lg font-medium transition-all',
-          activeTab === 'withdrawals'
-            ? 'bg-primary-600 text-on-primary'
-            : 'bg-surface-800 text-surface-400 hover:bg-surface-700',
-        ]"
-      >
-        {{ $t('finance.withdrawals') }} ({{ withdrawals.length }})
-      </button>
-    </div>
+    <DsSeg v-model="activeTab" :options="tabOptions" class="as-seg" />
 
     <!-- Deposits Table -->
-    <div v-if="activeTab === 'deposits'">
-      <div class="hidden md:flex justify-between text-xs text-surface-400 mb-3 px-2">
-        <span class="w-2/12">{{ $t('finance.amount') }}</span>
-        <span class="w-2/12">{{ $t('finance.paymentMode') }}</span>
-        <span class="w-2/12">{{ $t('common.status') }}</span>
-        <span class="w-3/12">{{ $t('finance.dateTime') }}</span>
-        <span class="w-3/12">{{ $t('finance.transactionId') }}</span>
-      </div>
-
-      <div class="overflow-y-auto max-h-[450px] pr-2 custom-scrollbar">
-        <div
-          v-for="deposit in deposits"
-          :key="deposit.id"
-          class="flex flex-col md:flex-row items-start md:items-center justify-between p-3 rounded-lg hover:bg-surface-800 mb-2 border-b border-surface-700/50"
-        >
-          <div class="w-full md:w-2/12 mb-2 md:mb-0">
-            <span class="text-surface-400 md:hidden mr-2">{{ $t('finance.amount') }}:</span>
-            <span class="font-bold text-lg text-green-400">
+    <div v-if="activeTab === 'deposits'" class="ds-table-scroll">
+      <table class="ds-table ds-compact">
+        <thead>
+          <tr>
+            <th class="ds-num">{{ $t('finance.amount') }}</th>
+            <th>{{ $t('finance.paymentMode') }}</th>
+            <th>{{ $t('common.status') }}</th>
+            <th>{{ $t('finance.dateTime') }}</th>
+            <th>{{ $t('finance.transactionId') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="deposit in deposits" :key="deposit.id">
+            <td class="ds-num ds-ltr ds-up as-amount">
               ${{ parseFloat(deposit.amount).toLocaleString() }}
-            </span>
-          </div>
+            </td>
+            <td>{{ deposit.payment_mode }}</td>
+            <td>
+              <span class="ds-pill ds-pill-sm" :class="getStatusClass(deposit.status)">{{
+                deposit.status
+              }}</span>
+            </td>
+            <td class="ds-t-2">{{ formatDate(deposit.created_at) }}</td>
+            <td class="ds-t-2 ds-ltr">{{ deposit.txn_id || 'N/A' }}</td>
+          </tr>
+        </tbody>
+      </table>
 
-          <div class="w-full md:w-2/12 mb-2 md:mb-0">
-            <span class="text-surface-400 md:hidden mr-2">{{ $t('finance.paymentMode') }}:</span>
-            <span class="text-surface-300">{{ deposit.payment_mode }}</span>
-          </div>
-
-          <div class="w-full md:w-2/12 mb-2 md:mb-0">
-            <span class="text-surface-400 md:hidden mr-2">{{ $t('common.status') }}:</span>
-            <span
-              class="text-xs font-medium py-1 px-3 rounded-full inline-block"
-              :class="getStatusClass(deposit.status)"
-            >
-              {{ deposit.status }}
-            </span>
-          </div>
-
-          <div class="w-full md:w-3/12 text-sm text-surface-400 mb-2 md:mb-0">
-            <span class="md:hidden mr-2">{{ $t('finance.date') }}:</span>
-            {{ formatDate(deposit.created_at) }}
-          </div>
-
-          <div class="w-full md:w-3/12 text-sm text-surface-400">
-            <span class="md:hidden mr-2">{{ $t('finance.transactionId') }}:</span>
-            {{ deposit.txn_id || 'N/A' }}
-          </div>
-        </div>
-
-        <div v-if="deposits.length === 0" class="text-center text-surface-500 p-8">
-          {{ $t('finance.noDepositsFound') }}
-        </div>
+      <div v-if="deposits.length === 0" class="ds-empty">
+        <div class="ds-empty-icon"><i class="ph ph-arrow-down"></i></div>
+        <div class="ds-empty-title">{{ $t('finance.noDepositsFound') }}</div>
       </div>
     </div>
 
     <!-- Withdrawals Table -->
-    <div v-if="activeTab === 'withdrawals'">
-      <div class="hidden md:flex justify-between text-xs text-surface-400 mb-3 px-2">
-        <span class="w-2/12">{{ $t('finance.amount') }}</span>
-        <span class="w-2/12">{{ $t('finance.toDeduct') }}</span>
-        <span class="w-2/12">{{ $t('finance.paymentMode') }}</span>
-        <span class="w-2/12">{{ $t('common.status') }}</span>
-        <span class="w-2/12">{{ $t('finance.dateTime') }}</span>
-        <span class="w-2/12">{{ $t('finance.transactionId') }}</span>
-      </div>
-
-      <div class="overflow-y-auto max-h-[450px] pr-2 custom-scrollbar">
-        <div
-          v-for="withdrawal in withdrawals"
-          :key="withdrawal.id"
-          class="flex flex-col md:flex-row items-start md:items-center justify-between p-3 rounded-lg hover:bg-surface-800 mb-2 border-b border-surface-700/50"
-        >
-          <div class="w-full md:w-2/12 mb-2 md:mb-0">
-            <span class="text-surface-400 md:hidden mr-2">{{ $t('finance.amount') }}:</span>
-            <span class="font-bold text-lg text-red-400">
+    <div v-if="activeTab === 'withdrawals'" class="ds-table-scroll">
+      <table class="ds-table ds-compact">
+        <thead>
+          <tr>
+            <th class="ds-num">{{ $t('finance.amount') }}</th>
+            <th class="ds-num">{{ $t('finance.toDeduct') }}</th>
+            <th>{{ $t('finance.paymentMode') }}</th>
+            <th>{{ $t('common.status') }}</th>
+            <th>{{ $t('finance.dateTime') }}</th>
+            <th>{{ $t('finance.transactionId') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="withdrawal in withdrawals" :key="withdrawal.id">
+            <td class="ds-num ds-ltr ds-down as-amount">
               ${{ parseFloat(withdrawal.amount).toLocaleString() }}
-            </span>
-          </div>
+            </td>
+            <td class="ds-num ds-ltr">${{ parseFloat(withdrawal.to_deduct).toLocaleString() }}</td>
+            <td>{{ withdrawal.payment_mode }}</td>
+            <td>
+              <span class="ds-pill ds-pill-sm" :class="getStatusClass(withdrawal.status)">{{
+                withdrawal.status
+              }}</span>
+            </td>
+            <td class="ds-t-2">{{ formatDate(withdrawal.created_at) }}</td>
+            <td class="ds-t-2 ds-ltr">{{ withdrawal.txn_id || 'N/A' }}</td>
+          </tr>
+        </tbody>
+      </table>
 
-          <div class="w-full md:w-2/12 mb-2 md:mb-0">
-            <span class="text-surface-400 md:hidden mr-2">{{ $t('finance.toDeduct') }}:</span>
-            <span class="text-surface-300"
-              >${{ parseFloat(withdrawal.to_deduct).toLocaleString() }}</span
-            >
-          </div>
-
-          <div class="w-full md:w-2/12 mb-2 md:mb-0">
-            <span class="text-surface-400 md:hidden mr-2">{{ $t('finance.paymentMode') }}:</span>
-            <span class="text-surface-300">{{ withdrawal.payment_mode }}</span>
-          </div>
-
-          <div class="w-full md:w-2/12 mb-2 md:mb-0">
-            <span class="text-surface-400 md:hidden mr-2">{{ $t('common.status') }}:</span>
-            <span
-              class="text-xs font-medium py-1 px-3 rounded-full inline-block"
-              :class="getStatusClass(withdrawal.status)"
-            >
-              {{ withdrawal.status }}
-            </span>
-          </div>
-
-          <div class="w-full md:w-2/12 text-sm text-surface-400 mb-2 md:mb-0">
-            <span class="md:hidden mr-2">{{ $t('finance.date') }}:</span>
-            {{ formatDate(withdrawal.created_at) }}
-          </div>
-
-          <div class="w-full md:w-2/12 text-sm text-surface-400">
-            <span class="md:hidden mr-2">{{ $t('finance.transactionId') }}:</span>
-            {{ withdrawal.txn_id || 'N/A' }}
-          </div>
-        </div>
-
-        <div v-if="withdrawals.length === 0" class="text-center text-surface-500 p-8">
-          {{ $t('finance.noWithdrawalsFound') }}
-        </div>
+      <div v-if="withdrawals.length === 0" class="ds-empty">
+        <div class="ds-empty-icon"><i class="ph ph-arrow-up"></i></div>
+        <div class="ds-empty-title">{{ $t('finance.noWithdrawalsFound') }}</div>
       </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
+.as-seg {
+  max-width: 420px;
+  margin: 8px 0 12px;
 }
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #4b5563;
-  border-radius: 3px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #6b7280;
+.as-amount {
+  font-weight: 650;
 }
 </style>
