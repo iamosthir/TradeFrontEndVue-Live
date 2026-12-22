@@ -693,7 +693,16 @@
     "orderClosedSuccess": "تم إغلاق الأمر بنجاح",
     "invalidRequest": "طلب غير صالح أو غير قانوني",
     "errorClosingOrder": "حدث خطأ أثناء إغلاق الأمر",
-    "ordersAutoClosed": "تم إغلاق {count} أمر تلقائياً بواسطة وقف الخسارة أو جني الأرباح"
+    "ordersAutoClosed": "تم إغلاق {count} أمر تلقائياً بواسطة وقف الخسارة أو جني الأرباح",
+    "orderFailed": "فشل تنفيذ الأمر",
+    "bid": "سعر البيع",
+    "ask": "سعر الشراء",
+    "live": "مباشر",
+    "leverage": "الرافعة المالية",
+    "placeOrder": "تنفيذ أمر",
+    "slideToBuy": "اسحب للشراء",
+    "slideToSell": "اسحب للبيع",
+    "tradingNotPermittedText": "لا يمكنك فتح صفقات جديدة. يرجى التواصل مع مدير حسابك."
   },
   "orders": {
     "orderHistory": "سجل الأوامر",

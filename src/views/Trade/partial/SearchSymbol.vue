@@ -1,160 +1,77 @@
 <template>
-  <!-- Main component container with dark theme -->
-  <div class="bg-surface-800 text-white rounded-lg p-1 md:p-4 shadow-lg w-full">
+  <div class="ss" :class="{ 'is-compact': compact }">
     <!-- 1. Search Input Section -->
-    <div class="relative mb-4">
-      <!-- Search Icon -->
-      <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-        <svg
-          class="w-5 h-5 text-surface-400"
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke-width="2"
-          stroke="currentColor"
+    <div class="ss-search">
+      <div class="ds-input-wrap">
+        <i class="ph ph-magnifying-glass"></i>
+        <input
+          v-model="searchTerm"
+          type="search"
+          class="ds-input"
+          :placeholder="t('trade.searchSymbol')"
+          :aria-label="t('trade.searchSymbol')"
+          autocomplete="off"
+        />
+        <button
+          v-if="searchTerm"
+          type="button"
+          class="ds-icon-btn ds-sm"
+          :aria-label="t('common.cancel')"
+          @click="searchTerm = ''"
         >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-          />
-        </svg>
+          <i class="ph ph-x"></i>
+        </button>
       </div>
-      <!-- Input Field -->
-      <input
-        type="text"
-        v-model="searchTerm"
-        :placeholder="t('trade.searchSymbol')"
-        class="w-full bg-surface-800 border border-surface-700 text-white rounded-lg py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-      />
     </div>
 
-    <!-- 2. Tabs Section with Swiper -->
-    <div class="border-b border-surface-700 mb-4 overflow-hidden relative group">
-      <!-- Previous Button (Desktop Only) -->
+    <!-- 2. Market tabs (hidden while searching: search covers every market) -->
+    <DsUTabs
+      v-if="!searchTerm && tabs.length"
+      v-model="activeTab"
+      :options="tabOptions"
+      :label="t('trade.symbolMarket')"
+    />
+
+    <!-- 3. Table Header Section -->
+    <div class="ss-head">{{ t('trade.symbolMarket') }}</div>
+
+    <!-- 4. Symbol rows ('filteredList' reacts to the search term and the tab) -->
+    <div class="ss-rows">
       <button
-        class="swiper-button-prev-custom hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 items-center justify-center bg-surface-700/90 hover:bg-surface-600 rounded-full transition-all opacity-0 group-hover:opacity-100"
-      >
-        <i class="pi pi-chevron-left text-white text-xs"></i>
-      </button>
-
-      <!-- Next Button (Desktop Only) -->
-      <button
-        class="swiper-button-next-custom hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 items-center justify-center bg-surface-700/90 hover:bg-surface-600 rounded-full transition-all opacity-0 group-hover:opacity-100"
-      >
-        <i class="pi pi-chevron-right text-white text-xs"></i>
-      </button>
-
-      <Swiper
-        :modules="modules"
-        :slides-per-view="3"
-        :space-between="8"
-        :free-mode="{
-          enabled: true,
-          sticky: false,
-          momentum: true,
-          momentumRatio: 0.5,
-        }"
-        :mousewheel="{
-          enabled: true,
-          forceToAxis: true,
-        }"
-        :navigation="{
-          prevEl: '.swiper-button-prev-custom',
-          nextEl: '.swiper-button-next-custom',
-        }"
-        :grabCursor="true"
-        :slidesOffsetBefore="0"
-        :slidesOffsetAfter="0"
-        :breakpoints="{
-          640: {
-            slidesPerView: 4,
-            spaceBetween: 8,
-          },
-          768: {
-            slidesPerView: 5,
-            spaceBetween: 8,
-          },
-          1024: {
-            slidesPerView: 3,
-            spaceBetween: 8,
-          },
-        }"
-        class="!pb-0 tabs-swiper"
-      >
-        <SwiperSlide v-for="tab in tabs" :key="tab" class="!w-auto">
-          <button
-            @click="activeTab = tab"
-            :class="[
-              'py-2 px-4 text-sm font-medium transition-colors whitespace-nowrap w-full',
-              activeTab === tab
-                ? 'border-b-2 border-primary-500 text-white'
-                : 'text-surface-400 hover:text-surface-200',
-            ]"
-          >
-            {{ translateMarket(tab) }}
-          </button>
-        </SwiperSlide>
-      </Swiper>
-    </div>
-
-    <!-- 3. Table Header Section (Modified) -->
-    <div class="flex justify-between text-xs text-surface-400 mb-3 px-2">
-      <span class="w-full flex items-center cursor-pointer hover:text-white">
-        {{ t('trade.symbolMarket') }}
-        <svg
-          class="w-3 h-3 ml-1"
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke-width="3"
-          stroke="currentColor"
-        >
-          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-        </svg>
-      </span>
-      <!-- Removed Price and 24h headers -->
-    </div>
-
-    <!-- 4. Scrollable Table Body (Modified) -->
-    <div class="overflow-y-auto max-h-96 pr-2 custom-scrollbar">
-      <!-- We loop over the 'filteredList' which is reactive to the search term -->
-      <div
         v-for="symbol in filteredList"
         :key="symbol.id"
-        class="flex items-center p-2 rounded-lg cursor-pointer"
+        type="button"
+        class="ss-row ds-press-row"
+        :class="{ 'is-selected': selectedSymbol?.id === symbol.id }"
+        :aria-pressed="selectedSymbol?.id === symbol.id"
         @click="handleSymbolClick(symbol)"
-        :class="[selectedSymbol?.id === symbol.id ? 'bg-primary-600 text-on-primary' : 'hover:bg-surface-800']"
       >
-        <!-- Symbol Name & Pair -->
-        <div class="w-full flex items-center">
-          <!-- Symbol Icon -->
+        <span class="ds-sym" :class="{ 'ds-sm': compact }">
           <img
             :src="symbol.pair_icon"
-            :alt="getSymbolName(symbol)"
-            class="w-8 h-8 mr-3 rounded-full"
+            alt=""
             @error="
               $event.target.src =
                 'https://placehold.co/32x32/4B5563/FFFFFF?text=' + symbol.base_curr[0]
             "
           />
-          <div>
-            <div class="font-semibold">{{ getSymbolName(symbol) }}</div>
-            <div
-              class="text-xs"
-              :class="[selectedSymbol?.id === symbol.id ? 'text-surface-200' : 'text-surface-400']"
-            >
-              {{ translateMarket(symbol.market) }}
-            </div>
-          </div>
-        </div>
-        <!-- Removed Price, Change, and Sparkline -->
-      </div>
+        </span>
+        <span class="ss-name">
+          <span class="ss-sym">{{ getSymbolName(symbol) }}</span>
+          <span class="ss-sub">{{ translateMarket(symbol.market) }}</span>
+        </span>
+        <i v-if="selectedSymbol?.id === symbol.id" class="ph ph-check ss-check"></i>
+      </button>
 
       <!-- Message if no results found -->
-      <div v-if="filteredList.length === 0" class="text-center text-surface-500 p-4">
-        <template v-if="searchTerm"> {{ t('trade.noResultsFound') }} "{{ searchTerm }}" </template>
-        <template v-else> {{ t('trade.noSymbolsAvailable') }} </template>
+      <div v-if="filteredList.length === 0" class="ds-empty">
+        <div class="ds-empty-icon"><i class="ph ph-magnifying-glass"></i></div>
+        <div class="ds-empty-title">
+          <template v-if="searchTerm">
+            {{ t('trade.noResultsFound') }} “{{ searchTerm }}”
+          </template>
+          <template v-else>{{ t('trade.noSymbolsAvailable') }}</template>
+        </div>
       </div>
     </div>
   </div>
@@ -165,18 +82,16 @@ import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useTradeDashboardStore } from '@/stores/tradeDashboard'
 import { translateMarket } from '@/utils/marketName'
-import { Swiper, SwiperSlide } from 'swiper/vue'
-import { FreeMode, Navigation } from 'swiper/modules'
-import 'swiper/css'
-import 'swiper/css/free-mode'
-import 'swiper/css/navigation'
+import DsUTabs from '@/components/v2/DsUTabs.vue'
+
+// Design v2: `compact` is the narrow list in the website trade screen's side panel.
+defineProps({
+  compact: { type: Boolean, default: false },
+})
 
 // Store
 const dashboardStore = useTradeDashboardStore()
 const { t } = useI18n()
-
-// Swiper modules
-const modules = [FreeMode, Navigation]
 
 // --- STATE ---
 const searchTerm = ref('')
@@ -248,57 +163,99 @@ const handleSymbolClick = (symbol) => {
 const getSymbolName = (symbol) => {
   return `${symbol.base_curr}${symbol.quote_curr || ''}`
 }
+
+// Design v2: tabs for DsUTabs
+const tabOptions = computed(() =>
+  tabs.value.map((tab) => ({ value: tab, label: translateMarket(tab) })),
+)
 </script>
 
 <style scoped>
-/* Custom scrollbar to match the dark theme */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #4b5563; /* surface-600 */
-  border-radius: 3px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #6b7280; /* surface-500 */
-}
-
-/* Hide scrollbar for tabs on mobile while keeping scroll functionality */
-.scrollbar-hide {
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
-}
-.scrollbar-hide::-webkit-scrollbar {
-  display: none; /* Chrome, Safari and Opera */
-}
-
-/* Swiper container styling */
-.tabs-swiper {
-  overflow: hidden !important;
-  width: 100%;
-}
-
-.tabs-swiper :deep(.swiper-wrapper) {
+.ss {
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  min-height: 0;
+}
+.ss-search {
+  padding: 0 var(--gutter) 12px;
+}
+.ss-head {
+  padding: 12px var(--gutter) 4px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.ss-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px var(--gutter);
+  text-align: start;
+  transition: background-color var(--d-fast) ease;
+}
+.ss-row.is-selected {
+  background: var(--accent-softer);
+}
+.ss-name {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ss-sym {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ss-sub {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.ss-check {
+  font-size: 18px;
+  color: var(--accent-text);
 }
 
-.tabs-swiper :deep(.swiper-slide) {
-  height: auto;
+/* Narrow side panel (website trade screen): the list scrolls inside it */
+.ss.is-compact {
+  flex: 1;
 }
-
-/* Navigation button styling */
-.swiper-button-prev-custom,
-.swiper-button-next-custom {
-  transition: all 0.3s ease;
+.is-compact .ss-search {
+  padding-bottom: 10px;
 }
-
-.swiper-button-prev-custom.swiper-button-disabled,
-.swiper-button-next-custom.swiper-button-disabled {
-  opacity: 0 !important;
-  pointer-events: none;
+.is-compact .ss-search .ds-input-wrap {
+  min-height: 42px;
+}
+.is-compact .ss-search .ds-input {
+  height: 40px;
+  font-size: 14px;
+}
+.is-compact :deep(.ds-utabs) {
+  gap: 16px;
+}
+.is-compact :deep(.ds-utab) {
+  font-size: 13.5px;
+  padding-block: 8px 9px;
+}
+.is-compact .ss-rows {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.is-compact .ss-row {
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 8px;
+  min-height: 50px;
+  padding: 6px var(--gutter);
+}
+.is-compact .ss-sym {
+  font-size: 14px;
+}
+.is-compact .ss-sub {
+  font-size: 11.5px;
 }
 </style>

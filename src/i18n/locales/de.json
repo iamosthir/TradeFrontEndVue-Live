@@ -539,7 +539,16 @@
     "updateSuccess": "Aktualisierung erfolgreich",
     "updateFailed": "Aktualisierung fehlgeschlagen",
     "aiPlan": "KI-Plan",
-    "investmentPlan": "Investitionsplan"
+    "investmentPlan": "Investitionsplan",
+    "orderFailed": "Auftrag fehlgeschlagen",
+    "bid": "Geldkurs",
+    "ask": "Briefkurs",
+    "live": "Live",
+    "leverage": "Hebel",
+    "placeOrder": "Auftrag platzieren",
+    "slideToBuy": "Zum Kaufen schieben",
+    "slideToSell": "Zum Verkaufen schieben",
+    "tradingNotPermittedText": "Sie können keine neuen Positionen eröffnen. Bitte wenden Sie sich an Ihren Kundenbetreuer."
   },
   "orders": {
     "orderHistory": "Auftragshistorie",

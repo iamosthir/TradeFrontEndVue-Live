@@ -693,7 +693,16 @@
     "orderClosedSuccess": "Order closed successfully",
     "invalidRequest": "Invalid or illegal request",
     "errorClosingOrder": "An error occurred while closing the order",
-    "ordersAutoClosed": "{count} order(s) automatically closed by Stop Loss or Take Profit"
+    "ordersAutoClosed": "{count} order(s) automatically closed by Stop Loss or Take Profit",
+    "orderFailed": "Order failed",
+    "bid": "Bid",
+    "ask": "Ask",
+    "live": "Live",
+    "leverage": "Leverage",
+    "placeOrder": "Place order",
+    "slideToBuy": "Slide to buy",
+    "slideToSell": "Slide to sell",
+    "tradingNotPermittedText": "You can't open new deals. Please contact your account manager."
   },
   "orders": {
     "orderHistory": "Order History",

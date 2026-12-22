@@ -539,7 +539,16 @@
     "updateSuccess": "Mise à jour réussie",
     "updateFailed": "Échec de la mise à jour",
     "aiPlan": "Plan IA",
-    "investmentPlan": "Plan d'investissement"
+    "investmentPlan": "Plan d'investissement",
+    "orderFailed": "Échec de l’ordre",
+    "bid": "Prix de vente",
+    "ask": "Prix d’achat",
+    "live": "En direct",
+    "leverage": "Effet de levier",
+    "placeOrder": "Passer un ordre",
+    "slideToBuy": "Glisser pour acheter",
+    "slideToSell": "Glisser pour vendre",
+    "tradingNotPermittedText": "Vous ne pouvez pas ouvrir de nouvelles positions. Veuillez contacter votre gestionnaire de compte."
   },
   "orders": {
     "orderHistory": "Historique des ordres",

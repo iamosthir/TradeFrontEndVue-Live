@@ -3,15 +3,21 @@ import { ref, computed, watch } from 'vue'
 import { useToast } from 'primevue/usetoast'
 import { useI18n } from 'vue-i18n'
 import InputNumber from 'primevue/inputnumber'
-import Button from 'primevue/button'
-import Checkbox from 'primevue/checkbox'
-import Message from 'primevue/message'
-import Divider from 'primevue/divider'
-import Dialog from 'primevue/dialog'
 import { useTradeDashboardStore } from '@/stores/tradeDashboard'
 import { useAuthStore } from '@/stores/auth'
 import { refreshAllTradingData } from '@/utils/initiateTradeDashboard'
 import { translateMarket } from '@/utils/marketName'
+import DsSeg from '@/components/v2/DsSeg.vue'
+import DsSwitch from '@/components/v2/DsSwitch.vue'
+import DsSheet from '@/components/v2/DsSheet.vue'
+import DsSlideConfirm from '@/components/v2/DsSlideConfirm.vue'
+
+// Design v2: `side` opens the form on Buy or Sell; `confirmStyle` is 'button'
+// (website) or 'slide' (the app's order sheet).
+const props = defineProps({
+  side: { type: String, default: '' },
+  confirmStyle: { type: String, default: 'button' },
+})
 
 // Stores
 const dashboardStore = useTradeDashboardStore()
@@ -156,13 +162,14 @@ watch(enablePending, (newVal) => {
 })
 
 // Color for Take Profit input (green if > current price, red if < current price)
+// Design v2: same rule, design-system colours.
 const takeProfitColor = computed(() => {
   if (takeProfitRate.value > currentPrice.value) {
-    return 'text-green-400'
+    return 'ds-up'
   } else if (takeProfitRate.value < currentPrice.value) {
-    return 'text-red-400'
+    return 'ds-down'
   }
-  return 'text-surface-300'
+  return 'ds-t-2'
 })
 
 // Ensure stop loss doesn't exceed current price
@@ -172,36 +179,25 @@ watch(stopLossRate, (newVal) => {
   }
 })
 
-// Reactive passthrough config for Take Profit input
+// Reactive passthrough config for Take Profit input (design v2 classes)
 const takeProfitPT = computed(() => ({
-  root: { class: 'w-full' },
-  input: {
-    class: `bg-surface-700 border-surface-600 ${takeProfitColor.value} text-center w-full font-bold`,
-  },
-  incrementButton: {
-    class: 'bg-green-600 hover:bg-green-500 border-surface-600 text-white',
-  },
-  decrementButton: { class: 'bg-red-600 hover:bg-red-500 border-surface-600 text-white' },
+  root: { class: `bsf-num ${takeProfitColor.value}` },
+  incrementButton: { class: 'bsf-num-btn' },
+  decrementButton: { class: 'bsf-num-btn' },
 }))
 
 // Reactive passthrough config for Stop Loss input
 const stopLossPT = computed(() => ({
-  root: { class: 'w-full' },
-  input: { class: 'bg-surface-700 border-surface-600 text-red-400 text-center w-full font-bold' },
-  incrementButton: {
-    class: 'bg-green-600 hover:bg-green-500 border-surface-600 text-white',
-  },
-  decrementButton: { class: 'bg-red-600 hover:bg-red-500 border-surface-600 text-white' },
+  root: { class: 'bsf-num ds-down' },
+  incrementButton: { class: 'bsf-num-btn' },
+  decrementButton: { class: 'bsf-num-btn' },
 }))
 
 // Reactive passthrough config for Pending Order input
 const pendingPT = computed(() => ({
-  root: { class: 'w-full' },
-  input: { class: 'bg-surface-700 border-surface-600 text-yellow-400 text-center w-full font-bold' },
-  incrementButton: {
-    class: 'bg-green-600 hover:bg-green-500 border-surface-600 text-white',
-  },
-  decrementButton: { class: 'bg-red-600 hover:bg-red-500 border-surface-600 text-white' },
+  root: { class: 'bsf-num ds-warn' },
+  incrementButton: { class: 'bsf-num-btn' },
+  decrementButton: { class: 'bsf-num-btn' },
 }))
 
 // Required Margin calculation with leverage
@@ -315,96 +311,80 @@ const confirmOrder = async () => {
     isSubmitting.value = false
   }
 }
+
+// ---------------------------------------------------------------------------
+// Design v2 — presentation only. The /exchange request above is unchanged.
+// ---------------------------------------------------------------------------
+
+// Open on the side the user tapped (app order sheet)
+watch(
+  () => props.side,
+  (side) => {
+    if (side === 'buy' || side === 'sell') orderType.value = side
+  },
+  { immediate: true },
+)
+
+const sideOptions = computed(() => [
+  { value: 'sell', label: t('trade.sell') },
+  { value: 'buy', label: t('trade.buy') },
+])
+
+const freeMargin = computed(() => (parseFloat(dashboardStore.userData.free_margin) || 0).toFixed(2))
+
+// Slide to confirm calls the same confirmOrder, then is ready for the next order
+const slide = ref(null)
+const onSlideConfirm = async () => {
+  await confirmOrder()
+  slide.value?.reset()
+}
 </script>
 
 <template>
-  <div class="text-white w-full">
+  <div class="bsf">
     <!-- Market Status Header -->
-    <div class="text-center mb-6 pb-4 border-b border-surface-700">
-      <h4 class="text-lg font-semibold text-surface-300 mb-1">
-        {{ translateMarket(marketName) }} {{ $t('trade.market') }}
-      </h4>
-      <div class="flex items-center justify-center">
-        <span
-          class="w-2 h-2 rounded-full mr-2"
-          :class="[marketStatusDisplay.bgColor, marketStatusDisplay.isOpen ? 'animate-pulse' : '']"
-        ></span>
-        <p class="text-sm font-medium" :class="marketStatusDisplay.color">
-          {{ marketStatusDisplay.text }}
-        </p>
+    <div class="bsf-head">
+      <div class="bsf-symbol">
+        <span class="bsf-symbol-name ds-ltr">{{ activeSymbol }}</span>
+        <span class="bsf-symbol-sub"
+          >{{ translateMarket(marketName) }} {{ $t('trade.market') }}</span
+        >
       </div>
+      <span class="ds-pill" :class="marketStatusDisplay.isOpen ? 'ds-pill-up' : 'ds-pill-down'">
+        <span v-if="marketStatusDisplay.isOpen" class="ds-live-dot"></span>
+        <i v-else class="ph ph-lock-simple"></i>
+        {{ marketStatusDisplay.text }}
+      </span>
     </div>
 
-    <!-- Symbol Display -->
-    <div class="text-center mb-6">
-      <h3 class="text-2xl font-bold mb-2">{{ activeSymbol }}</h3>
-    </div>
+    <!-- SELL - BUY -->
+    <DsSeg
+      v-model="orderType"
+      variant="side"
+      size="lg"
+      :label="$t('trade.type')"
+      :options="sideOptions"
+    />
 
-    <!-- SELL - BUY Buttons -->
-    <div class="flex space-x-3 mb-6">
-      <!-- Sell Button -->
-      <button
-        @click="orderType = 'sell'"
-        class="flex-1 p-2 md:p-4 rounded-xl cursor-pointer transition-all duration-200 border-2 relative overflow-hidden group"
-        :class="[
-          orderType === 'sell'
-            ? 'bg-red-600 border-red-500 shadow-lg shadow-red-500/50'
-            : 'border-red-600/50 hover:border-red-600 hover:bg-red-900/20',
-        ]"
+    <!-- Price for the chosen side -->
+    <div class="bsf-price">
+      <span class="bsf-price-k">{{ $t('trade.price') }}</span>
+      <span
+        v-if="marketStatusDisplay.isOpen"
+        class="bsf-price-v ds-ltr"
+        :class="orderType === 'buy' ? 'ds-up' : 'ds-down'"
+        >{{ currentPrice }} <small>{{ quoteCurrency }}</small></span
       >
-        <div
-          class="absolute inset-0 bg-gradient-to-br from-red-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
-        ></div>
-        <div class="relative z-10">
-          <span class="block text-xl font-bold mb-1">{{ $t('trade.sell').toUpperCase() }}</span>
-          <span v-if="marketStatusDisplay.isOpen" class="block text-base">
-            {{ sellPrice }} {{ quoteCurrency }}
-          </span>
-          <span
-            v-else
-            class="inline-flex items-center gap-1 rounded-full bg-red-500 text-white px-2 py-0.5 text-[11px] font-semibold ring-1 ring-red-300/40"
-          >
-            <i class="pi pi-lock text-[9px]"></i>{{ $t('trade.marketClosed') }}
-          </span>
-        </div>
-      </button>
-
-      <!-- Buy Button -->
-      <button
-        @click="orderType = 'buy'"
-        class="flex-1 p-2 md:p-4 rounded-xl cursor-pointer transition-all duration-200 border-2 relative overflow-hidden group"
-        :class="[
-          orderType === 'buy'
-            ? 'bg-green-600 border-green-500 shadow-lg shadow-green-500/50'
-            : 'border-green-600/50 hover:border-green-600 hover:bg-green-900/20',
-        ]"
+      <span v-else class="ds-pill ds-pill-down"
+        ><i class="ph ph-lock-simple"></i>{{ $t('trade.marketClosed') }}</span
       >
-        <div
-          class="absolute inset-0 bg-gradient-to-br from-primary-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
-        ></div>
-        <div class="relative z-10">
-          <span class="block text-xl font-bold mb-1">{{ $t('trade.buy').toUpperCase() }}</span>
-          <span v-if="marketStatusDisplay.isOpen" class="block text-base">
-            {{ buyPrice }} {{ quoteCurrency }}
-          </span>
-          <span
-            v-else
-            class="inline-flex items-center gap-1 rounded-full bg-red-500 text-white px-2 py-0.5 text-[11px] font-semibold ring-1 ring-red-300/40"
-          >
-            <i class="pi pi-lock text-[9px]"></i>{{ $t('trade.marketClosed') }}
-          </span>
-        </div>
-      </button>
     </div>
 
     <!-- Amount Input -->
-    <div class="mb-6">
-      <label for="amount" class="flex text-surface-300 text-sm font-medium mb-2 items-center">
-        <i class="pi pi-chart-bar mr-2 text-primary-400"></i>
-        {{ $t('trade.amount') }}
-      </label>
+    <div class="ds-field">
+      <label for="amount" class="ds-field-label">{{ $t('trade.amount') }}</label>
       <InputNumber
-        id="amount"
+        inputId="amount"
         v-model="amount"
         :min="0.1"
         :step="0.1"
@@ -412,209 +392,342 @@ const confirmOrder = async () => {
         :maxFractionDigits="5"
         showButtons
         buttonLayout="horizontal"
-        incrementButtonIcon="pi pi-plus"
-        decrementButtonIcon="pi pi-minus"
-        class="w-full"
+        incrementIcon="ph ph-plus"
+        decrementIcon="ph ph-minus"
         :pt="{
-          root: { class: 'w-full' },
-          input: { class: 'bg-surface-700 border-surface-600 text-white text-lg w-full' },
-          incrementButton: { class: 'bg-surface-600 hover:bg-surface-500 border-surface-600' },
-          decrementButton: { class: 'bg-surface-600 hover:bg-surface-500 border-surface-600' },
+          root: { class: 'bsf-num' },
+          incrementButton: { class: 'bsf-num-btn' },
+          decrementButton: { class: 'bsf-num-btn' },
         }"
       />
-      <p class="text-sm text-surface-400 mt-2 flex items-center">
-        <i class="pi pi-info-circle mr-1"></i>
+      <p class="ds-field-help">
         {{ orderType === 'buy' ? $t('trade.youWillBuy') : $t('trade.youWillSell') }}
-        <span class="font-bold ml-1">{{ units }}</span> {{ $t('trade.units') }}
-        <span class="text-surface-500 ml-2">({{ lots.toFixed(2) }} {{ $t('trade.lots') }})</span>
+        <b class="ds-ltr">{{ units }}</b> {{ $t('trade.units') }}
+        <span class="ds-ltr">({{ lots.toFixed(2) }} {{ $t('trade.lots') }})</span>
       </p>
     </div>
 
-    <Divider class="my-6" />
-
     <!-- Required Margin -->
-    <div class="text-center my-6 p-4 bg-surface-700/30 rounded-xl border border-surface-700">
-      <p class="text-surface-300 text-sm mb-2">{{ $t('trade.requiredMargin') }}</p>
-      <p class="text-3xl font-bold text-yellow-400">{{ requiredMargin }} $</p>
+    <div class="ds-card bsf-sum">
+      <div class="ds-kv">
+        <span class="ds-k">{{ $t('trade.requiredMargin') }}</span>
+        <span class="ds-v ds-ltr">{{ requiredMargin }} $</span>
+      </div>
+      <div class="ds-kv">
+        <span class="ds-k">{{ $t('trade.freeMargin') }}</span>
+        <span class="ds-v ds-ltr">{{ freeMargin }} $</span>
+      </div>
     </div>
 
-    <Divider class="my-6" />
-
-    <!-- Take Profit & Stop Loss -->
-    <div class="space-y-4 mb-6">
-      <!-- Take Profit -->
-      <div>
-        <div class="flex items-center mb-3">
-          <Checkbox v-model="enableTakeProfit" inputId="takeProfit" :binary="true" class="mr-2" />
-          <label
-            for="takeProfit"
-            class="text-surface-300 font-medium cursor-pointer flex items-center"
-          >
-            <i class="pi pi-arrow-up mr-2 text-green-400"></i>
-            {{ $t('trade.takeProfit') }}
+    <!-- Take Profit, Stop Loss, Pending Order -->
+    <div class="ds-group bsf-opts">
+      <div class="ds-row ds-no-icon">
+        <span class="ds-row-main">
+          <label for="takeProfit" class="ds-row-title bsf-opt-title">
+            <i class="ph ph-arrow-up-right ds-up"></i>{{ $t('trade.takeProfit') }}
           </label>
-        </div>
-        <div v-if="enableTakeProfit" class="pl-8">
-          <label class="text-surface-400 text-sm block mb-2">{{ $t('trade.atRate') }}</label>
-          <InputNumber
-            v-model="takeProfitRate"
-            :min="0"
-            :step="0.01"
-            :minFractionDigits="2"
-            :maxFractionDigits="2"
-            showButtons
-            buttonLayout="horizontal"
-            incrementButtonIcon="pi pi-plus"
-            decrementButtonIcon="pi pi-minus"
-            class="w-full"
-            :pt="takeProfitPT"
-          />
+        </span>
+        <DsSwitch id="takeProfit" v-model="enableTakeProfit" />
+      </div>
+      <div class="ds-reveal" :class="{ 'is-open': enableTakeProfit }">
+        <div>
+          <div class="bsf-opt-body">
+            <span class="ds-field-label">{{ $t('trade.atRate') }}</span>
+            <InputNumber
+              v-if="enableTakeProfit"
+              v-model="takeProfitRate"
+              :min="0"
+              :step="0.01"
+              :minFractionDigits="2"
+              :maxFractionDigits="2"
+              showButtons
+              buttonLayout="horizontal"
+              incrementIcon="ph ph-plus"
+              decrementIcon="ph ph-minus"
+              :aria-label="$t('trade.takeProfit')"
+              :pt="takeProfitPT"
+            />
+          </div>
         </div>
       </div>
 
-      <!-- Stop Loss -->
-      <div>
-        <div class="flex items-center mb-3">
-          <Checkbox v-model="enableStopLoss" inputId="stopLoss" :binary="true" class="mr-2" />
-          <label for="stopLoss" class="text-surface-300 font-medium cursor-pointer flex items-center">
-            <i class="pi pi-arrow-down mr-2 text-red-400"></i>
-            {{ $t('trade.stopLoss') }}
+      <div class="ds-row ds-no-icon">
+        <span class="ds-row-main">
+          <label for="stopLoss" class="ds-row-title bsf-opt-title">
+            <i class="ph ph-arrow-down-right ds-down"></i>{{ $t('trade.stopLoss') }}
           </label>
-        </div>
-        <div v-if="enableStopLoss" class="pl-8">
-          <label class="text-surface-400 text-sm block mb-2">{{ $t('trade.atRate') }}</label>
-          <InputNumber
-            v-model="stopLossRate"
-            :min="0"
-            :max="currentPrice"
-            :step="0.01"
-            :minFractionDigits="2"
-            :maxFractionDigits="2"
-            showButtons
-            buttonLayout="horizontal"
-            incrementButtonIcon="pi pi-plus"
-            decrementButtonIcon="pi pi-minus"
-            class="w-full"
-            :pt="stopLossPT"
-          />
+        </span>
+        <DsSwitch id="stopLoss" v-model="enableStopLoss" />
+      </div>
+      <div class="ds-reveal" :class="{ 'is-open': enableStopLoss }">
+        <div>
+          <div class="bsf-opt-body">
+            <span class="ds-field-label">{{ $t('trade.atRate') }}</span>
+            <InputNumber
+              v-if="enableStopLoss"
+              v-model="stopLossRate"
+              :min="0"
+              :max="currentPrice"
+              :step="0.01"
+              :minFractionDigits="2"
+              :maxFractionDigits="2"
+              showButtons
+              buttonLayout="horizontal"
+              incrementIcon="ph ph-plus"
+              decrementIcon="ph ph-minus"
+              :aria-label="$t('trade.stopLoss')"
+              :pt="stopLossPT"
+            />
+          </div>
         </div>
       </div>
 
-      <!-- Pending Order -->
-      <div>
-        <div class="flex items-center mb-3">
-          <Checkbox v-model="enablePending" inputId="pending" :binary="true" class="mr-2" />
-          <label for="pending" class="text-surface-300 font-medium cursor-pointer flex items-center">
-            <i class="pi pi-clock mr-2 text-primary-400"></i>
-            {{ $t('trade.pendingOrder') }}
+      <div class="ds-row ds-no-icon">
+        <span class="ds-row-main">
+          <label for="pending" class="ds-row-title bsf-opt-title">
+            <i class="ph ph-clock ds-accent-t"></i>{{ $t('trade.pendingOrder') }}
           </label>
-        </div>
-        <div v-if="enablePending" class="pl-8">
-          <label class="text-surface-400 text-sm block mb-2">{{ $t('trade.atRate') }}</label>
-          <InputNumber
-            v-model="pendingRate"
-            :min="0"
-            :step="0.01"
-            :minFractionDigits="2"
-            :maxFractionDigits="2"
-            showButtons
-            buttonLayout="horizontal"
-            incrementButtonIcon="pi pi-plus"
-            decrementButtonIcon="pi pi-minus"
-            class="w-full"
-            :pt="pendingPT"
-          />
+        </span>
+        <DsSwitch id="pending" v-model="enablePending" />
+      </div>
+      <div class="ds-reveal" :class="{ 'is-open': enablePending }">
+        <div>
+          <div class="bsf-opt-body">
+            <span class="ds-field-label">{{ $t('trade.atRate') }}</span>
+            <InputNumber
+              v-if="enablePending"
+              v-model="pendingRate"
+              :min="0"
+              :step="0.01"
+              :minFractionDigits="2"
+              :maxFractionDigits="2"
+              showButtons
+              buttonLayout="horizontal"
+              incrementIcon="ph ph-plus"
+              decrementIcon="ph ph-minus"
+              :aria-label="$t('trade.pendingOrder')"
+              :pt="pendingPT"
+            />
+          </div>
         </div>
       </div>
     </div>
 
     <!-- Account Suspended Warning -->
-    <Message v-if="accountSuspended" severity="error" class="mb-6" :closable="false">
-      <div class="text-sm">
-        <p class="font-bold mb-1">{{ $t('trade.accountSuspended') }}</p>
-        <p>
-          {{ $t('trade.accountSuspendedLowBalance') }}
-        </p>
+    <div v-if="accountSuspended" class="ds-banner ds-danger" role="alert">
+      <i class="ph-fill ph-warning-octagon"></i>
+      <div>
+        <div class="ds-banner-title">{{ $t('trade.accountSuspended') }}</div>
+        <div class="ds-banner-text">{{ $t('trade.accountSuspendedLowBalance') }}</div>
       </div>
-    </Message>
+    </div>
 
-    <!-- Confirm Order Button -->
-    <Button
-      @click="confirmOrder"
+    <!-- Confirm Order -->
+    <DsSlideConfirm
+      v-if="confirmStyle === 'slide'"
+      ref="slide"
+      :label="orderType === 'buy' ? $t('trade.slideToBuy') : $t('trade.slideToSell')"
+      :tone="orderType"
+      :busy="isSubmitting"
+      :disabled="accountSuspended"
+      @confirm="onSlideConfirm"
+    />
+    <button
+      v-else
+      type="button"
+      class="ds-btn ds-btn-lg ds-btn-block"
+      :class="[orderType === 'buy' ? 'ds-btn-buy' : 'ds-btn-sell', { 'is-loading': isSubmitting }]"
       :disabled="accountSuspended || isSubmitting"
-      :loading="isSubmitting"
-      class="w-full font-bold py-4 text-xl transition-all duration-200 shadow-lg"
-      :class="[
-        accountSuspended || isSubmitting
-          ? 'opacity-50 cursor-not-allowed'
-          : orderType === 'buy'
-            ? 'bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 shadow-primary-500/50'
-            : 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 shadow-red-500/50',
-      ]"
+      :aria-busy="isSubmitting"
+      @click="confirmOrder"
     >
-      <i
-        v-if="!isSubmitting"
-        :class="['pi mr-2', orderType === 'buy' ? 'pi-arrow-up' : 'pi-arrow-down']"
-      ></i>
-      {{ orderType === 'buy' ? $t('trade.confirmBuyOrder') : $t('trade.confirmSellOrder') }}
-    </Button>
+      <i :class="['ph', orderType === 'buy' ? 'ph-arrow-up' : 'ph-arrow-down']"></i>
+      <span class="ds-btn-label">{{
+        orderType === 'buy' ? $t('trade.confirmBuyOrder') : $t('trade.confirmSellOrder')
+      }}</span>
+    </button>
 
     <!-- Trade Permission Dialog -->
-    <Dialog
-      v-model:visible="showPermissionDialog"
-      modal
-      :closable="true"
-      :draggable="false"
-      class="w-[90vw] max-w-md"
-    >
-      <template #header>
-        <div class="flex items-center">
-          <i class="pi pi-exclamation-triangle text-yellow-500 text-2xl mr-3"></i>
-          <span class="font-bold text-lg">{{ $t('trade.tradingNotPermitted') }}</span>
-        </div>
-      </template>
-
-      <div class="py-4">
-        <p class="text-surface-700 dark:text-surface-300 mb-4">
-          You can't open new deals. Please contact your account manager.
-        </p>
+    <DsSheet v-model:open="showPermissionDialog" :title="$t('trade.tradingNotPermitted')">
+      <div class="bsf-perm">
+        <span class="bsf-perm-icon"><i class="ph-fill ph-warning"></i></span>
+        <p>{{ $t('trade.tradingNotPermittedText') }}</p>
       </div>
-
-      <template #footer>
-        <Button
-          :label="$t('common.close')"
+      <template #foot>
+        <button
+          type="button"
+          class="ds-btn ds-btn-primary ds-btn-block"
           @click="showPermissionDialog = false"
-          class="bg-primary-600 hover:bg-primary-700 text-on-primary px-6"
-        />
+        >
+          {{ $t('common.close') }}
+        </button>
       </template>
-    </Dialog>
+    </DsSheet>
   </div>
 </template>
 
 <style scoped>
-:deep(.p-inputnumber) {
+.bsf {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.bsf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.bsf-symbol {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.bsf-symbol-name {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.bsf-symbol-sub {
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+.bsf-price {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 4px;
+}
+.bsf-price-k {
+  font-size: 13px;
+  color: var(--text-3);
+}
+.bsf-price-v {
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.bsf-price-v small {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--text-3);
+}
+.bsf-sum {
+  padding: 4px 16px;
+  box-shadow: none;
+  background: var(--fill);
+  border-color: transparent;
+}
+.bsf-opts {
+  margin-inline: 0;
+  box-shadow: none;
+}
+.bsf-opt-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.bsf-opt-title i {
+  font-size: 17px;
+}
+.bsf-opt-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 16px 16px;
+}
+
+/* PrimeVue InputNumber as a pill stepper */
+:deep(.bsf-num.p-inputnumber) {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 6px;
   width: 100%;
+  height: 52px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+}
+:deep(.bsf-num .p-inputnumber-decrement-button) {
+  order: -1;
+}
+:deep(.bsf-num-btn.p-inputnumber-button) {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--bg-raised);
+  color: var(--text);
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+  transition: transform var(--d-press) var(--ease-out);
+}
+:deep(.bsf-num-btn.p-inputnumber-button:active) {
+  transform: scale(0.88);
+}
+:deep(.bsf-num .p-inputnumber-input) {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  direction: ltr;
+  color: var(--text);
+}
+:deep(.bsf-num.ds-up .p-inputnumber-input) {
+  color: var(--up);
+}
+:deep(.bsf-num.ds-down .p-inputnumber-input) {
+  color: var(--down);
+}
+:deep(.bsf-num.ds-warn .p-inputnumber-input) {
+  color: var(--warn);
+}
+:deep(.bsf-num .p-inputnumber-input:focus) {
+  outline: none;
+}
+:deep(.bsf-num.p-inputnumber:focus-within) {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.bsf-opts :deep(.bsf-num.p-inputnumber) {
+  background: var(--bg);
+}
+.bsf-opts :deep(.bsf-num-btn.p-inputnumber-button) {
+  background: var(--fill);
+}
+/* Dark themes: stepper buttons one step lighter than the track */
+:global(html.dark .bsf .bsf-num-btn.p-inputnumber-button) {
+  background: var(--fill-strong);
 }
 
-:deep(.p-inputnumber-input) {
-  background-color: transparent !important;
+.bsf-perm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 4px 4px;
+  text-align: center;
+  color: var(--text-2);
 }
-
-:deep(.p-checkbox .p-checkbox-box) {
-  background-color: #374151;
-  border-color: #4b5563;
-}
-
-:deep(.p-checkbox .p-checkbox-box.p-highlight) {
-  background-color: #2563eb;
-  border-color: #2563eb;
-}
-
-:deep(.p-divider) {
-  border-color: #374151;
-}
-
-:deep(.p-message) {
-  background-color: rgba(31, 41, 55, 0.95);
+.bsf-perm-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 30px;
 }
 </style>

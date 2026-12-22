@@ -1,7 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
-import Message from 'primevue/message'
-import Dialog from 'primevue/dialog'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import TradingViewChart from './partial/TradingViewChart.vue'
 import SearchSymbol from './partial/SearchSymbol.vue'
@@ -11,6 +9,10 @@ import TradeDashboardSkeleton from './partial/TradeDashboardSkeleton.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useTradeDashboardStore } from '@/stores/tradeDashboard'
 import { useActiveOrdersLive } from '@/composables/useActiveOrdersLive'
+import { translateMarket } from '@/utils/marketName'
+import LivePriceCell from '@/components/common/LivePriceCell.vue'
+import DsSheet from '@/components/v2/DsSheet.vue'
+import { useIsDesktop } from '@/composables/useBreakpoint'
 
 // Stores
 const authStore = useAuthStore()
@@ -136,378 +138,698 @@ const signedMoney = (value) => {
   if (num < 0) return `-$${f}`
   return `$${f}`
 }
+// Design v2: the same rule, returning the design-system up/down colours.
 const plClass = computed(() => {
-  if (hideBalances.value) return 'text-surface-200'
-  if (totalActivePL.value > 0) return 'text-green-400'
-  if (totalActivePL.value < 0) return 'text-red-400'
-  return 'text-surface-200'
+  if (hideBalances.value) return ''
+  if (totalActivePL.value > 0) return 'ds-up'
+  if (totalActivePL.value < 0) return 'ds-down'
+  return ''
 })
+
+// ---------------------------------------------------------------------------
+// Design v2 — presentation only. Data, stats and live P/L above are unchanged;
+// this block shapes them for the app (sheets) and website (terminal) layouts.
+// ---------------------------------------------------------------------------
+const isDesktop = useIsDesktop()
+
+// The selected symbol, as shown in the symbol picker and the price bar
+const selectedSymbol = computed(() => dashboardStore.selectedSymbol)
+const symbolLabel = computed(() => {
+  const s = selectedSymbol.value
+  if (!s) return '—'
+  return `${s.base_curr || ''}${s.quote_curr ? '/' + s.quote_curr : ''}`
+})
+const marketLabel = computed(() =>
+  selectedSymbol.value
+    ? `${translateMarket(selectedSymbol.value.market)} ${t('trade.market')}`
+    : '',
+)
+const symbolIconFailed = ref(false)
+watch(
+  () => selectedSymbol.value?.id,
+  () => {
+    symbolIconFailed.value = false
+  },
+)
+
+// Live bid/ask for the selected symbol (same store the order form reads)
+const quote = computed(() => {
+  const s = selectedSymbol.value
+  if (!s) return null
+  return dashboardStore.livePrice?.[`${s.base_curr || ''}${s.quote_curr || ''}`] || null
+})
+const bid = computed(() => parseFloat(quote.value?.bp) || 0)
+const ask = computed(() => parseFloat(quote.value?.ap) || 0)
+const midPrice = computed(() => (bid.value && ask.value ? (bid.value + ask.value) / 2 : null))
+const priceDecimals = (n) => {
+  const a = Math.abs(n)
+  if (a >= 1000) return 2
+  if (a >= 100) return 3
+  if (a >= 1) return 4
+  return 5
+}
+const fmtPrice = (n) => (n ? n.toFixed(priceDecimals(n)) : '—')
+const spread = computed(() =>
+  bid.value && ask.value ? (ask.value - bid.value).toFixed(priceDecimals(ask.value)) : '—',
+)
+const leverage = computed(() => authStore.user?.leverage_amount || null)
+
+// Open / closed for the selected symbol's market (same mapping as the order form)
+const marketOpen = computed(() => {
+  const m = (selectedSymbol.value?.market || '').toLowerCase()
+  let key = null
+  if (m.includes('crypto')) key = 'crypto'
+  else if (m.includes('forex')) key = 'forex'
+  else if (m.includes('cfd')) key = 'cfd'
+  else if (m.includes('stock') || m.includes('comm') || m.includes('indices')) key = 'equity'
+  if (!key || !dashboardStore.marketStatus) return false
+  return dashboardStore.marketStatus[key] === 'open'
+})
+
+// Sheets: symbol search, order ticket (the old trading dialog), stats
+const symbolSheetOpen = ref(false)
+const ticketSide = ref('buy')
+const openTicket = (side) => {
+  ticketSide.value = side
+  showTradingDialog.value = true
+}
+// Picking a symbol closes the symbol sheet
+watch(
+  () => selectedSymbol.value?.id,
+  () => {
+    symbolSheetOpen.value = false
+  },
+)
+
+// Stat card colours (statsCards keeps its own rule)
+const toneOf = (priceColor) =>
+  priceColor === 'text-green-400' ? 'ds-up' : priceColor === 'text-red-400' ? 'ds-down' : ''
+
+const kycTitle = computed(() =>
+  isUnderReview.value ? t('trade.accountUnderReview') : t('trade.accountVerificationRequired'),
+)
+const kycLink = computed(() =>
+  isUnderReview.value ? t('trade.checkStatusHere') : t('trade.clickToVerify'),
+)
 </script>
 
 <template>
   <!-- Show skeleton while loading -->
   <TradeDashboardSkeleton v-if="isLoading" />
 
-  <!-- Show actual content when loaded -->
-  <div
-    v-else
-    class="min-h-screen bg-gradient-to-br from-surface-900 via-surface-800 to-surface-900 p-4 md:p-6 overflow-x-hidden"
-  >
-    <div class="max-w-[1800px] mx-auto w-full">
-      <!-- Verification Alert -->
-      <Message
-        v-if="showKycAlert"
-        :severity="isUnderReview ? 'info' : 'warn'"
-        :class="['mb-6 border-l-4', isUnderReview ? 'border-primary-500' : 'border-yellow-500']"
-        :closable="false"
+  <!-- ======================== App layout ======================== -->
+  <div v-else-if="!isDesktop" class="lt">
+    <Teleport defer to="#ds-topbar-actions">
+      <button
+        type="button"
+        class="ds-icon-btn"
+        :aria-label="t('wallet.toggleBalances')"
+        :aria-pressed="hideBalances"
+        @click="toggleBalances"
       >
-        <div class="flex items-center">
-          <i
-            :class="[
-              'text-2xl mr-3',
-              isUnderReview ? 'pi pi-info-circle' : 'pi pi-exclamation-triangle',
-            ]"
-          ></i>
-          <div>
-            <p class="font-semibold text-lg">
-              {{
-                isUnderReview
-                  ? $t('trade.accountUnderReview')
-                  : $t('trade.accountVerificationRequired')
-              }}
-            </p>
-            <p class="text-sm mt-1">
-              <template v-if="isUnderReview">
-                {{ $t('trade.applicationUnderway') }}
-                <router-link
-                  to="/user/kyc"
-                  :class="[
-                    'font-semibold underline ml-1',
-                    isUnderReview ? 'hover:text-primary-300' : 'hover:text-yellow-300',
-                  ]"
-                >
-                  {{ $t('trade.checkStatusHere') }}
-                </router-link>
-              </template>
-              <template v-else>
-                {{ $t('trade.accountNotVerified') }}
-                <router-link
-                  to="/user/kyc"
-                  class="font-semibold underline hover:text-yellow-300 ml-1"
-                >
-                  {{ $t('trade.clickToVerify') }}
-                </router-link>
-              </template>
-            </p>
+        <i :class="['ph', hideBalances ? 'ph-eye-slash' : 'ph-eye']"></i>
+      </button>
+      <button
+        type="button"
+        class="ds-icon-btn"
+        :aria-label="t('trade.searchSymbol')"
+        @click="symbolSheetOpen = true"
+      >
+        <i class="ph ph-magnifying-glass"></i>
+      </button>
+    </Teleport>
+
+    <!-- Verification Alert -->
+    <div v-if="showKycAlert" class="ds-pad lt-kyc">
+      <div class="ds-banner lt-banner" :class="{ 'ds-info': isUnderReview }" role="status">
+        <i :class="['ph-fill', isUnderReview ? 'ph-clock' : 'ph-warning']"></i>
+        <div>
+          <div class="ds-banner-title">{{ kycTitle }}</div>
+          <div class="ds-banner-text">
+            {{ isUnderReview ? t('trade.applicationUnderway') : t('trade.accountNotVerified') }}
           </div>
-        </div>
-      </Message>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full">
-        <!-- Main Trading Area (Left Side) -->
-        <div class="lg:col-span-9 space-y-6 min-w-0">
-          <!-- Mobile Only Actions -->
-          <div class="lg:hidden space-y-3">
-            <!-- Balance summary (mirrors the home page balance section) -->
-            <div
-              class="rounded-2xl p-4 bg-gradient-to-br from-primary-900/50 via-surface-800 to-surface-800 border border-surface-700/60"
-            >
-              <div class="flex items-center justify-between">
-                <span class="text-xs text-surface-400">{{ $t('trade.balance') }}</span>
-                <button
-                  type="button"
-                  class="text-surface-400 hover:text-white transition-colors"
-                  :aria-label="$t('wallet.toggleBalances')"
-                  @click="toggleBalances"
-                >
-                  <i class="pi text-xs" :class="hideBalances ? 'pi-eye-slash' : 'pi-eye'"></i>
-                </button>
-              </div>
-              <div class="text-2xl font-bold tracking-tight mt-1">
-                <span dir="ltr">{{ formatMoney(balance) }}</span>
-              </div>
-              <div class="grid grid-cols-3 gap-2 mt-3">
-                <div>
-                  <div class="text-[10px] text-surface-500 mb-0.5">
-                    {{ $t('trade.profitLoss') }}
-                  </div>
-                  <div class="text-sm font-semibold" :class="plClass">
-                    <span dir="ltr">{{ signedMoney(totalActivePL) }}</span>
-                  </div>
-                </div>
-                <div>
-                  <div class="text-[10px] text-surface-500 mb-0.5">
-                    {{ $t('trade.freeMargin') }}
-                  </div>
-                  <div class="text-sm font-semibold text-surface-100">
-                    <span dir="ltr">{{ formatMoney(freeMargin) }}</span>
-                  </div>
-                </div>
-                <div>
-                  <div class="text-[10px] text-surface-500 mb-0.5">
-                    {{ $t('trade.usedMargin') }}
-                  </div>
-                  <div class="text-sm font-semibold text-surface-100">
-                    <span dir="ltr">{{ formatMoney(usedMargin) }}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Search Symbol: primary trading action -->
-            <button
-              @click="showTradingDialog = true"
-              class="w-full bg-gradient-to-r from-primary-600 to-primary-500 hover:from-primary-700 hover:to-primary-600 text-on-primary font-semibold py-3.5 px-6 rounded-xl shadow-lg transition-all duration-300 flex items-center justify-center gap-2 hover:shadow-primary-500/50"
-            >
-              <i class="pi pi-search text-lg"></i>
-              <span>{{ $t('trade.searchSymbol') || 'Search Symbol...' }}</span>
-            </button>
-
-            <!-- Secondary quick actions -->
-            <div class="grid grid-cols-3 gap-3">
-              <button
-                @click="showStatsDialog = true"
-                class="flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl bg-surface-800/70 border border-surface-700 hover:bg-surface-700/70 hover:border-surface-600 transition-colors"
-              >
-                <i class="pi pi-chart-bar text-lg text-primary-400"></i>
-                <span class="text-xs font-medium text-surface-200">{{ $t('trade.stats') }}</span>
-              </button>
-              <router-link
-                :to="{ name: 'ai-technology' }"
-                class="flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl bg-surface-800/70 border border-surface-700 hover:bg-surface-700/70 hover:border-surface-600 transition-colors"
-              >
-                <i class="pi pi-microchip-ai text-lg text-purple-400"></i>
-                <span class="text-xs font-medium text-surface-200 text-center leading-tight">
-                  {{ $t('trade.aiPlan') }}
-                </span>
-              </router-link>
-              <router-link
-                :to="{ name: 'packages' }"
-                class="flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl bg-surface-800/70 border border-surface-700 hover:bg-surface-700/70 hover:border-surface-600 transition-colors"
-              >
-                <i class="pi pi-briefcase text-lg text-yellow-400"></i>
-                <span class="text-xs font-medium text-surface-200 text-center leading-tight">
-                  {{ $t('trade.investmentPlan') }}
-                </span>
-              </router-link>
-            </div>
-          </div>
-
-          <!-- Account Statistics Cards (Hidden on Mobile) -->
-          <div class="hidden lg:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div
-              v-for="(stat, index) in statsCards"
-              :key="stat.name"
-              class="group relative bg-surface-800/50 backdrop-blur-lg border border-surface-700 rounded-2xl p-5 hover:border-surface-600 transition-all duration-300 hover:scale-105 overflow-hidden"
-              :style="{ animationDelay: `${index * 50}ms` }"
-            >
-              <!-- Gradient Background on Hover -->
-              <div
-                class="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-300 bg-gradient-to-br"
-                :class="stat.gradient"
-              ></div>
-
-              <!-- Content -->
-              <div class="relative z-10">
-                <div class="flex items-center justify-between mb-3">
-                  <span class="text-surface-400 text-sm font-medium">{{ stat.name }}</span>
-                  <div
-                    class="w-10 h-10 rounded-lg bg-gradient-to-br flex items-center justify-center transform group-hover:rotate-12 transition-transform"
-                    :class="stat.gradient"
-                  >
-                    <i :class="[stat.icon, 'text-white text-lg']"></i>
-                  </div>
-                </div>
-
-                <div class="space-y-2">
-                  <div class="text-2xl font-bold" :class="stat.priceColor || 'text-white'">
-                    {{ stat.price }}
-                  </div>
-                </div>
-
-                <!-- Mini Sparkline SVG -->
-                <svg
-                  class="absolute bottom-3 right-3 w-20 h-8 text-surface-600 group-hover:text-surface-500 transition-colors opacity-30"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 100 40"
-                  stroke-width="2"
-                >
-                  <path
-                    d="M 0 30 L 10 25 L 20 30 L 30 20 L 40 15 L 50 25 L 60 20 L 70 10 L 80 15 L 90 25 L 100 20"
-                  ></path>
-                </svg>
-              </div>
-            </div>
-          </div>
-
-          <!-- Trading Chart -->
-          <div
-            class="bg-surface-800/50 backdrop-blur-lg border border-surface-700 rounded-2xl p-1 md:p-6 shadow-xl"
-          >
-            <div class="flex items-center justify-between mb-4">
-              <h2 class="text-xl font-bold text-white flex items-center">
-                <i class="pi pi-chart-line mr-2 text-primary-400"></i>
-                {{ $t('trade.liveTradingChart') }}
-              </h2>
-            </div>
-            <div class="bg-surface-800 rounded-xl overflow-hidden">
-              <TradingViewChart />
-            </div>
-          </div>
-
-          <!-- Order History (hidden on phones — the bottom-nav Orders page covers it there) -->
-          <div
-            class="hidden md:block bg-surface-800/50 backdrop-blur-lg border border-surface-700 rounded-2xl p-1 md:p-6 shadow-xl"
-          >
-            <OrderHistory />
-          </div>
-        </div>
-
-        <!-- Right Sidebar (Trading Panel) - Hidden on Mobile -->
-        <div class="hidden lg:block lg:col-span-3 space-y-6 min-w-0">
-          <!-- Search Symbol -->
-          <div
-            class="bg-surface-800/50 backdrop-blur-lg border border-surface-700 rounded-2xl p-1 md:p-6 shadow-xl"
-          >
-            <SearchSymbol />
-          </div>
-
-          <!-- Buy/Sell Form -->
-          <div
-            class="bg-surface-800/50 backdrop-blur-lg border border-surface-700 rounded-2xl p-1 md:p-6 shadow-xl sticky top-6"
-          >
-            <BuySellForm />
-          </div>
+          <RouterLink to="/user/kyc" class="ds-link-btn"
+            >{{ kycLink }}<i class="ph ph-caret-right ds-flip-rtl"></i
+          ></RouterLink>
         </div>
       </div>
     </div>
 
-    <!-- Mobile Stats Dialog -->
-    <Dialog
-      v-model:visible="showStatsDialog"
-      modal
-      :closable="true"
-      :showHeader="true"
-      :dismissableMask="true"
-      class="w-full h-full m-0"
-      :contentStyle="{
-        padding: '0',
-        height: '100%',
-        background:
-          'linear-gradient(to bottom right, rgb(17, 24, 39), rgb(31, 41, 55), rgb(17, 24, 39))',
-      }"
-      :style="{
-        width: '100vw',
-        height: '100vh',
-        maxHeight: '100vh',
-        margin: 0,
-      }"
-    >
-      <template #header>
-        <div class="flex items-center gap-2">
-          <i class="pi pi-chart-bar text-primary-400 text-xl"></i>
-          <span class="text-xl font-bold text-white">{{
-            $t('trade.accountStats') || 'Account Statistics'
+    <!-- Symbol and market status -->
+    <div class="ds-pad lt-head">
+      <button type="button" class="lt-picker ds-press" @click="symbolSheetOpen = true">
+        <span class="ds-sym">
+          <img
+            v-if="selectedSymbol?.pair_icon && !symbolIconFailed"
+            :src="selectedSymbol.pair_icon"
+            alt=""
+            @error="symbolIconFailed = true"
+          />
+          <span v-else class="ds-mono-mark">{{
+            (selectedSymbol?.base_curr || '?').slice(0, 3)
           }}</span>
+        </span>
+        <span class="lt-picker-text">
+          <span class="lt-picker-name ds-ltr"
+            >{{ symbolLabel }}<i class="ph ph-caret-down"></i
+          ></span>
+          <span class="lt-picker-sub">{{ marketLabel }}</span>
+        </span>
+      </button>
+      <span class="ds-pill" :class="marketOpen ? 'ds-pill-up' : 'ds-pill-down'">
+        <span v-if="marketOpen" class="ds-live-dot"></span>
+        <i v-else class="ph ph-lock-simple"></i>
+        {{ marketOpen ? t('trade.live') : t('trade.marketClosed') }}
+      </span>
+    </div>
+
+    <!-- Price -->
+    <div class="ds-pad lt-price">
+      <div class="lt-mid"><LivePriceCell :value="midPrice" /></div>
+      <div class="lt-quotes">
+        <span
+          >{{ t('trade.bid') }} <b class="ds-ltr">{{ fmtPrice(bid) }}</b></span
+        >
+        <span
+          >{{ t('trade.ask') }} <b class="ds-ltr">{{ fmtPrice(ask) }}</b></span
+        >
+        <span
+          >{{ t('home.spread') }} <b class="ds-ltr">{{ spread }}</b></span
+        >
+      </div>
+    </div>
+
+    <!-- Trading Chart -->
+    <section class="lt-chart" :aria-label="t('trade.liveTradingChart')">
+      <TradingViewChart />
+    </section>
+
+    <!-- Account -->
+    <section class="ds-section">
+      <div class="ds-section-head">
+        <h2 class="ds-section-title">{{ t('trade.accountStats') }}</h2>
+        <button type="button" class="ds-link-btn" @click="showStatsDialog = true">
+          {{ t('trade.stats') }}<i class="ph ph-caret-right ds-flip-rtl"></i>
+        </button>
+      </div>
+      <div class="ds-rail">
+        <div class="ds-stat">
+          <div class="ds-stat-k">{{ t('trade.balance') }}</div>
+          <div class="ds-stat-v ds-ltr">{{ formatMoney(balance) }}</div>
         </div>
-      </template>
+        <div class="ds-stat">
+          <div class="ds-stat-k">{{ t('trade.profitLoss') }}</div>
+          <div class="ds-stat-v ds-ltr" :class="plClass">{{ signedMoney(totalActivePL) }}</div>
+        </div>
+        <div class="ds-stat">
+          <div class="ds-stat-k">{{ t('trade.freeMargin') }}</div>
+          <div class="ds-stat-v ds-ltr">{{ formatMoney(freeMargin) }}</div>
+        </div>
+        <div class="ds-stat">
+          <div class="ds-stat-k">{{ t('trade.usedMargin') }}</div>
+          <div class="ds-stat-v ds-ltr">{{ formatMoney(usedMargin) }}</div>
+        </div>
+      </div>
+    </section>
 
-      <div class="h-full overflow-y-auto p-4 pb-6">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div
-            v-for="(stat, index) in statsCards"
-            :key="stat.name"
-            class="group relative bg-surface-800/50 backdrop-blur-lg border border-surface-700 rounded-2xl p-5 hover:border-surface-600 transition-all duration-300 hover:scale-105 overflow-hidden"
-            :style="{ animationDelay: `${index * 50}ms` }"
-          >
-            <!-- Gradient Background on Hover -->
-            <div
-              class="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-300 bg-gradient-to-br"
-              :class="stat.gradient"
-            ></div>
+    <!-- Plans -->
+    <div class="ds-pad lt-links">
+      <RouterLink :to="{ name: 'ai-technology' }" class="lt-link ds-card ds-press">
+        <span class="lt-link-icon"><i class="ph ph-cpu"></i></span>
+        <span class="lt-link-label">{{ t('trade.aiPlan') }}</span>
+        <i class="ph ph-caret-right ds-row-chev ds-flip-rtl"></i>
+      </RouterLink>
+      <RouterLink :to="{ name: 'packages' }" class="lt-link ds-card ds-press">
+        <span class="lt-link-icon"><i class="ph ph-briefcase"></i></span>
+        <span class="lt-link-label">{{ t('trade.investmentPlan') }}</span>
+        <i class="ph ph-caret-right ds-row-chev ds-flip-rtl"></i>
+      </RouterLink>
+    </div>
 
-            <!-- Content -->
-            <div class="relative z-10">
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-surface-400 text-sm font-medium">{{ stat.name }}</span>
-                <div
-                  class="w-10 h-10 rounded-lg bg-gradient-to-br flex items-center justify-center transform group-hover:rotate-12 transition-transform"
-                  :class="stat.gradient"
-                >
-                  <i :class="[stat.icon, 'text-white text-lg']"></i>
-                </div>
-              </div>
+    <!-- Order History: kept mounted as before (it polls for auto-closed orders);
+         hidden on phones, where the Orders tab covers it -->
+    <section class="ds-pad lt-orders-app">
+      <div class="ds-card lt-orders-card"><OrderHistory /></div>
+    </section>
 
-              <div class="space-y-2">
-                <div class="text-2xl font-bold" :class="stat.priceColor || 'text-white'">
-                  {{ stat.price }}
-                </div>
-              </div>
+    <!-- Sell / Buy -->
+    <div class="lt-bar">
+      <button type="button" class="lt-trade-btn is-sell" @click="openTicket('sell')">
+        <span class="lt-trade-k">{{ t('trade.sell') }}</span>
+        <span class="lt-trade-v ds-ltr">
+          <template v-if="marketOpen">{{ fmtPrice(bid) }}</template>
+          <template v-else><i class="ph ph-lock-simple"></i>{{ t('trade.marketClosed') }}</template>
+        </span>
+      </button>
+      <button type="button" class="lt-trade-btn is-buy" @click="openTicket('buy')">
+        <span class="lt-trade-k">{{ t('trade.buy') }}</span>
+        <span class="lt-trade-v ds-ltr">
+          <template v-if="marketOpen">{{ fmtPrice(ask) }}</template>
+          <template v-else><i class="ph ph-lock-simple"></i>{{ t('trade.marketClosed') }}</template>
+        </span>
+      </button>
+    </div>
 
-              <!-- Mini Sparkline SVG -->
-              <svg
-                class="absolute bottom-3 right-3 w-20 h-8 text-surface-600 group-hover:text-surface-500 transition-colors opacity-30"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 100 40"
-                stroke-width="2"
-              >
-                <path
-                  d="M 0 30 L 10 25 L 20 30 L 30 20 L 40 15 L 50 25 L 60 20 L 70 10 L 80 15 L 90 25 L 100 20"
-                ></path>
-              </svg>
-            </div>
+    <!-- Symbol search -->
+    <DsSheet v-model:open="symbolSheetOpen" :title="t('home.markets')" large flush>
+      <SearchSymbol />
+    </DsSheet>
+
+    <!-- Order ticket (the mobile trading dialog) -->
+    <DsSheet v-model:open="showTradingDialog" :title="t('trade.placeOrder')" large>
+      <BuySellForm :side="ticketSide" confirm-style="slide" />
+    </DsSheet>
+
+    <!-- Mobile Stats Dialog -->
+    <DsSheet v-model:open="showStatsDialog" :title="t('trade.accountStats')">
+      <div class="ds-grid-2 lt-stats-grid">
+        <div v-for="stat in statsCards" :key="stat.name" class="ds-stat lt-stat">
+          <div class="ds-stat-k">{{ stat.name }}</div>
+          <div class="ds-stat-v ds-ltr" :class="toneOf(stat.priceColor)">{{ stat.price }}</div>
+        </div>
+      </div>
+    </DsSheet>
+  </div>
+
+  <!-- ======================== Website layout ======================== -->
+  <div v-else class="lt-desk">
+    <aside class="ds-card lt-markets">
+      <div class="lt-panel-head">
+        <h2 class="ds-h2">{{ t('home.markets') }}</h2>
+      </div>
+      <SearchSymbol compact />
+    </aside>
+
+    <section class="lt-center">
+      <!-- Verification Alert -->
+      <div
+        v-if="showKycAlert"
+        class="ds-banner lt-banner"
+        :class="{ 'ds-info': isUnderReview }"
+        role="status"
+      >
+        <i :class="['ph-fill', isUnderReview ? 'ph-clock' : 'ph-warning']"></i>
+        <div class="lt-banner-line">
+          <span class="ds-banner-title">{{ kycTitle }}</span>
+          <span class="ds-banner-text">{{
+            isUnderReview ? t('trade.applicationUnderway') : t('trade.accountNotVerified')
+          }}</span>
+          <RouterLink to="/user/kyc" class="ds-link-btn"
+            >{{ kycLink }}<i class="ph ph-caret-right ds-flip-rtl"></i
+          ></RouterLink>
+        </div>
+      </div>
+
+      <!-- Symbol bar -->
+      <div class="ds-card lt-symbar">
+        <button type="button" class="lt-picker ds-press" @click="symbolSheetOpen = true">
+          <span class="ds-sym">
+            <img
+              v-if="selectedSymbol?.pair_icon && !symbolIconFailed"
+              :src="selectedSymbol.pair_icon"
+              alt=""
+              @error="symbolIconFailed = true"
+            />
+            <span v-else class="ds-mono-mark">{{
+              (selectedSymbol?.base_curr || '?').slice(0, 3)
+            }}</span>
+          </span>
+          <span class="lt-picker-text">
+            <span class="lt-picker-name ds-ltr"
+              >{{ symbolLabel }}<i class="ph ph-caret-down"></i
+            ></span>
+            <span class="lt-picker-sub">{{ marketLabel }}</span>
+          </span>
+        </button>
+        <div class="lt-symbar-mid"><LivePriceCell :value="midPrice" /></div>
+        <dl class="lt-symbar-stats">
+          <div>
+            <dt>{{ t('trade.bid') }}</dt>
+            <dd class="ds-ltr">{{ fmtPrice(bid) }}</dd>
           </div>
-        </div>
+          <div>
+            <dt>{{ t('trade.ask') }}</dt>
+            <dd class="ds-ltr">{{ fmtPrice(ask) }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('home.spread') }}</dt>
+            <dd class="ds-ltr">{{ spread }}</dd>
+          </div>
+          <div v-if="leverage">
+            <dt>{{ t('trade.leverage') }}</dt>
+            <dd class="ds-ltr">1:{{ leverage }}</dd>
+          </div>
+        </dl>
+        <span class="ds-pill" :class="marketOpen ? 'ds-pill-up' : 'ds-pill-down'">
+          <span v-if="marketOpen" class="ds-live-dot"></span>
+          <i v-else class="ph ph-lock-simple"></i>
+          {{ marketOpen ? t('trade.live') : t('trade.marketClosed') }}
+        </span>
       </div>
-    </Dialog>
 
-    <!-- Mobile Trading Dialog (Search Symbol & Buy/Sell) -->
-    <Dialog
-      v-model:visible="showTradingDialog"
-      modal
-      :closable="true"
-      :showHeader="true"
-      :dismissableMask="true"
-      class="w-full h-full m-0"
-      :contentStyle="{
-        padding: '0',
-        height: '100%',
-        background:
-          'linear-gradient(to bottom right, rgb(17, 24, 39), rgb(31, 41, 55), rgb(17, 24, 39))',
-      }"
-      :style="{
-        width: '100vw',
-        height: '100vh',
-        maxHeight: '100vh',
-        margin: 0,
-      }"
-    >
-      <template #header>
-        <div class="flex items-center gap-2">
-          <i class="pi pi-search text-primary-400 text-xl"></i>
-          <span class="text-xl font-bold text-white">{{ $t('trade.trading') || 'Trading' }}</span>
-        </div>
-      </template>
-
-      <div class="h-full overflow-y-auto p-2 md:p-4 pb-6 space-y-4 md:space-y-6">
-        <!-- Search Symbol -->
-        <div
-          class="bg-surface-800/50 backdrop-blur-lg border border-surface-700 rounded-2xl p-2 md:p-6 shadow-xl"
-        >
-          <SearchSymbol />
-        </div>
-
-        <!-- Buy/Sell Form -->
-        <div
-          class="bg-surface-800/50 backdrop-blur-lg border border-surface-700 rounded-2xl p-2 md:p-6 shadow-xl"
-        >
-          <BuySellForm />
-        </div>
+      <!-- Trading Chart -->
+      <div class="ds-card lt-chart-card">
+        <h2 class="sr-only">{{ t('trade.liveTradingChart') }}</h2>
+        <TradingViewChart />
       </div>
-    </Dialog>
+
+      <!-- Order History -->
+      <div class="ds-card lt-orders-card"><OrderHistory /></div>
+    </section>
+
+    <aside class="lt-right">
+      <section class="ds-card lt-order">
+        <div class="lt-panel-head">
+          <h2 class="ds-h2">{{ t('trade.placeOrder') }}</h2>
+        </div>
+        <BuySellForm confirm-style="button" />
+      </section>
+
+      <section class="ds-card ds-panel">
+        <div class="ds-panel-head">
+          <h2 class="ds-h2">{{ t('trade.accountStats') }}</h2>
+        </div>
+        <dl class="lt-stats">
+          <div v-for="stat in statsCards" :key="stat.name" class="ds-kv">
+            <dt>{{ stat.name }}</dt>
+            <dd class="ds-ltr" :class="toneOf(stat.priceColor)">{{ stat.price }}</dd>
+          </div>
+        </dl>
+      </section>
+    </aside>
+
+    <!-- Symbol search (also opened from the symbol bar when the side panel is hidden) -->
+    <DsSheet v-model:open="symbolSheetOpen" :title="t('home.markets')" large flush>
+      <SearchSymbol />
+    </DsSheet>
   </div>
 </template>
 
-<style src="../../css/trade.css" scoped></style>
+<style scoped>
+/* ======================== App layout ======================== */
+.lt {
+  /* room for the Sell / Buy bar above the tab bar */
+  padding-bottom: 84px;
+}
+.lt-kyc {
+  margin-bottom: 14px;
+}
+.lt-banner {
+  padding: 12px 14px;
+}
+.lt-banner .ds-link-btn {
+  margin-top: 4px;
+  font-size: 13.5px;
+}
+.lt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lt-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-block: 4px;
+  padding-inline: 4px 12px;
+  margin-inline-start: -4px;
+  border-radius: var(--r-pill);
+  text-align: start;
+  transition: background-color var(--d-fast) ease;
+}
+.lt-picker:active,
+.lt-picker:hover {
+  background: var(--fill);
+}
+.lt-picker-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.lt-picker-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.lt-picker-name i {
+  font-size: 15px;
+  color: var(--text-3);
+}
+.lt-picker-sub {
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+.lt-price {
+  margin-top: 14px;
+}
+.lt-mid {
+  font-size: 36px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.lt-quotes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+.lt-quotes b {
+  font-weight: 550;
+  color: var(--text-2);
+}
+.lt-chart {
+  margin: 18px var(--gutter) 0;
+  padding: 6px;
+  border-radius: var(--r-card);
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+.lt-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+.lt-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  color: var(--text);
+}
+.lt-link-icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 18px;
+}
+.lt-link-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.lt-orders-app {
+  display: none;
+  margin-top: 22px;
+}
+@media (min-width: 768px) {
+  .lt-orders-app {
+    display: block;
+  }
+}
+.lt-orders-card {
+  padding: 16px;
+  min-width: 0;
+}
+.lt-bar {
+  position: fixed;
+  z-index: 45;
+  inset-inline: 12px;
+  bottom: calc(var(--safe-bottom) + var(--tabbar-gap) + var(--tabbar-h) + 10px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (min-width: 560px) {
+  .lt-bar {
+    inset-inline: 0;
+    width: min(520px, calc(100% - 24px));
+    margin-inline: auto;
+  }
+}
+.lt-trade-btn {
+  height: 58px;
+  border-radius: var(--r-pill);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  color: var(--on-trade);
+  box-shadow: var(--shadow-float);
+  transition: transform var(--d-press) var(--ease-out);
+}
+.lt-trade-btn.is-sell {
+  background: var(--sell);
+}
+.lt-trade-btn.is-buy {
+  background: var(--buy);
+}
+.lt-trade-btn:active {
+  transform: scale(0.96);
+}
+.lt-trade-k {
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+.lt-trade-v {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.lt-trade-v i {
+  font-size: 14px;
+}
+.lt-stats-grid {
+  gap: 10px;
+}
+.lt-stat {
+  min-width: 0;
+}
+
+/* ======================== Website layout ======================== */
+.lt-desk {
+  --gutter: 14px;
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr) 344px;
+  gap: 14px;
+  align-items: start;
+  padding: 14px 18px 28px;
+}
+.lt-markets {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: calc(100vh - var(--ds-shell-top) - 28px);
+  max-height: 980px;
+  overflow: hidden;
+}
+/* Narrower screens: the markets panel folds into the symbol bar's picker */
+@media (max-width: 1279px) {
+  .lt-markets {
+    display: none;
+  }
+  .lt-desk {
+    grid-template-columns: minmax(0, 1fr) 330px;
+  }
+}
+.lt-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 14px 10px;
+}
+.lt-center {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.lt-banner-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+.lt-banner-line .ds-banner-text {
+  margin: 0;
+}
+.lt-banner-line .ds-link-btn {
+  margin: 0;
+}
+.lt-symbar {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 10px 16px;
+}
+.lt-symbar .lt-picker {
+  flex: none;
+}
+.lt-symbar-mid {
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.lt-symbar-stats {
+  flex: 1;
+  display: flex;
+  gap: 22px;
+  margin: 0;
+  min-width: 0;
+}
+.lt-symbar-stats dt {
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+.lt-symbar-stats dd {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+@media (max-width: 1439px) {
+  .lt-symbar-stats > div:nth-child(4) {
+    display: none;
+  }
+}
+.lt-chart-card {
+  padding: 8px;
+}
+.lt-right {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.lt-order {
+  padding: 0 16px 16px;
+}
+.lt-order .lt-panel-head {
+  padding-inline: 0;
+}
+.lt-order :deep(.bsf-opts),
+.lt-order :deep(.bsf-sum) {
+  background: var(--bg);
+}
+.lt-stats {
+  margin: 0;
+}
+.lt-stats .ds-kv {
+  font-size: 13.5px;
+  padding-block: 9px;
+}
+</style>
