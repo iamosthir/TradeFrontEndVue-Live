@@ -1,16 +1,12 @@
 <script setup>
-import InputText from 'primevue/inputtext'
-import Button from 'primevue/button'
 import Dropdown from 'primevue/dropdown'
 import FileUpload from 'primevue/fileupload'
 import DatePicker from 'primevue/datepicker'
 import Popover from 'primevue/popover'
-import Tag from 'primevue/tag'
-import Steps from 'primevue/steps'
-import Toast from 'primevue/toast'
 import { useToast } from 'primevue/usetoast'
 import { useI18n } from 'vue-i18n'
-import { ref, onMounted, computed, nextTick } from 'vue'
+import { ref, onMounted, computed, nextTick, watch } from 'vue'
+import { useIsDesktop } from '@/composables/useBreakpoint'
 import { useAuthStore } from '@/stores/auth'
 import ClientApi from '@/ClientApi'
 import CountryCodesData from '@/data/CountryCodes.json'
@@ -442,534 +438,854 @@ onMounted(async () => {
     verificationStatus.value = 'verified'
   }
 })
+
+// ---------------------------------------------------------------------------
+// Design v2 — presentation only. Steps, fields, uploads and messages above
+// are unchanged; this is how they are shown.
+// ---------------------------------------------------------------------------
+const isDesktop = useIsDesktop()
+
+// The status pill uses the same severity as the old tag
+const STATUS_PILL = {
+  warning: 'ds-pill-warn',
+  info: 'ds-pill-accent',
+  success: 'ds-pill-up',
+  danger: 'ds-pill-down',
+}
+const statusPill = computed(() => STATUS_PILL[getStatusSeverity(verificationStatus.value)] || '')
+
+// Steps slide in the direction of travel; the step list comes back into view
+const stepTransition = ref('ds-slide-next')
+const stepsTop = ref(null)
+watch(currentStep, (next, prev) => {
+  stepTransition.value = next >= prev ? 'ds-slide-next' : 'ds-slide-prev'
+  nextTick(() => {
+    const el = stepsTop.value
+    if (!el) return
+    const top = el.getBoundingClientRect().top
+    if (top < 80) window.scrollTo({ top: window.scrollY + top - 80, behavior: 'smooth' })
+  })
+})
+
+const documents = computed(() => [
+  {
+    field: 'idDocument',
+    error: 'id_document',
+    title: t('userKYC.identityDocument'),
+    desc: t('userKYC.identityDocumentDesc'),
+    icon: 'ph-identification-card',
+    accept: 'image/*,application/pdf',
+  },
+  {
+    field: 'proofOfAddress',
+    error: 'proof_of_address',
+    title: t('userKYC.proofOfAddress'),
+    desc: t('userKYC.proofOfAddressDesc'),
+    icon: 'ph-file-text',
+    accept: 'image/*,application/pdf',
+  },
+  {
+    field: 'selfie',
+    error: 'selfie',
+    title: t('userKYC.selfieWithId'),
+    desc: t('userKYC.selfieWithIdDesc'),
+    icon: 'ph-camera',
+    accept: 'image/*',
+  },
+])
 </script>
 
 <template>
-  <div class="w-full">
-    <Toast />
-    <div class="flex justify-between items-center mb-8">
-      <h1 class="text-3xl font-bold">{{ t('userKYC.title') }}</h1>
-      <Tag
-        :severity="getStatusSeverity(verificationStatus)"
-        :value="getStatusLabel(verificationStatus)"
-      />
-    </div>
+  <div class="kyc" :class="{ 'is-desk': isDesktop }">
+    <header class="kyc-head">
+      <h1 v-if="isDesktop" class="ds-h1">{{ t('userKYC.title') }}</h1>
+      <span class="ds-pill" :class="statusPill">{{ getStatusLabel(verificationStatus) }}</span>
+    </header>
 
-    <!-- Status Info -->
+    <!-- Verified -->
+    <section v-if="verificationStatus === 'verified'" class="ds-card kyc-result">
+      <span class="kyc-result-mark"><i class="ph-fill ph-seal-check"></i></span>
+      <h2 class="kyc-result-title">{{ t('userKYC.identityVerified') }}</h2>
+      <p class="kyc-result-text">{{ t('userKYC.identityVerifiedDesc') }}</p>
+    </section>
+    <!-- In review / rejected -->
     <div
-      v-if="verificationStatus !== 'pending'"
-      class="mb-8 p-6 bg-surface-700/50 rounded-lg border-l-4"
-      :class="{
-        'border-green-500': verificationStatus === 'verified',
-        'border-primary-500': verificationStatus === 'in-review',
-        'border-red-500': verificationStatus === 'rejected',
-      }"
+      v-else-if="verificationStatus !== 'pending'"
+      class="ds-banner kyc-status"
+      :class="verificationStatus === 'rejected' ? 'ds-danger' : 'ds-info'"
+      role="status"
     >
-      <div class="flex items-start">
-        <i
-          :class="[
-            'text-3xl mr-4',
-            {
-              'pi pi-check-circle text-green-400': verificationStatus === 'verified',
-              'pi pi-clock text-primary-400': verificationStatus === 'in-review',
-              'pi pi-times-circle text-red-400': verificationStatus === 'rejected',
-            },
-          ]"
-        ></i>
-        <div>
-          <h3 class="text-xl font-semibold mb-2">
-            {{
-              verificationStatus === 'verified'
-                ? t('userKYC.identityVerified')
-                : verificationStatus === 'in-review'
-                  ? t('userKYC.verificationInProgress')
-                  : t('userKYC.verificationRejected')
-            }}
-          </h3>
-          <p class="text-surface-400">
-            {{
-              verificationStatus === 'verified'
-                ? t('userKYC.identityVerifiedDesc')
-                : verificationStatus === 'in-review'
-                  ? t('userKYC.verificationInProgressDesc')
-                  : t('userKYC.verificationRejectedDesc')
-            }}
-          </p>
+      <i
+        :class="['ph', verificationStatus === 'rejected' ? 'ph-x-circle' : 'ph-hourglass-medium']"
+      ></i>
+      <div>
+        <div class="ds-banner-title">
+          {{
+            verificationStatus === 'in-review'
+              ? t('userKYC.verificationInProgress')
+              : t('userKYC.verificationRejected')
+          }}
+        </div>
+        <div class="ds-banner-text">
+          {{
+            verificationStatus === 'in-review'
+              ? t('userKYC.verificationInProgressDesc')
+              : t('userKYC.verificationRejectedDesc')
+          }}
         </div>
       </div>
     </div>
 
-    <!-- Steps -->
-    <div v-if="!isKycVerified" class="mb-8">
-      <Steps :model="steps" :activeStep="currentStep" class="mb-8" />
-    </div>
-
-    <!-- Step 1: Personal Information -->
-    <section
-      v-if="!isKycVerified && currentStep === 0"
-      class="mb-8 p-6 bg-surface-700/50 rounded-lg"
-    >
-      <h2 class="text-xl font-semibold mb-1">{{ t('userKYC.personalInfoTitle') }}</h2>
-      <p class="text-surface-400 text-sm mb-6">
-        {{ t('userKYC.personalInfoDesc') }}
-      </p>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="flex flex-col md:col-span-2">
-          <label for="full-name" class="text-sm font-medium mb-2 text-surface-300">{{
-            t('userKYC.fullLegalName')
-          }}</label>
-          <InputText
-            id="full-name"
-            v-model="kycData.fullName"
-            :placeholder="t('userKYC.fullLegalNamePlaceholder')"
-            class="bg-surface-800 border-surface-600 text-white"
-            :class="{ 'border-red-500': getValidationError('full_name') }"
-            @input="clearValidationError('full_name')"
-          />
-          <small v-if="getValidationError('full_name')" class="text-red-400 mt-1">
-            {{ getValidationError('full_name') }}
-          </small>
-        </div>
-
-        <div class="flex flex-col">
-          <label for="dob" class="text-sm font-medium mb-2 text-surface-300">{{
-            t('userKYC.dateOfBirth')
-          }}</label>
-          <div class="flex gap-2">
-            <input
-              id="dob"
-              ref="dobInput"
-              :value="dobText"
-              type="text"
-              inputmode="numeric"
-              autocomplete="bday"
-              dir="ltr"
-              maxlength="10"
-              :placeholder="t('userKYC.dobPlaceholder')"
-              class="p-inputtext flex-1 min-w-0 bg-surface-800 border-surface-600 text-white"
-              :class="{ 'border-red-500': getValidationError('date_of_birth') || dobInputError }"
-              @input="onDobInput"
-              @paste="onDobPaste"
-            />
-            <Button
-              type="button"
-              icon="pi pi-calendar"
-              :aria-label="t('userKYC.dateOfBirth')"
-              class="shrink-0 bg-surface-800 border-surface-600 text-surface-300"
-              @click="toggleDobPanel"
-            />
-          </div>
-          <Popover ref="dobPanel">
-            <DatePicker
-              :modelValue="kycData.dateOfBirth"
-              inline
-              :minDate="minDob"
-              :maxDate="maxDob"
-              @date-select="onDobCalendarSelect"
-            />
-          </Popover>
-          <small v-if="dobInputError" class="text-red-400 mt-1">
-            {{ t('userKYC.dobInvalid') }}
-          </small>
-          <small v-else-if="getValidationError('date_of_birth')" class="text-red-400 mt-1">
-            {{ getValidationError('date_of_birth') }}
-          </small>
-          <small v-else class="text-surface-500 mt-1 text-xs">
-            {{ t('userKYC.dobHint') }}
-          </small>
-        </div>
-
-        <div class="flex flex-col">
-          <label for="nationality" class="text-sm font-medium mb-2 text-surface-300">{{
-            t('userKYC.nationality')
-          }}</label>
-          <Dropdown
-            id="nationality"
-            v-model="kycData.nationality"
-            :options="countries"
-            optionLabel="name"
-            :placeholder="t('userKYC.selectNationality')"
-            class="w-full"
-            :pt="{
-              root: { class: 'bg-surface-800 border-surface-600' },
-              input: { class: 'text-white' },
-              trigger: { class: 'text-surface-300' },
-            }"
-          />
-        </div>
-
-        <div class="flex flex-col">
-          <label for="id-type" class="text-sm font-medium mb-2 text-surface-300">{{
-            t('userKYC.idDocumentType')
-          }}</label>
-          <Dropdown
-            id="id-type"
-            v-model="kycData.idType"
-            :options="idTypes"
-            optionLabel="name"
-            :placeholder="t('userKYC.selectIdType')"
-            class="w-full"
-            @change="clearValidationError('id_type')"
-            :pt="{
-              root: {
-                class: [
-                  'bg-surface-800 border-surface-600',
-                  { 'border-red-500': getValidationError('id_type') },
-                ],
-              },
-              input: { class: 'text-white' },
-              trigger: { class: 'text-surface-300' },
-            }"
-          />
-          <small v-if="getValidationError('id_type')" class="text-red-400 mt-1">
-            {{ getValidationError('id_type') }}
-          </small>
-        </div>
-
-        <div class="flex flex-col">
-          <label for="id-number" class="text-sm font-medium mb-2 text-surface-300">{{
-            t('userKYC.idNumber')
-          }}</label>
-          <InputText
-            id="id-number"
-            v-model="kycData.idNumber"
-            :placeholder="t('userKYC.idNumberPlaceholder')"
-            class="bg-surface-800 border-surface-600 text-white"
-            :class="{ 'border-red-500': getValidationError('id_number') }"
-            @input="clearValidationError('id_number')"
-          />
-          <small v-if="getValidationError('id_number')" class="text-red-400 mt-1">
-            {{ getValidationError('id_number') }}
-          </small>
-        </div>
-
-        <div class="flex flex-col md:col-span-2">
-          <label for="address" class="text-sm font-medium mb-2 text-surface-300">{{
-            t('userKYC.streetAddress')
-          }}</label>
-          <InputText
-            id="address"
-            v-model="kycData.address"
-            :placeholder="t('userKYC.streetAddressPlaceholder')"
-            class="bg-surface-800 border-surface-600 text-white"
-          />
-        </div>
-
-        <div class="flex flex-col">
-          <label for="city" class="text-sm font-medium mb-2 text-surface-300">{{
-            t('userKYC.city')
-          }}</label>
-          <InputText
-            id="city"
-            v-model="kycData.city"
-            :placeholder="t('userKYC.cityPlaceholder')"
-            class="bg-surface-800 border-surface-600 text-white"
-          />
-        </div>
-
-        <div class="flex flex-col">
-          <label for="state" class="text-sm font-medium mb-2 text-surface-300">{{
-            t('userKYC.state')
-          }}</label>
-          <InputText
-            id="state"
-            v-model="kycData.state"
-            :placeholder="t('userKYC.statePlaceholder')"
-            class="bg-surface-800 border-surface-600 text-white"
-          />
-        </div>
-
-        <div class="flex flex-col">
-          <label for="postal" class="text-sm font-medium mb-2 text-surface-300">{{
-            t('userKYC.postalCode')
-          }}</label>
-          <InputText
-            id="postal"
-            v-model="kycData.postalCode"
-            :placeholder="t('userKYC.postalCodePlaceholder')"
-            class="bg-surface-800 border-surface-600 text-white"
-          />
-        </div>
-
-        <div class="flex flex-col">
-          <label for="country" class="text-sm font-medium mb-2 text-surface-300">{{
-            t('userKYC.country')
-          }}</label>
-          <Dropdown
-            id="country"
-            v-model="kycData.country"
-            :options="countries"
-            optionLabel="name"
-            :placeholder="t('userKYC.selectCountry')"
-            class="w-full"
-            :pt="{
-              root: { class: 'bg-surface-800 border-surface-600' },
-              input: { class: 'text-white' },
-              trigger: { class: 'text-surface-300' },
-            }"
-          />
+    <template v-if="!isKycVerified">
+      <!-- Steps -->
+      <div ref="stepsTop" class="kyc-steps">
+        <ol class="kyc-steps-row">
+          <li
+            v-for="(step, i) in steps"
+            :key="i"
+            class="kyc-step"
+            :class="{ 'is-on': i <= currentStep }"
+            :aria-current="i === currentStep ? 'step' : undefined"
+          >
+            <b>{{ i + 1 }}</b
+            ><span>{{ step.label }}</span>
+          </li>
+        </ol>
+        <div class="ds-progress kyc-progress">
+          <span :style="{ '--v': (currentStep + 1) / steps.length }"></span>
         </div>
       </div>
-    </section>
 
-    <!-- Step 2: Document Upload -->
-    <section
-      v-if="!isKycVerified && currentStep === 1"
-      class="mb-8 p-6 bg-surface-700/50 rounded-lg"
-    >
-      <h2 class="text-xl font-semibold mb-1">{{ t('userKYC.documentUpload') }}</h2>
-      <p class="text-surface-400 text-sm mb-6">
-        {{ t('userKYC.documentUploadDesc') }}
-      </p>
+      <div class="ds-swap-area kyc-swap">
+        <Transition :name="stepTransition">
+          <!-- Step 1: personal information -->
+          <section v-if="currentStep === 0" key="s0" class="kyc-pane">
+            <div class="kyc-intro">
+              <h2 class="ds-section-title">{{ t('userKYC.personalInfoTitle') }}</h2>
+              <p class="kyc-desc">{{ t('userKYC.personalInfoDesc') }}</p>
+            </div>
 
-      <div class="space-y-6">
-        <!-- ID Document -->
-        <div>
-          <h3 class="text-lg font-medium mb-2 flex items-center">
-            <i class="pi pi-id-card mr-2 text-primary-400"></i>
-            {{ t('userKYC.identityDocument') }}
-          </h3>
-          <p class="text-sm text-surface-400 mb-3">
-            {{ t('userKYC.identityDocumentDesc') }}
-          </p>
-          <FileUpload
-            mode="basic"
-            accept="image/*,application/pdf"
-            :maxFileSize="5000000"
-            @select="(e) => onFileUpload(e, 'idDocument')"
-            :chooseLabel="t('userKYC.chooseFile')"
-            class="w-full"
-            :pt="{
-              chooseButton: { class: 'bg-primary-600 hover:bg-primary-700 text-on-primary w-full' },
-            }"
-          />
-          <p v-if="kycData.idDocument" class="text-sm text-green-400 mt-2">
-            <i class="pi pi-check mr-1"></i>
-            {{ t('userKYC.fileUploaded') }}: {{ kycData.idDocument.name }}
-          </p>
-          <small v-if="getValidationError('id_document')" class="text-red-400 mt-1 block">
-            {{ getValidationError('id_document') }}
-          </small>
-        </div>
+            <div class="kyc-grid">
+              <div class="ds-field is-wide">
+                <label for="full-name" class="ds-field-label">{{
+                  t('userKYC.fullLegalName')
+                }}</label>
+                <div
+                  class="ds-input-wrap"
+                  :class="{ 'is-invalid': getValidationError('full_name') }"
+                >
+                  <input
+                    id="full-name"
+                    v-model="kycData.fullName"
+                    class="ds-input"
+                    autocomplete="name"
+                    :placeholder="t('userKYC.fullLegalNamePlaceholder')"
+                    @input="clearValidationError('full_name')"
+                  />
+                </div>
+                <p v-if="getValidationError('full_name')" class="ds-field-error">
+                  <i class="ph ph-warning-circle"></i>{{ getValidationError('full_name') }}
+                </p>
+              </div>
 
-        <!-- Proof of Address -->
-        <div>
-          <h3 class="text-lg font-medium mb-2 flex items-center">
-            <i class="pi pi-home mr-2 text-green-400"></i>
-            {{ t('userKYC.proofOfAddress') }}
-          </h3>
-          <p class="text-sm text-surface-400 mb-3">
-            {{ t('userKYC.proofOfAddressDesc') }}
-          </p>
-          <FileUpload
-            mode="basic"
-            accept="image/*,application/pdf"
-            :maxFileSize="5000000"
-            @select="(e) => onFileUpload(e, 'proofOfAddress')"
-            :chooseLabel="t('userKYC.chooseFile')"
-            class="w-full"
-            :pt="{
-              chooseButton: { class: 'bg-primary-600 hover:bg-primary-700 text-on-primary w-full' },
-            }"
-          />
-          <p v-if="kycData.proofOfAddress" class="text-sm text-green-400 mt-2">
-            <i class="pi pi-check mr-1"></i>
-            {{ t('userKYC.fileUploaded') }}: {{ kycData.proofOfAddress.name }}
-          </p>
-          <small v-if="getValidationError('proof_of_address')" class="text-red-400 mt-1 block">
-            {{ getValidationError('proof_of_address') }}
-          </small>
-        </div>
+              <div class="ds-field">
+                <label for="dob" class="ds-field-label">{{ t('userKYC.dateOfBirth') }}</label>
+                <div
+                  class="ds-input-wrap kyc-dob"
+                  :class="{ 'is-invalid': getValidationError('date_of_birth') || dobInputError }"
+                >
+                  <input
+                    id="dob"
+                    ref="dobInput"
+                    :value="dobText"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="bday"
+                    dir="ltr"
+                    maxlength="10"
+                    class="ds-input"
+                    :placeholder="t('userKYC.dobPlaceholder')"
+                    @input="onDobInput"
+                    @paste="onDobPaste"
+                  />
+                  <button
+                    type="button"
+                    class="ds-icon-btn ds-sm"
+                    :aria-label="t('userKYC.dateOfBirth')"
+                    @click="toggleDobPanel"
+                  >
+                    <i class="ph ph-calendar-blank"></i>
+                  </button>
+                </div>
+                <Popover ref="dobPanel">
+                  <DatePicker
+                    :modelValue="kycData.dateOfBirth"
+                    inline
+                    :minDate="minDob"
+                    :maxDate="maxDob"
+                    @date-select="onDobCalendarSelect"
+                  />
+                </Popover>
+                <p v-if="dobInputError" class="ds-field-error">
+                  <i class="ph ph-warning-circle"></i>{{ t('userKYC.dobInvalid') }}
+                </p>
+                <p v-else-if="getValidationError('date_of_birth')" class="ds-field-error">
+                  <i class="ph ph-warning-circle"></i>{{ getValidationError('date_of_birth') }}
+                </p>
+                <p v-else class="ds-field-help">{{ t('userKYC.dobHint') }}</p>
+              </div>
 
-        <!-- Selfie -->
-        <div>
-          <h3 class="text-lg font-medium mb-2 flex items-center">
-            <i class="pi pi-camera mr-2 text-primary-400"></i>
-            {{ t('userKYC.selfieWithId') }}
-          </h3>
-          <p class="text-sm text-surface-400 mb-3">
-            {{ t('userKYC.selfieWithIdDesc') }}
-          </p>
-          <FileUpload
-            mode="basic"
-            accept="image/*"
-            :maxFileSize="5000000"
-            @select="(e) => onFileUpload(e, 'selfie')"
-            :chooseLabel="t('userKYC.chooseFile')"
-            class="w-full"
-            :pt="{
-              chooseButton: { class: 'bg-primary-600 hover:bg-primary-700 text-on-primary w-full' },
-            }"
-          />
-          <p v-if="kycData.selfie" class="text-sm text-green-400 mt-2">
-            <i class="pi pi-check mr-1"></i>
-            {{ t('userKYC.fileUploaded') }}: {{ kycData.selfie.name }}
-          </p>
-          <small v-if="getValidationError('selfie')" class="text-red-400 mt-1 block">
-            {{ getValidationError('selfie') }}
-          </small>
-        </div>
+              <div class="ds-field">
+                <span id="nationality-label" class="ds-field-label">{{
+                  t('userKYC.nationality')
+                }}</span>
+                <Dropdown
+                  v-model="kycData.nationality"
+                  input-id="nationality"
+                  :options="countries"
+                  option-label="name"
+                  filter
+                  :filter-fields="['name']"
+                  :placeholder="t('userKYC.selectNationality')"
+                  class="ds-select"
+                  overlay-class="ds-select-overlay"
+                  aria-labelledby="nationality-label"
+                />
+              </div>
+
+              <div class="ds-field">
+                <span id="id-type-label" class="ds-field-label">{{
+                  t('userKYC.idDocumentType')
+                }}</span>
+                <Dropdown
+                  v-model="kycData.idType"
+                  input-id="id-type"
+                  :options="idTypes"
+                  option-label="name"
+                  :placeholder="t('userKYC.selectIdType')"
+                  class="ds-select"
+                  :class="{ 'is-invalid': getValidationError('id_type') }"
+                  overlay-class="ds-select-overlay"
+                  aria-labelledby="id-type-label"
+                  @change="clearValidationError('id_type')"
+                />
+                <p v-if="getValidationError('id_type')" class="ds-field-error">
+                  <i class="ph ph-warning-circle"></i>{{ getValidationError('id_type') }}
+                </p>
+              </div>
+
+              <div class="ds-field">
+                <label for="id-number" class="ds-field-label">{{ t('userKYC.idNumber') }}</label>
+                <div
+                  class="ds-input-wrap"
+                  :class="{ 'is-invalid': getValidationError('id_number') }"
+                >
+                  <input
+                    id="id-number"
+                    v-model="kycData.idNumber"
+                    class="ds-input"
+                    :placeholder="t('userKYC.idNumberPlaceholder')"
+                    @input="clearValidationError('id_number')"
+                  />
+                </div>
+                <p v-if="getValidationError('id_number')" class="ds-field-error">
+                  <i class="ph ph-warning-circle"></i>{{ getValidationError('id_number') }}
+                </p>
+              </div>
+
+              <div class="ds-field is-wide">
+                <label for="address" class="ds-field-label">{{ t('userKYC.streetAddress') }}</label>
+                <div class="ds-input-wrap">
+                  <input
+                    id="address"
+                    v-model="kycData.address"
+                    class="ds-input"
+                    autocomplete="street-address"
+                    :placeholder="t('userKYC.streetAddressPlaceholder')"
+                  />
+                </div>
+              </div>
+
+              <div class="ds-field">
+                <label for="city" class="ds-field-label">{{ t('userKYC.city') }}</label>
+                <div class="ds-input-wrap">
+                  <input
+                    id="city"
+                    v-model="kycData.city"
+                    class="ds-input"
+                    autocomplete="address-level2"
+                    :placeholder="t('userKYC.cityPlaceholder')"
+                  />
+                </div>
+              </div>
+
+              <div class="ds-field">
+                <label for="state" class="ds-field-label">{{ t('userKYC.state') }}</label>
+                <div class="ds-input-wrap">
+                  <input
+                    id="state"
+                    v-model="kycData.state"
+                    class="ds-input"
+                    autocomplete="address-level1"
+                    :placeholder="t('userKYC.statePlaceholder')"
+                  />
+                </div>
+              </div>
+
+              <div class="ds-field">
+                <label for="postal" class="ds-field-label">{{ t('userKYC.postalCode') }}</label>
+                <div class="ds-input-wrap">
+                  <input
+                    id="postal"
+                    v-model="kycData.postalCode"
+                    class="ds-input"
+                    autocomplete="postal-code"
+                    :placeholder="t('userKYC.postalCodePlaceholder')"
+                  />
+                </div>
+              </div>
+
+              <div class="ds-field">
+                <span id="country-label" class="ds-field-label">{{ t('userKYC.country') }}</span>
+                <Dropdown
+                  v-model="kycData.country"
+                  input-id="country"
+                  :options="countries"
+                  option-label="name"
+                  filter
+                  :filter-fields="['name']"
+                  :placeholder="t('userKYC.selectCountry')"
+                  class="ds-select"
+                  overlay-class="ds-select-overlay"
+                  aria-labelledby="country-label"
+                />
+              </div>
+            </div>
+          </section>
+
+          <!-- Step 2: documents -->
+          <section v-else-if="currentStep === 1" key="s1" class="kyc-pane">
+            <div class="kyc-intro">
+              <h2 class="ds-section-title">{{ t('userKYC.documentUpload') }}</h2>
+              <p class="kyc-desc">{{ t('userKYC.documentUploadDesc') }}</p>
+            </div>
+
+            <div class="kyc-docs">
+              <div
+                v-for="doc in documents"
+                :key="doc.field"
+                class="ds-card kyc-doc"
+                :class="{
+                  'has-file': kycData[doc.field],
+                  'is-invalid': getValidationError(doc.error),
+                }"
+              >
+                <span class="kyc-doc-icon">
+                  <i :class="['ph', kycData[doc.field] ? 'ph-check' : doc.icon]"></i>
+                </span>
+                <span class="kyc-doc-main">
+                  <span class="kyc-doc-title">{{ doc.title }}</span>
+                  <span class="kyc-doc-sub">
+                    <template v-if="kycData[doc.field]"
+                      >{{ t('userKYC.fileUploaded') }}:
+                      <bdi>{{ kycData[doc.field].name }}</bdi></template
+                    >
+                    <template v-else>{{ doc.desc }}</template>
+                  </span>
+                </span>
+                <FileUpload
+                  mode="basic"
+                  :accept="doc.accept"
+                  :maxFileSize="5000000"
+                  :chooseLabel="kycData[doc.field] ? t('common.edit') : t('userKYC.chooseFile')"
+                  choose-icon="ph ph-upload-simple"
+                  @select="(e) => onFileUpload(e, doc.field)"
+                >
+                  <template #filelabel><span></span></template>
+                </FileUpload>
+                <p v-if="getValidationError(doc.error)" class="ds-field-error kyc-doc-error">
+                  <i class="ph ph-warning-circle"></i>{{ getValidationError(doc.error) }}
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Step 3: review and submit -->
+          <section v-else key="s2" class="kyc-pane">
+            <div class="kyc-intro">
+              <h2 class="ds-section-title">{{ t('userKYC.reviewSubmit') }}</h2>
+              <p class="kyc-desc">{{ t('userKYC.reviewSubmitDesc') }}</p>
+            </div>
+
+            <div class="kyc-review">
+              <section class="ds-card kyc-review-card">
+                <h3 class="kyc-review-title">{{ t('userKYC.personalInfoTitle') }}</h3>
+                <dl class="kyc-kvs">
+                  <div class="ds-kv">
+                    <dt>{{ t('userKYC.fullName') }}</dt>
+                    <dd :class="{ 'ds-t-3': !kycData.fullName }">
+                      <bdi>{{ kycData.fullName || t('userKYC.notProvided') }}</bdi>
+                    </dd>
+                  </div>
+                  <div class="ds-kv">
+                    <dt>{{ t('userKYC.dateOfBirth') }}</dt>
+                    <dd :class="dobText ? 'ds-ltr' : 'ds-t-3'">
+                      {{ dobText || t('userKYC.notProvided') }}
+                    </dd>
+                  </div>
+                  <div class="ds-kv">
+                    <dt>{{ t('userKYC.nationality') }}</dt>
+                    <dd :class="{ 'ds-t-3': !kycData.nationality }">
+                      {{ kycData.nationality?.name || t('userKYC.notProvided') }}
+                    </dd>
+                  </div>
+                  <div class="ds-kv">
+                    <dt>{{ t('userKYC.idType') }}</dt>
+                    <dd :class="{ 'ds-t-3': !kycData.idType }">
+                      {{ kycData.idType?.name || t('userKYC.notProvided') }}
+                    </dd>
+                  </div>
+                  <div class="ds-kv">
+                    <dt>{{ t('userKYC.address') }}</dt>
+                    <dd :class="{ 'ds-t-3': !kycData.address }">
+                      <bdi>{{ kycData.address || t('userKYC.notProvided') }}</bdi>
+                    </dd>
+                  </div>
+                </dl>
+              </section>
+
+              <section class="ds-card kyc-review-card">
+                <h3 class="kyc-review-title">{{ t('userKYC.uploadedDocuments') }}</h3>
+                <ul class="kyc-review-docs">
+                  <li
+                    v-for="doc in documents"
+                    :key="doc.field"
+                    :class="{ 'is-ok': kycData[doc.field] }"
+                  >
+                    <i
+                      :class="['ph-fill', kycData[doc.field] ? 'ph-check-circle' : 'ph-x-circle']"
+                    ></i>
+                    <span class="kyc-review-doc-main">
+                      <span>{{ doc.title }}</span>
+                      <small v-if="kycData[doc.field]"
+                        ><bdi>{{ kycData[doc.field].name }}</bdi></small
+                      >
+                      <small v-else>{{ t('userKYC.notUploaded') }}</small>
+                    </span>
+                  </li>
+                </ul>
+              </section>
+            </div>
+
+            <div class="ds-banner ds-info">
+              <i class="ph ph-info"></i>
+              <div>
+                <div class="ds-banner-title">{{ t('userKYC.importantInformation') }}</div>
+                <ul class="kyc-info">
+                  <li>{{ t('userKYC.infoProcessingTime') }}</li>
+                  <li>{{ t('userKYC.infoEmailNotification') }}</li>
+                  <li>{{ t('userKYC.infoClearDocuments') }}</li>
+                  <li>{{ t('userKYC.infoMatchDocuments') }}</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+        </Transition>
       </div>
-    </section>
 
-    <!-- Step 3: Review & Submit -->
-    <section
-      v-if="!isKycVerified && currentStep === 2"
-      class="mb-8 p-6 bg-surface-700/50 rounded-lg"
-    >
-      <h2 class="text-xl font-semibold mb-1">{{ t('userKYC.reviewSubmit') }}</h2>
-      <p class="text-surface-400 text-sm mb-6">
-        {{ t('userKYC.reviewSubmitDesc') }}
-      </p>
-
-      <div class="space-y-4">
-        <div class="p-4 bg-surface-800/50 rounded">
-          <h3 class="font-medium mb-3 text-primary-400">{{ t('userKYC.personalInfoTitle') }}</h3>
-          <div class="grid grid-cols-2 gap-3 text-sm">
-            <div>
-              <span class="text-surface-400">{{ t('userKYC.fullName') }}:</span>
-              <span class="ml-2">{{ kycData.fullName || t('userKYC.notProvided') }}</span>
-            </div>
-            <div>
-              <span class="text-surface-400">{{ t('userKYC.dateOfBirth') }}:</span>
-              <span class="ml-2">{{ dobText || t('userKYC.notProvided') }}</span>
-            </div>
-            <div>
-              <span class="text-surface-400">{{ t('userKYC.nationality') }}:</span>
-              <span class="ml-2">{{ kycData.nationality?.name || t('userKYC.notProvided') }}</span>
-            </div>
-            <div>
-              <span class="text-surface-400">{{ t('userKYC.idType') }}:</span>
-              <span class="ml-2">{{ kycData.idType?.name || t('userKYC.notProvided') }}</span>
-            </div>
-            <div class="col-span-2">
-              <span class="text-surface-400">{{ t('userKYC.address') }}:</span>
-              <span class="ml-2">{{ kycData.address || t('userKYC.notProvided') }}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="p-4 bg-surface-800/50 rounded">
-          <h3 class="font-medium mb-3 text-green-400">{{ t('userKYC.uploadedDocuments') }}</h3>
-          <div class="space-y-2 text-sm">
-            <div class="flex items-center">
-              <i
-                :class="[
-                  kycData.idDocument
-                    ? 'pi pi-check-circle text-green-400'
-                    : 'pi pi-times-circle text-red-400',
-                  'mr-2',
-                ]"
-              ></i>
-              <span
-                >{{ t('userKYC.identityDocument') }}
-                {{
-                  kycData.idDocument ? '- ' + kycData.idDocument.name : t('userKYC.notUploaded')
-                }}</span
-              >
-            </div>
-            <div class="flex items-center">
-              <i
-                :class="[
-                  kycData.proofOfAddress
-                    ? 'pi pi-check-circle text-green-400'
-                    : 'pi pi-times-circle text-red-400',
-                  'mr-2',
-                ]"
-              ></i>
-              <span
-                >{{ t('userKYC.proofOfAddress') }}
-                {{
-                  kycData.proofOfAddress
-                    ? '- ' + kycData.proofOfAddress.name
-                    : t('userKYC.notUploaded')
-                }}</span
-              >
-            </div>
-            <div class="flex items-center">
-              <i
-                :class="[
-                  kycData.selfie
-                    ? 'pi pi-check-circle text-green-400'
-                    : 'pi pi-times-circle text-red-400',
-                  'mr-2',
-                ]"
-              ></i>
-              <span
-                >{{ t('userKYC.selfieWithId') }}
-                {{ kycData.selfie ? '- ' + kycData.selfie.name : t('userKYC.notUploaded') }}</span
-              >
-            </div>
-          </div>
-        </div>
-
-        <div class="p-4 bg-primary-900/20 border border-primary-500/50 rounded">
-          <div class="flex items-start">
-            <i class="pi pi-info-circle text-primary-400 mr-3 mt-1"></i>
-            <div class="text-sm text-surface-300">
-              <p class="font-medium mb-1">{{ t('userKYC.importantInformation') }}</p>
-              <ul class="list-disc list-inside space-y-1 text-surface-400">
-                <li>{{ t('userKYC.infoProcessingTime') }}</li>
-                <li>{{ t('userKYC.infoEmailNotification') }}</li>
-                <li>{{ t('userKYC.infoClearDocuments') }}</li>
-                <li>{{ t('userKYC.infoMatchDocuments') }}</li>
-              </ul>
-            </div>
-          </div>
-        </div>
+      <!-- Previous / next / submit -->
+      <div class="kyc-nav" :class="{ 'is-single': currentStep === 0 }">
+        <button
+          v-if="currentStep > 0"
+          type="button"
+          class="ds-btn ds-btn-secondary ds-btn-lg"
+          @click="prevStep"
+        >
+          <i class="ph ph-arrow-left ds-flip-rtl"></i>
+          <span class="ds-btn-label">{{ t('userKYC.previous') }}</span>
+        </button>
+        <button
+          v-if="currentStep < 2"
+          type="button"
+          class="ds-btn ds-btn-primary ds-btn-lg"
+          @click="nextStep"
+        >
+          <span class="ds-btn-label">{{ t('userKYC.next') }}</span>
+          <i class="ph ph-arrow-right ds-flip-rtl"></i>
+        </button>
+        <button
+          v-else
+          type="button"
+          class="ds-btn ds-btn-primary ds-btn-lg"
+          :class="{ 'is-loading': isSubmitting }"
+          :disabled="isSubmitting"
+          @click="submitVerification"
+        >
+          <i class="ph ph-check"></i>
+          <span class="ds-btn-label">{{
+            isSubmitting ? t('userKYC.submitting') : t('userKYC.submitForVerification')
+          }}</span>
+        </button>
       </div>
-    </section>
-
-    <!-- Navigation Buttons -->
-    <div v-if="!isKycVerified" class="flex justify-between pt-4 border-t border-surface-700">
-      <Button
-        v-if="currentStep > 0"
-        :label="t('userKYC.previous')"
-        @click="prevStep"
-        class="p-button-text text-surface-400 hover:text-white"
-        icon="pi pi-arrow-left"
-      />
-      <div v-else></div>
-
-      <Button
-        v-if="currentStep < 2"
-        :label="t('userKYC.next')"
-        @click="nextStep"
-        class="bg-primary-600 hover:bg-primary-700 text-on-primary font-semibold"
-        iconPos="right"
-        icon="pi pi-arrow-right"
-      />
-      <Button
-        v-else
-        :label="isSubmitting ? t('userKYC.submitting') : t('userKYC.submitForVerification')"
-        @click="submitVerification"
-        :disabled="isSubmitting"
-        :loading="isSubmitting"
-        class="bg-primary-600 hover:bg-primary-700 text-on-primary font-semibold"
-        icon="pi pi-check"
-      />
-    </div>
+    </template>
   </div>
 </template>
 
 <style scoped>
-:deep(.p-fileupload-choose) {
-  width: 100%;
+/* ======================== App layout ======================== */
+.kyc {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 8px var(--gutter) 0;
 }
-:deep(.p-steps .p-steps-item.p-highlight .p-steps-number) {
-  background-color: #2563eb;
-  color: white;
+.kyc-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
-:deep(.p-steps .p-steps-item .p-steps-number) {
-  background-color: #374151;
-  color: #9ca3af;
+
+/* Verified */
+.kyc-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 32px 20px;
 }
-:deep(.p-calendar) {
-  width: 100%;
+.kyc-result-mark {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--up-soft);
+  color: var(--up);
+  font-size: 38px;
 }
-:deep(.p-calendar-w-btn .p-datepicker-trigger) {
-  background-color: #374151;
-  border-color: #4b5563;
+.kyc-result-title {
+  margin-top: 16px;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.kyc-result-text {
+  max-width: 44ch;
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+/* Steps */
+.kyc-steps-row {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kyc-step {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--text-3);
+  transition: color var(--d-base) ease;
+}
+.kyc-step > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kyc-step b {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--fill-strong);
+  font-size: 11.5px;
+  font-weight: 700;
+  transition:
+    background-color var(--d-base) ease,
+    color var(--d-base) ease;
+}
+.kyc-step.is-on {
+  color: var(--text);
+}
+.kyc-step.is-on b {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.kyc-progress {
+  margin-top: 12px;
+}
+[dir='rtl'] .kyc-progress > span {
+  transform-origin: 100% 50%;
+}
+
+/* Panes */
+.kyc-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.kyc-intro .ds-section-title {
+  margin: 0;
+}
+.kyc-desc {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.kyc-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.kyc-dob {
+  padding-inline-end: 6px;
+}
+[dir='rtl'] .kyc-dob .ds-input {
+  text-align: right;
+}
+
+/* Documents */
+.kyc-docs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.kyc-doc {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+  padding: 14px;
+  border: 1.5px dashed var(--line-strong);
+  box-shadow: none;
+  transition:
+    border-color var(--d-fast) ease,
+    background-color var(--d-fast) ease;
+}
+.kyc-doc.has-file {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--up) 45%, transparent);
+}
+.kyc-doc.is-invalid {
+  border-color: var(--down);
+}
+.kyc-doc-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--text-2);
+  font-size: 21px;
+}
+.kyc-doc.has-file .kyc-doc-icon {
+  background: var(--up-soft);
+  color: var(--up);
+}
+.kyc-doc-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.kyc-doc-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.kyc-doc-sub {
+  font-size: 12.5px;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+/* PrimeVue FileUpload (basic): its button joins the row, its messages go below.
+   (FileUpload's own class prop goes to its button, so the root is matched here.) */
+.kyc-doc :deep(.p-fileupload-basic) {
+  display: contents;
+}
+/* phones: the button sits under the text; website: at the end of the row */
+.kyc-doc :deep(.p-fileupload-basic-content) {
+  display: flex;
+  grid-column: 2;
+  margin-top: 6px;
+}
+.kyc.is-desk .kyc-doc {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.kyc.is-desk .kyc-doc :deep(.p-fileupload-basic-content) {
+  grid-column: auto;
+  margin-top: 0;
+}
+.kyc-doc :deep(.p-button.p-fileupload-choose-button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: none;
+}
+.kyc-doc :deep(.p-button.p-fileupload-choose-button:not(:disabled):hover) {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent-text);
+}
+.kyc-doc :deep(.p-fileupload-choose-button .p-button-label) {
+  font-weight: 600;
+}
+.kyc-doc :deep(.p-message) {
+  grid-column: 1 / -1;
+  order: 10;
+  margin: 8px 0 0;
+  border-radius: 12px;
+}
+.kyc-doc :deep(.p-message .p-message-text) {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.kyc-doc :deep(.p-fileupload-basic-content input[type='file']) {
+  display: none;
+}
+.kyc-doc-error {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+}
+
+/* Review */
+.kyc-review {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.kyc-review-card {
+  padding: 14px 16px 6px;
+  box-shadow: none;
+}
+.kyc-review-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.kyc-kvs {
+  margin: 4px 0 0;
+}
+.kyc-kvs dd {
+  max-width: 60%;
+  overflow-wrap: anywhere;
+}
+.kyc-review-docs {
+  display: flex;
+  flex-direction: column;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.kyc-review-docs li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  font-size: 14px;
+}
+.kyc-review-docs li + li {
+  border-top: 1px solid var(--line);
+}
+.kyc-review-docs li i {
+  flex: none;
+  margin-top: 1px;
+  font-size: 18px;
+  color: var(--down);
+}
+.kyc-review-docs li.is-ok i {
+  color: var(--up);
+}
+.kyc-review-doc-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.kyc-review-doc-main small {
+  font-size: 12.5px;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+.kyc-info {
+  margin: 6px 0 0;
+  padding-inline-start: 18px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.kyc-info li + li {
+  margin-top: 4px;
+}
+
+/* Navigation */
+.kyc-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 4px;
+}
+.kyc-nav.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ======================== Website layout ======================== */
+.kyc.is-desk {
+  padding: 0;
+}
+.kyc.is-desk .kyc-head {
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.kyc.is-desk .kyc-swap {
+  padding: 24px 26px;
+  border-radius: var(--r-card);
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+html:not(.dark) .kyc.is-desk .kyc-swap {
+  border-color: rgb(16 20 28 / 0.05);
+}
+.kyc.is-desk .kyc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+.kyc.is-desk .kyc-grid .is-wide {
+  grid-column: 1 / -1;
+}
+.kyc.is-desk .kyc-review {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.kyc.is-desk .kyc-review-card {
+  background: var(--fill);
+  border-color: transparent;
+}
+.kyc.is-desk .kyc-nav {
+  display: flex;
+  justify-content: space-between;
+}
+.kyc.is-desk .kyc-nav.is-single {
+  justify-content: flex-end;
 }
 </style>
