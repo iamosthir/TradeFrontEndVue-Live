@@ -159,6 +159,7 @@ const ROUTE_TITLES = {
   packages: 'common.packages',
   'ai-technology': 'common.aiTechnology',
   'user-dashboard': 'common.dashboard',
+  'validate-user-access': 'validateAccess.title',
   'user.settings': 'user.myProfile',
   'user.security': 'user.security',
   'user.notifications': 'user.notifications',

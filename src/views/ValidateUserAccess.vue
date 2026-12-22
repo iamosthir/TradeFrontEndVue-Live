@@ -1,7 +1,8 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
+import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { getAuthenticatedLandingRoute } from '@/utils/authenticatedLandingRoute'
 
@@ -88,114 +89,163 @@ const validateToken = async () => {
 onMounted(() => {
   validateToken()
 })
+
+// ---------------------------------------------------------------------------
+// Design v2 — presentation only. The /check-user request above is unchanged.
+// ---------------------------------------------------------------------------
+const { t } = useI18n()
+
+// The error messages above stay as they are; this shows them translated.
+const ERROR_KEYS = {
+  'Token is missing': 'validateAccess.missing',
+  'Token is not valid': 'validateAccess.invalid',
+}
+const errorText = computed(() => {
+  const key = ERROR_KEYS[errorMessage.value]
+  return key ? t(key) : errorMessage.value
+})
 </script>
 
 <template>
-  <div
-    class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-surface-900 via-surface-800 to-surface-900"
-  >
-    <div class="max-w-md w-full">
-      <div v-if="isValidating" class="text-center">
-        <!-- Loading Animation -->
-        <div class="mb-8">
-          <div class="relative inline-block">
-            <!-- Outer rotating ring -->
-            <div
-              class="w-24 h-24 border-4 border-primary-500/30 border-t-primary-500 rounded-full animate-spin"
-            ></div>
-            <!-- Inner pulsing circle -->
-            <div class="absolute inset-0 flex items-center justify-center">
-              <div class="w-16 h-16 bg-primary-500/20 rounded-full animate-pulse"></div>
-            </div>
-            <!-- Center icon -->
-            <div class="absolute inset-0 flex items-center justify-center">
-              <i class="pi pi-lock text-primary-400 text-2xl"></i>
-            </div>
-          </div>
-        </div>
+  <div class="va">
+    <div class="va-glow" aria-hidden="true"></div>
 
-        <!-- Loading Text -->
-        <div class="space-y-4">
-          <h2 class="text-3xl font-bold text-white">
-            Logging In
-            <span class="inline-flex">
-              <span class="animate-pulse delay-0">.</span>
-              <span class="animate-pulse delay-100">.</span>
-              <span class="animate-pulse delay-200">.</span>
-            </span>
-          </h2>
-          <p class="text-surface-400 text-lg">Please wait while we validate your access</p>
+    <Transition name="ds-fade-fast" mode="out-in">
+      <!-- Checking the link -->
+      <div v-if="isValidating" key="checking" class="va-card" role="status" aria-live="polite">
+        <div class="va-mark">
+          <span class="va-ring" aria-hidden="true"></span>
+          <i class="ph ph-lock-simple" aria-hidden="true"></i>
         </div>
-
-        <!-- Progress bar -->
-        <div class="mt-8 w-full bg-surface-700 rounded-full h-2 overflow-hidden">
-          <div
-            class="h-full bg-gradient-to-r from-primary-500 to-primary-500 rounded-full animate-progress"
-          ></div>
-        </div>
+        <h1 class="va-title">{{ t('validateAccess.title') }}</h1>
+        <p class="va-text">{{ t('validateAccess.text') }}</p>
+        <div class="va-bar" aria-hidden="true"><span></span></div>
       </div>
 
       <!-- Error State -->
-      <div v-else class="text-center bg-surface-800 rounded-xl p-8 shadow-2xl">
-        <div class="mb-6">
-          <div
-            class="w-20 h-20 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto"
-          >
-            <i class="pi pi-exclamation-triangle text-yellow-500 text-4xl"></i>
-          </div>
+      <div v-else key="failed" class="va-card" role="alert">
+        <div class="va-mark is-warn">
+          <i class="ph-fill ph-warning" aria-hidden="true"></i>
         </div>
-        <h2 class="text-2xl font-bold text-white mb-4">Validation Failed</h2>
-        <p class="text-surface-400 mb-6">{{ errorMessage }}</p>
+        <h1 class="va-title">{{ t('validateAccess.failedTitle') }}</h1>
+        <p class="va-text">{{ errorText }}</p>
         <button
+          type="button"
+          class="ds-btn ds-btn-primary ds-btn-lg ds-btn-block va-action"
           @click="router.push({ name: 'login' })"
-          class="px-6 py-3 bg-primary-600 hover:bg-primary-700 text-on-primary rounded-lg transition-colors"
         >
-          Go to Login
+          <span class="ds-btn-label">{{ t('validateAccess.goToLogin') }}</span>
+          <i class="ph ph-arrow-right ds-flip-rtl"></i>
         </button>
       </div>
-    </div>
+    </Transition>
   </div>
 </template>
 
 <style scoped>
-@keyframes progress {
-  0% {
-    width: 0%;
+.va {
+  position: relative;
+  isolation: isolate;
+  min-height: calc(100dvh - var(--ds-shell-top));
+  display: grid;
+  place-items: center;
+  padding: 32px var(--gutter) calc(var(--safe-bottom) + 48px);
+}
+.va-glow {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(60% 45% at 50% 38%, var(--accent-soft), transparent 70%);
+}
+.va-card {
+  width: min(400px, 100%);
+  padding: 32px 24px 28px;
+  border-radius: 28px;
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-float);
+  text-align: center;
+  animation: ds-rise 560ms var(--ease-out) both;
+}
+.va-mark {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 32px;
+}
+.va-mark.is-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 36px;
+  animation: ds-mark-in 640ms var(--spring) both;
+}
+/* Ring that turns around the lock while the link is checked */
+.va-ring {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  border-top-color: var(--accent);
+  border-inline-end-color: var(--accent);
+  animation: ds-spin 900ms linear infinite;
+}
+.va-title {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.va-text {
+  margin-top: 6px;
+  font-size: 14.5px;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.va-bar {
+  position: relative;
+  height: 4px;
+  margin-top: 24px;
+  border-radius: var(--r-pill);
+  background: var(--fill-strong);
+  overflow: hidden;
+}
+.va-bar > span {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--accent);
+  animation: va-indeterminate 1.4s var(--ease-ios) infinite;
+}
+@keyframes va-indeterminate {
+  from {
+    transform: translate3d(calc(-100% * var(--dir)), 0, 0);
   }
-  100% {
-    width: 100%;
-  }
-}
-
-.animate-progress {
-  animation: progress 2s ease-in-out infinite;
-}
-
-.delay-0 {
-  animation-delay: 0s;
-}
-
-.delay-100 {
-  animation-delay: 0.1s;
-}
-
-.delay-200 {
-  animation-delay: 0.2s;
-}
-
-@keyframes spin {
   to {
-    transform: rotate(360deg);
+    transform: translate3d(calc(250% * var(--dir)), 0, 0);
   }
 }
-
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
+.va-action {
+  margin-top: 24px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .va-ring {
+    animation-duration: 2.4s;
   }
-  50% {
-    opacity: 0.5;
+  .va-bar > span {
+    animation: none;
+    width: 60%;
+  }
+}
+@media (min-width: 1024px) {
+  .va-card {
+    padding: 40px 36px 32px;
   }
 }
 </style>

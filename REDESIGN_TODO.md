@@ -40,8 +40,10 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
   - Done: split screen on desktop, stacked on mobile, Sign in / Register switch, register in two steps (still one `/register` request), server field errors open the step that holds them. Payloads checked field by field. Adds `DsSeg`, `DsSwitch` and the `ds-select` style for PrimeVue dropdowns.
   - Fixed: the phone code search now finds countries by name too (`filterBy` is not a PrimeVue 4 option; it is `filter-fields`). Date of birth is now a date field, so the date sent is the one picked (the old calendar sent the day before for users east of UTC).
   - Clean-up for later: the `.login-glass` rules in `src/style.css` no longer match anything. `.auth_page_bg` is still used by About and Support.
-- [ ] **2. Validate user access** — `/validate-user-access/:token` → `views/ValidateUserAccess.vue`
+- [x] **2. Validate user access** — `/validate-user-access/:token` → `views/ValidateUserAccess.vue`
   - API: `/check-user` · No mockup screen: loading/success/error state in the new style
+  - Done: checking and failed states in the new style, page text translated in all four languages. Same request (POST, empty body, link token in the Authorization header), same session handling and redirect.
+  - Not changed: the toast texts are still English (they live in the page logic). If someone is already signed in, `ClientApi.js` replaces the link's token with their stored one, so the link checks the wrong account.
 
 ## 2. Main tabs
 

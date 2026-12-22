@@ -770,5 +770,13 @@
     "openMenu": "Ouvrir le menu",
     "accountMenu": "Menu du compte",
     "openOrders": "Ordres ouverts"
+  },
+  "validateAccess": {
+    "title": "Connexion en cours",
+    "text": "Veuillez patienter pendant que nous vérifions votre accès",
+    "failedTitle": "Échec de la vérification",
+    "invalid": "Le jeton n’est pas valide",
+    "missing": "Le jeton est manquant",
+    "goToLogin": "Aller à la connexion"
   }
 }

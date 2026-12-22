@@ -770,5 +770,13 @@
     "openMenu": "Menü öffnen",
     "accountMenu": "Kontomenü",
     "openOrders": "Offene Orders"
+  },
+  "validateAccess": {
+    "title": "Anmeldung läuft",
+    "text": "Bitte warten Sie, während wir Ihren Zugang prüfen",
+    "failedTitle": "Prüfung fehlgeschlagen",
+    "invalid": "Das Token ist ungültig",
+    "missing": "Das Token fehlt",
+    "goToLogin": "Zur Anmeldung"
   }
 }

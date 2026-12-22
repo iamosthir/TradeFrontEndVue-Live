@@ -942,5 +942,13 @@
     "openMenu": "Open menu",
     "accountMenu": "Account menu",
     "openOrders": "Open orders"
+  },
+  "validateAccess": {
+    "title": "Logging in",
+    "text": "Please wait while we validate your access",
+    "failedTitle": "Validation failed",
+    "invalid": "Token is not valid",
+    "missing": "Token is missing",
+    "goToLogin": "Go to Login"
   }
 }
