@@ -717,7 +717,28 @@
     "invalidAmount": "Ungültiger Betrag",
     "minimumIs": "Der Mindestinvestitionsbetrag beträgt ${amount}",
     "success": "Erfolg",
-    "joinedSuccess": "Sie sind diesem Paket beigetreten. Vielen Dank!"
+    "joinedSuccess": "Sie sind diesem Paket beigetreten. Vielen Dank!",
+    "maximumIs": "Der maximale Anlagebetrag beträgt ${amount}",
+    "applySuccess": "Antrag gesendet! Sie werden angemeldet, sobald ein Administrator ihn genehmigt.",
+    "applyFailed": "Ihr Antrag konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+    "applicationPending": "Antrag ausstehend",
+    "applicationPendingDetail": "Ihr Antrag für dieses Paket wartet auf die Genehmigung durch einen Administrator.",
+    "details": {
+      "expectedReturn": "Erwartete Rendite",
+      "withdrawalLimit": "Auszahlungslimit",
+      "giftBonus": "Bonus",
+      "dailyTradeLimit": "Tägliches Trade-Limit",
+      "totalTradeLimit": "Gesamtes Trade-Limit",
+      "increment": "Steigerung",
+      "allDetails": "Alle Details",
+      "lessDetails": "Weniger Details"
+    },
+    "status": {
+      "pending": "Antrag ausstehend",
+      "approved": "Abonniert",
+      "rejected": "Antrag abgelehnt",
+      "completed": "Abgeschlossen"
+    }
   },
   "verificationDocuments": {
     "title": "Verifizierungsdokumente",

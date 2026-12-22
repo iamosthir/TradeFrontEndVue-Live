@@ -151,8 +151,9 @@ watch(
   },
 )
 
-// Mobile top bar: brand on the main tabs, back + title on inner screens
-const TAB_ROUTES = ['home', 'packages', 'live.trade', 'wallet', 'orders']
+// Mobile top bar: brand on the main tabs, back + title on inner screens.
+// AI Technology shares the Plans tab with Packages.
+const TAB_ROUTES = ['home', 'packages', 'ai-technology', 'live.trade', 'wallet', 'orders']
 const ROUTE_TITLES = {
   about: 'common.about',
   support: 'common.support',

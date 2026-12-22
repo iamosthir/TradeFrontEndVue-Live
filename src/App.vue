@@ -59,7 +59,8 @@ onMounted(() => {
 //   app, between tabs   cross-fade
 //   app, inner screens  slide in from the end (forward), from the start (back)
 // ---------------------------------------------------------------------------
-const TAB_ROUTES = ['home', 'packages', 'live.trade', 'wallet', 'orders']
+// AI Technology is the second half of the Plans tab (with Packages), as in the mockup.
+const TAB_ROUTES = ['home', 'packages', 'ai-technology', 'live.trade', 'wallet', 'orders']
 const desktopQuery = window.matchMedia('(min-width: 1024px)')
 const pageTransition = ref('ds-page')
 

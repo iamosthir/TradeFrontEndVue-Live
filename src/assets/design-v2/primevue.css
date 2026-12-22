@@ -192,3 +192,37 @@ html.dark .p-inputnumber.ds-num .p-inputnumber-button.ds-num-btn {
 .p-inputnumber.ds-num:focus-within {
   box-shadow: 0 0 0 2px var(--accent);
 }
+
+/* ---- InputNumber as a plain field inside a ds-input-wrap ----
+   <div class="ds-input-wrap">
+     <InputNumber input-id="…" :pt="{ root: { class: 'ds-num-field' } }" />
+   </div>
+   The wrap draws the box and the focus ring; the input itself has none. */
+.p-inputnumber.ds-num-field {
+  flex: 1;
+  min-width: 0;
+}
+.p-inputnumber.ds-num-field .p-inputnumber-input.p-inputtext,
+.p-inputnumber.ds-num-field .p-inputnumber-input.p-inputtext:enabled:hover,
+.p-inputnumber.ds-num-field .p-inputnumber-input.p-inputtext:enabled:focus {
+  width: 100%;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  outline: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 550;
+  direction: ltr;
+}
+[dir='rtl'] .p-inputnumber.ds-num-field .p-inputnumber-input.p-inputtext {
+  text-align: right;
+}
+.p-inputnumber.ds-num-field .p-inputnumber-input.p-inputtext::placeholder {
+  color: var(--text-3);
+  opacity: 1;
+}

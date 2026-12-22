@@ -1,12 +1,13 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import Button from 'primevue/button'
-import Dialog from 'primevue/dialog'
 import InputNumber from 'primevue/inputnumber'
 import { useToast } from 'primevue/usetoast'
 import { useAuthStore } from '@/stores/auth'
+import DsSheet from '@/components/v2/DsSheet.vue'
+import DsSeg from '@/components/v2/DsSeg.vue'
+import { useIsDesktop } from '@/composables/useBreakpoint'
 
 const router = useRouter()
 const toast = useToast()
@@ -77,17 +78,6 @@ const fetchPackages = async () => {
 const formatPrice = (price) => {
   if (!price) return '0'
   return price.toString().replace(/,/g, '')
-}
-
-// Get package color based on type or name
-const getPackageColor = (pkg, index) => {
-  const nameLower = pkg.name?.toLowerCase() || ''
-  if (nameLower.includes('gold') || nameLower.includes('premium')) return 'yellow'
-  if (nameLower.includes('silver') || nameLower.includes('professional')) return 'purple'
-  if (nameLower.includes('bronze') || nameLower.includes('basic')) return 'blue'
-
-  const colors = ['blue', 'purple', 'green', 'yellow', 'pink']
-  return colors[index % colors.length]
 }
 
 // Check if package is popular (can be based on type or custom logic)
@@ -272,290 +262,554 @@ onMounted(() => {
   fetchPackages()
   fetchMySubscriptions()
 })
+
+// ---------------------------------------------------------------------------
+// Design v2 — presentation only. The requests, validation and messages above
+// are unchanged.
+// ---------------------------------------------------------------------------
+const isDesktop = useIsDesktop()
+
+// App layout: Packages and AI Technology sit under one Plans tab, as in the
+// mockup. Picking AI Technology opens its page (its own route and requests).
+const plansTab = ref('packages')
+const planTabs = [
+  { value: 'packages', label: t('common.packages') },
+  { value: 'ai', label: t('common.aiTechnology') },
+]
+watch(plansTab, (value) => {
+  if (value === 'ai') router.push({ name: 'ai-technology' })
+})
+
+// "All details" panel, one card at a time
+const expanded = ref(null)
+const toggleDetails = (pkg) => {
+  expanded.value = expanded.value === pkg.id ? null : pkg.id
+}
+
+// Amounts with thousands separators; cents only when there are any.
+const amountText = (value) => {
+  const num = parseFloat(formatPrice(value))
+  if (Number.isNaN(num)) return ''
+  return num.toLocaleString('en-US', {
+    minimumFractionDigits: num % 1 ? 2 : 0,
+    maximumFractionDigits: 2,
+  })
+}
+const money = (value) => {
+  if (value === null || value === undefined || value === '') return '-'
+  const text = amountText(value)
+  return text ? '$' + text : '-'
+}
+const hasValue = (value) => value !== null && value !== undefined && value !== ''
+
+// The plan's own checkpoints from the admin panel (in the current language):
+// the full feature list minus the standard lines built from the plan fields.
+const customFeatures = (pkg) => {
+  const standard = getPackageFeatures({ ...pkg, features: null, features_translations: null })
+  return getPackageFeatures(pkg).slice(standard.length)
+}
+
+const statusOf = (pkg) => subscriptionFor(pkg)?.status || ''
+const STATUS_PILL = {
+  Pending: 'ds-pill-warn',
+  Approved: 'ds-pill-up',
+  Rejected: 'ds-pill-down',
+  Completed: '',
+}
+const STATUS_ICON = {
+  Pending: 'ph-clock',
+  Approved: 'ph-check-circle',
+  Rejected: 'ph-x-circle',
+  Completed: 'ph-flag-checkered',
+}
+const statusText = (status) => t(`packages.status.${status.toLowerCase()}`)
 </script>
 
 <template>
-  <div
-    class="min-h-screen bg-gradient-to-br from-surface-900 via-surface-800 to-surface-900 text-white p-4 md:p-8"
-  >
-    <div class="max-w-7xl mx-auto">
-      <!-- Header -->
-      <div class="text-center mb-12 pt-8">
-        <h1 class="text-4xl md:text-5xl font-bold mb-4">{{ t('packages.title') }}</h1>
-        <p class="text-xl text-surface-400 max-w-2xl mx-auto">
-          {{ t('packages.subtitle') }}
-        </p>
+  <div :class="isDesktop ? 'ds-page' : 'pk'">
+    <!-- Header -->
+    <header v-if="isDesktop" class="ds-page-head">
+      <div>
+        <h1 class="ds-h1">{{ t('packages.title') }}</h1>
+        <p class="ds-sub">{{ t('packages.subtitle') }}</p>
       </div>
-
-      <!-- Loading State -->
-      <div v-if="loading" class="text-center py-12">
-        <i class="pi pi-spin pi-spinner text-5xl text-blue-500 mb-4"></i>
-        <p class="text-surface-400 text-lg">{{ t('packages.loading') }}</p>
+    </header>
+    <template v-else>
+      <header class="pk-head ds-pad">
+        <h1 class="pk-title">{{ t('bottomNav.plans') }}</h1>
+      </header>
+      <div class="ds-pad pk-seg">
+        <DsSeg v-model="plansTab" :options="planTabs" :label="t('bottomNav.plans')" />
       </div>
+      <p class="ds-pad pk-sub">{{ t('packages.subtitle') }}</p>
+    </template>
 
-      <!-- No Packages -->
-      <div
-        v-else-if="packages.length === 0"
-        class="text-center py-12 bg-surface-800/40 rounded-2xl border border-surface-700"
-      >
-        <i class="pi pi-inbox text-5xl text-surface-500 mb-4"></i>
-        <p class="text-surface-400 text-lg">{{ t('packages.noPackages') }}</p>
-      </div>
-
-      <!-- Package Cards -->
-      <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-        <div v-for="(pkg, index) in packages" :key="pkg.id" class="relative group">
-          <!-- Popular Badge -->
-          <div
-            v-if="isPopular(pkg)"
-            class="absolute -top-4 left-1/2 transform -translate-x-1/2 z-10"
-          >
-            <span
-              class="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 py-1 rounded-full text-sm font-semibold shadow-lg"
-            >
-              {{ t('packages.mostPopular') }}
-            </span>
+    <div :class="isDesktop ? '' : 'ds-pad'">
+      <!-- Loading -->
+      <div v-if="loading" class="pk-list" aria-hidden="true">
+        <div v-for="n in 3" :key="n" class="ds-card pk-card">
+          <div class="ds-skel" style="width: 110px; height: 18px"></div>
+          <div class="ds-skel" style="width: 80px; height: 12px; margin-top: 8px"></div>
+          <div class="ds-skel" style="width: 150px; height: 30px; margin-top: 22px"></div>
+          <div class="pk-specs">
+            <div v-for="m in 4" :key="m" class="ds-skel" style="height: 52px"></div>
           </div>
+        </div>
+      </div>
 
-          <!-- Card -->
-          <div
-            class="h-full bg-surface-800/40 backdrop-blur-lg border border-surface-700 rounded-2xl p-8 transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:border-surface-600 relative overflow-hidden"
-            :class="{
-              'ring-2 ring-purple-500 ring-offset-2 ring-offset-surface-900': isPopular(pkg),
-            }"
-          >
-            <!-- Glass effect overlay on hover -->
-            <div
-              class="absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-10 transition-opacity duration-300"
-              :class="{
-                'from-blue-500 to-cyan-500': getPackageColor(pkg, index) === 'blue',
-                'from-purple-500 to-pink-500': getPackageColor(pkg, index) === 'purple',
-                'from-green-500 to-emerald-500': getPackageColor(pkg, index) === 'green',
-                'from-yellow-500 to-orange-500': getPackageColor(pkg, index) === 'yellow',
-                'from-pink-500 to-rose-500': getPackageColor(pkg, index) === 'pink',
-              }"
-            ></div>
+      <!-- No packages -->
+      <div v-else-if="packages.length === 0" class="ds-card ds-empty">
+        <div class="ds-empty-icon"><i class="ph ph-package"></i></div>
+        <div class="ds-empty-title">{{ t('packages.noPackages') }}</div>
+      </div>
 
-            <!-- Content -->
-            <div class="relative z-10">
-              <!-- Package Logo (full URL resolved by the API from ADMIN_URL) -->
-              <div v-if="pkg.plan_logo_url" class="mb-4">
-                <img :src="pkg.plan_logo_url" :alt="pkg.name" class="h-16 w-auto mx-auto" />
-              </div>
-
-              <!-- Application status -->
-              <div v-if="subscriptionFor(pkg)" class="mb-3">
-                <span
-                  class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
-                  :class="{
-                    'bg-amber-500/15 text-amber-300 border border-amber-500/40':
-                      subscriptionFor(pkg).status === 'Pending',
-                    'bg-green-500/15 text-green-300 border border-green-500/40':
-                      subscriptionFor(pkg).status === 'Approved',
-                    'bg-rose-500/15 text-rose-300 border border-rose-500/40':
-                      subscriptionFor(pkg).status === 'Rejected',
-                  }"
-                >
-                  <i
-                    class="pi text-[10px]"
-                    :class="{
-                      'pi-clock': subscriptionFor(pkg).status === 'Pending',
-                      'pi-check-circle': subscriptionFor(pkg).status === 'Approved',
-                      'pi-times-circle': subscriptionFor(pkg).status === 'Rejected',
-                    }"
-                  ></i>
-                  {{ t(`packages.status.${subscriptionFor(pkg).status.toLowerCase()}`) }}
-                </span>
-              </div>
-
-              <!-- Package Name -->
-              <h3 class="text-2xl font-bold mb-2">{{ pkg.name }}</h3>
-              <p v-if="pkg.type" class="text-surface-400 text-sm mb-6 h-12">
+      <!-- Package cards -->
+      <div v-else class="pk-list">
+        <article
+          v-for="(pkg, index) in packages"
+          :key="pkg.id"
+          class="ds-card pk-card ds-rise"
+          :class="{ 'is-popular': isPopular(pkg) }"
+          :style="{ '--i': index }"
+        >
+          <div class="pk-top">
+            <img v-if="pkg.plan_logo_url" :src="pkg.plan_logo_url" alt="" class="pk-logo" />
+            <div class="pk-id">
+              <h3 class="pk-name">
+                <bdi>{{ pkg.name }}</bdi>
+              </h3>
+              <div v-if="pkg.type" class="pk-type">
                 {{ t('packages.packageType', { type: pkg.type }) }}
-              </p>
-
-              <!-- Price -->
-              <div class="mb-8">
-                <div class="flex items-baseline justify-center">
-                  <span class="text-5xl font-bold">${{ formatPrice(pkg.price) }}</span>
-                </div>
-                <p class="text-surface-400 text-sm text-center mt-2">
-                  {{ t('packages.startingInvestment') }}
-                </p>
               </div>
-
-              <!-- Features List -->
-              <ul class="space-y-3 mb-8 min-h-[200px]">
-                <li
-                  v-for="(feature, idx) in getPackageFeatures(pkg)"
-                  :key="idx"
-                  class="flex items-start text-sm"
-                >
-                  <i class="pi pi-check-circle text-green-400 mr-3 mt-1 flex-shrink-0"></i>
-                  <span class="text-surface-300">{{ feature }}</span>
-                </li>
-              </ul>
-
-              <!-- Join Now Button -->
-              <Button
-                :label="
-                  subscriptionFor(pkg)?.status === 'Pending'
-                    ? t('packages.applicationPending')
-                    : subscriptionFor(pkg)?.status === 'Approved'
-                      ? t('packages.status.approved')
-                      : t('packages.joinNow')
-                "
-                :icon="
-                  subscriptionFor(pkg)?.status === 'Pending'
-                    ? 'pi pi-clock'
-                    : subscriptionFor(pkg)?.status === 'Approved'
-                      ? 'pi pi-check'
-                      : 'pi pi-arrow-right'
-                "
-                :disabled="subscriptionFor(pkg)?.status === 'Pending'"
-                @click="handleJoinNow(pkg)"
-                class="w-full font-semibold py-3 transition-all duration-300"
-                :class="{
-                  'bg-blue-600 hover:bg-blue-700 border-blue-600':
-                    getPackageColor(pkg, index) === 'blue',
-                  'bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 border-0':
-                    getPackageColor(pkg, index) === 'purple',
-                  'bg-green-600 hover:bg-green-700 border-green-600':
-                    getPackageColor(pkg, index) === 'green',
-                  'bg-gradient-to-r from-yellow-600 to-orange-600 hover:from-yellow-700 hover:to-orange-700 border-0':
-                    getPackageColor(pkg, index) === 'yellow',
-                  'bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 border-0':
-                    getPackageColor(pkg, index) === 'pink',
-                }"
-              />
+            </div>
+            <div class="pk-tags">
+              <span v-if="isPopular(pkg)" class="ds-pill ds-pill-accent">{{
+                t('packages.mostPopular')
+              }}</span>
+              <span
+                v-if="statusOf(pkg) === 'Rejected' || statusOf(pkg) === 'Completed'"
+                class="ds-pill"
+                :class="STATUS_PILL[statusOf(pkg)]"
+              >
+                <i :class="['ph', STATUS_ICON[statusOf(pkg)]]"></i>{{ statusText(statusOf(pkg)) }}
+              </span>
             </div>
           </div>
-        </div>
+
+          <div class="pk-price">
+            <span>{{ t('packages.startingInvestment') }}</span>
+            <div class="pk-amount">
+              <span class="ds-ltr">{{ money(pkg.price) }}</span>
+            </div>
+          </div>
+
+          <div class="pk-specs">
+            <div>
+              <span>{{ t('packages.details.expectedReturn') }}</span>
+              <b
+                ><bdi>{{ pkg.expected_return || '-' }}</bdi></b
+              >
+            </div>
+            <div>
+              <span>{{ t('packages.dialog.duration') }}</span>
+              <b
+                ><bdi>{{ pkg.expiration || '-' }}</bdi></b
+              >
+            </div>
+            <div>
+              <span>{{ t('packages.details.withdrawalLimit') }}</span>
+              <b
+                ><span class="ds-ltr">{{ money(pkg.w_limit) }}</span></b
+              >
+            </div>
+            <div>
+              <span>{{ t('packages.details.giftBonus') }}</span>
+              <b
+                ><span class="ds-ltr">{{ parseFloat(pkg.gift) ? money(pkg.gift) : '-' }}</span></b
+              >
+            </div>
+          </div>
+
+          <div class="ds-reveal" :class="{ 'is-open': expanded === pkg.id }">
+            <div :id="`pk-more-${pkg.id}`">
+              <dl class="pk-more">
+                <div v-if="hasValue(pkg.min_price)" class="ds-kv">
+                  <dt>{{ t('packages.dialog.minInvestment') }}</dt>
+                  <dd class="ds-ltr">{{ money(pkg.min_price) }}</dd>
+                </div>
+                <div v-if="hasValue(pkg.max_price)" class="ds-kv">
+                  <dt>{{ t('packages.dialog.maxInvestment') }}</dt>
+                  <dd class="ds-ltr">{{ money(pkg.max_price) }}</dd>
+                </div>
+                <div v-if="pkg.increment_interval && pkg.increment_amount" class="ds-kv">
+                  <dt>{{ t('packages.details.increment') }}</dt>
+                  <dd>
+                    <bdi
+                      >{{ pkg.increment_amount }} {{ pkg.increment_type || '' }}
+                      {{ pkg.increment_interval }}</bdi
+                    >
+                  </dd>
+                </div>
+                <div v-if="pkg.daily_trade_limit" class="ds-kv">
+                  <dt>{{ t('packages.details.dailyTradeLimit') }}</dt>
+                  <dd>{{ pkg.daily_trade_limit }}</dd>
+                </div>
+                <div v-if="pkg.total_trade_limit" class="ds-kv">
+                  <dt>{{ t('packages.details.totalTradeLimit') }}</dt>
+                  <dd>{{ pkg.total_trade_limit }}</dd>
+                </div>
+              </dl>
+              <ul v-if="customFeatures(pkg).length" class="pk-feats">
+                <li v-for="(feature, idx) in customFeatures(pkg)" :key="idx">
+                  <i class="ph-fill ph-check-circle"></i><span dir="auto">{{ feature }}</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="pk-actions">
+            <button
+              type="button"
+              class="ds-btn ds-btn-ghost ds-btn-sm pk-more-btn"
+              :aria-expanded="expanded === pkg.id"
+              :aria-controls="`pk-more-${pkg.id}`"
+              @click="toggleDetails(pkg)"
+            >
+              {{
+                expanded === pkg.id
+                  ? t('packages.details.lessDetails')
+                  : t('packages.details.allDetails')
+              }}
+              <i class="ph ph-caret-down pk-caret" :class="{ 'is-open': expanded === pkg.id }"></i>
+            </button>
+            <span v-if="statusOf(pkg) === 'Pending'" class="ds-pill ds-pill-warn">
+              <i class="ph ph-clock"></i>{{ t('packages.applicationPending') }}
+            </span>
+            <button
+              v-else
+              type="button"
+              class="ds-btn ds-btn-sm"
+              :class="
+                statusOf(pkg) === 'Approved'
+                  ? 'ds-btn-secondary'
+                  : isPopular(pkg)
+                    ? 'ds-btn-primary'
+                    : 'ds-btn-tint'
+              "
+              @click="handleJoinNow(pkg)"
+            >
+              <template v-if="statusOf(pkg) === 'Approved'">
+                <i class="ph ph-check"></i>{{ t('packages.status.approved') }}
+              </template>
+              <template v-else>{{ t('packages.joinNow') }}</template>
+            </button>
+          </div>
+        </article>
       </div>
 
-      <!-- Contact Support -->
-      <div class="text-center mt-12">
-        <p class="text-surface-400 mb-4">{{ t('packages.helpText') }}</p>
-        <Button
-          :label="t('packages.contactSupport')"
-          icon="pi pi-envelope"
-          class="bg-surface-700 hover:bg-surface-600 border-surface-600"
+      <!-- Contact support -->
+      <section class="ds-card pk-help">
+        <span class="pk-help-icon"><i class="ph ph-lifebuoy"></i></span>
+        <p class="pk-help-text">{{ t('packages.helpText') }}</p>
+        <button
+          type="button"
+          class="ds-btn ds-btn-secondary ds-btn-sm"
           @click="router.push({ name: 'support' })"
-        />
-      </div>
+        >
+          <i class="ph ph-envelope-simple"></i>
+          <span class="ds-btn-label">{{ t('packages.contactSupport') }}</span>
+        </button>
+      </section>
     </div>
 
-    <!-- Join Package Dialog -->
-    <Dialog
-      v-model:visible="joinDialogVisible"
-      modal
-      :header="t('packages.dialog.title', { name: selectedPackage?.name })"
-      :style="{ width: '500px' }"
-      :pt="{
-        root: { class: 'bg-surface-800 border border-surface-700 rounded-lg shadow-2xl' },
-        header: { class: 'bg-surface-900 text-white border-b border-surface-700 px-6 py-4' },
-        content: { class: 'bg-surface-800 text-white px-6 py-6' },
-        footer: { class: 'bg-surface-900 border-t border-surface-700 px-6 py-4' },
-      }"
+    <!-- Join package -->
+    <DsSheet
+      v-model:open="joinDialogVisible"
+      :title="selectedPackage ? t('packages.dialog.title', { name: selectedPackage.name }) : ''"
     >
-      <div class="space-y-6">
-        <!-- Package Info -->
-        <div class="p-4 bg-blue-900/20 border border-blue-500/50 rounded-lg">
-          <div class="flex justify-between items-center mb-2">
-            <span class="text-surface-400 text-sm">{{ t('packages.dialog.package') }}</span>
-            <span class="font-semibold">{{ selectedPackage?.name }}</span>
+      <div v-if="selectedPackage" class="ds-stack-16">
+        <dl class="ds-card pk-sheet-kv">
+          <div class="ds-kv">
+            <dt>{{ t('packages.dialog.minInvestment') }}</dt>
+            <dd class="ds-ltr">{{ money(selectedPackage.min_price) }}</dd>
           </div>
-          <div class="flex justify-between items-center mb-2">
-            <span class="text-surface-400 text-sm">{{ t('packages.dialog.minInvestment') }}</span>
-            <span class="font-semibold">${{ formatPrice(selectedPackage?.min_price) }}</span>
+          <div v-if="selectedPackage.max_price" class="ds-kv">
+            <dt>{{ t('packages.dialog.maxInvestment') }}</dt>
+            <dd class="ds-ltr">{{ money(selectedPackage.max_price) }}</dd>
           </div>
-          <div v-if="selectedPackage?.max_price" class="flex justify-between items-center mb-2">
-            <span class="text-surface-400 text-sm">{{ t('packages.dialog.maxInvestment') }}</span>
-            <span class="font-semibold">{{ selectedPackage?.max_price }}</span>
+          <div v-if="selectedPackage.expiration" class="ds-kv">
+            <dt>{{ t('packages.dialog.duration') }}</dt>
+            <dd>
+              <bdi>{{ selectedPackage.expiration }}</bdi>
+            </dd>
           </div>
-          <div v-if="selectedPackage?.expiration" class="flex justify-between items-center">
-            <span class="text-surface-400 text-sm">{{ t('packages.dialog.duration') }}</span>
-            <span class="font-semibold">{{ selectedPackage?.expiration }}</span>
-          </div>
-        </div>
+        </dl>
 
-        <!-- Investment Amount Input -->
-        <div>
-          <label for="investment" class="block text-sm font-medium mb-2 text-surface-300">
+        <div class="ds-field">
+          <label for="investment" class="ds-field-label">
             {{ t('packages.dialog.investmentAmount') }}
           </label>
-          <InputNumber
-            id="investment"
-            v-model="investmentAmount"
-            mode="currency"
-            currency="USD"
-            locale="en-US"
-            :min="parseFloat(formatPrice(selectedPackage?.min_price))"
-            :placeholder="t('packages.dialog.enterAmount')"
-            class="w-full"
-            :pt="{
-              root: { class: 'w-full' },
-              input: {
-                class:
-                  'w-full bg-surface-700 border-surface-600 text-white placeholder-surface-400 px-4 py-3 rounded-lg',
-              },
-            }"
-          />
-          <p class="text-xs text-surface-400 mt-1">
-            {{ t('packages.dialog.minimum', { amount: formatPrice(selectedPackage?.min_price) }) }}
+          <div class="ds-input-wrap">
+            <InputNumber
+              v-model="investmentAmount"
+              input-id="investment"
+              mode="currency"
+              currency="USD"
+              locale="en-US"
+              :min="parseFloat(formatPrice(selectedPackage?.min_price))"
+              :placeholder="t('packages.dialog.enterAmount')"
+              :pt="{ root: { class: 'ds-num-field' } }"
+            />
+          </div>
+          <p class="ds-field-help">
+            {{ t('packages.dialog.minimum', { amount: amountText(selectedPackage?.min_price) }) }}
           </p>
         </div>
 
-        <!-- Info Message -->
-        <div class="p-4 bg-yellow-900/20 border border-yellow-500/50 rounded-lg">
-          <div class="flex items-start">
-            <i class="pi pi-info-circle text-yellow-400 mr-2 mt-0.5"></i>
-            <p class="text-sm text-yellow-200">
-              {{ t('packages.dialog.termsInfo') }}
-            </p>
-          </div>
+        <div class="ds-banner ds-info">
+          <i class="ph ph-info"></i>
+          <div class="ds-banner-text">{{ t('packages.dialog.termsInfo') }}</div>
         </div>
       </div>
-
-      <template #footer>
-        <div class="flex justify-end gap-3">
-          <Button
-            :label="t('common.cancel')"
-            icon="pi pi-times"
+      <template #foot>
+        <div class="ds-grid-2">
+          <button
+            type="button"
+            class="ds-btn ds-btn-secondary ds-btn-lg"
+            :disabled="submitting"
             @click="joinDialogVisible = false"
-            class="bg-surface-700 hover:bg-surface-600 border-surface-600"
-          />
-          <Button
-            :label="t('packages.dialog.joinPackage')"
-            :icon="submitting ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+          >
+            {{ t('common.cancel') }}
+          </button>
+          <button
+            type="button"
+            class="ds-btn ds-btn-primary ds-btn-lg"
+            :class="{ 'is-loading': submitting }"
             :disabled="submitting"
             @click="submitJoinPackage"
-            class="bg-green-600 hover:bg-green-700 border-green-600"
-          />
+          >
+            <span class="ds-btn-label">{{ t('packages.dialog.joinPackage') }}</span>
+          </button>
         </div>
       </template>
-    </Dialog>
+    </DsSheet>
   </div>
 </template>
 
 <style scoped>
-/* Additional hover effects */
-.group:hover .backdrop-blur-lg {
-  backdrop-filter: blur(20px);
+/* ======================== App layout ======================== */
+.pk {
+  padding-bottom: 16px;
 }
-
-/* Smooth animations */
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
+@media (min-width: 768px) {
+  .pk {
+    max-width: 720px;
+    margin: 0 auto;
   }
 }
+.pk-head {
+  padding-top: 4px;
+}
+.pk-title {
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: -0.028em;
+}
+.pk-seg {
+  margin-top: 14px;
+}
+.pk-sub {
+  margin: 18px 0 16px;
+  padding-inline: calc(var(--gutter) + 4px);
+  font-size: 13px;
+  color: var(--text-2);
+}
+.pk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 
-.group:hover {
-  animation: float 3s ease-in-out infinite;
+/* ---- Package card (mockup: pkg) ---- */
+.pk-card {
+  padding: 18px;
+}
+.pk-card.is-popular {
+  background:
+    radial-gradient(130% 80% at 100% 0%, var(--accent-soft), transparent 60%), var(--bg-raised);
+  border-color: var(--accent-soft);
+}
+[dir='rtl'] .pk-card.is-popular {
+  background:
+    radial-gradient(130% 80% at 0% 0%, var(--accent-soft), transparent 60%), var(--bg-raised);
+}
+.pk-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.pk-logo {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 12px;
+}
+.pk-id {
+  flex: 1;
+  min-width: 0;
+}
+.pk-name {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.pk-type {
+  font-size: 13px;
+  color: var(--text-3);
+}
+.pk-tags {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.pk-price {
+  margin-top: 16px;
+}
+.pk-price > span {
+  font-size: 13px;
+  color: var(--text-3);
+}
+.pk-amount {
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.pk-specs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+.pk-specs > div:not(.ds-skel) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-tile);
+  background: var(--fill);
+}
+html.dark .pk-specs > div:not(.ds-skel) {
+  background: rgb(255 255 255 / 0.035);
+}
+.pk-specs > div > span {
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+.pk-specs b {
+  font-size: 14px;
+  font-weight: 620;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pk-more {
+  margin: 0;
+  padding-top: 10px;
+}
+.pk-feats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 12px 0 2px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--text-2);
+}
+.pk-feats li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.pk-feats i {
+  flex: none;
+  margin-top: 2px;
+  font-size: 16px;
+  color: var(--up);
+}
+.pk-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+}
+.pk-more-btn {
+  padding-inline: 4px;
+  margin-inline-start: -4px;
+}
+.pk-caret {
+  transition: transform 300ms var(--ease-ios);
+}
+.pk-caret.is-open {
+  transform: rotate(180deg);
+}
+
+/* ---- Contact support ---- */
+.pk-help {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px 16px;
+}
+.pk-help-icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--text-2);
+  font-size: 19px;
+}
+.pk-help-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+/* ---- Join sheet ---- */
+.pk-sheet-kv {
+  margin: 0;
+  padding: 4px 16px;
+  box-shadow: none;
+}
+
+/* ======================== Website layout ======================== */
+.ds-page .pk-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 1179px) {
+  .ds-page .pk-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.ds-page .pk-card {
+  padding: 22px;
+}
+.ds-page .pk-help {
+  margin-top: 24px;
+  padding: 16px 20px;
 }
 </style>

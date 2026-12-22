@@ -890,7 +890,18 @@
     "status": {
       "pending": "Application Pending",
       "approved": "Subscribed",
-      "rejected": "Application Rejected"
+      "rejected": "Application Rejected",
+      "completed": "Completed"
+    },
+    "details": {
+      "expectedReturn": "Expected Return",
+      "withdrawalLimit": "Withdrawal Limit",
+      "giftBonus": "Gift Bonus",
+      "dailyTradeLimit": "Daily Trade Limit",
+      "totalTradeLimit": "Total Trade Limit",
+      "increment": "Increment",
+      "allDetails": "All Details",
+      "lessDetails": "Fewer Details"
     }
   },
   "verificationDocuments": {

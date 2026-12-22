@@ -890,7 +890,18 @@
     "status": {
       "pending": "الطلب قيد الانتظار",
       "approved": "مشترك",
-      "rejected": "تم رفض الطلب"
+      "rejected": "تم رفض الطلب",
+      "completed": "مكتمل"
+    },
+    "details": {
+      "expectedReturn": "العائد المتوقع",
+      "withdrawalLimit": "حد السحب",
+      "giftBonus": "المكافأة",
+      "dailyTradeLimit": "حد التداول اليومي",
+      "totalTradeLimit": "إجمالي حد التداول",
+      "increment": "الزيادة",
+      "allDetails": "كل التفاصيل",
+      "lessDetails": "تفاصيل أقل"
     }
   },
   "verificationDocuments": {

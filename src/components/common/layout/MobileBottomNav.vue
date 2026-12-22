@@ -27,12 +27,19 @@ const activeFor = (to, isActive, isExactActive) => (to === '/' ? isExactActive :
 
 // ---- Design v2 (presentation only) ----
 
+// AI Technology is the second half of the Plans tab (with Packages).
+const ALSO_ACTIVE = { plans: ['/ai-technology'] }
+const isAlsoActive = (tab) => (ALSO_ACTIVE[tab.key] || []).includes(route.path)
+const isTabActive = (tab, isActive, isExactActive) =>
+  activeFor(tab.to, isActive, isExactActive) || isAlsoActive(tab)
+
 // Position of the sliding highlight; -1 hides it on screens outside the tabs.
 const activeIndex = computed(() =>
-  tabs.findIndex((tab) =>
-    tab.to === '/'
-      ? route.path === '/'
-      : route.path === tab.to || route.path.startsWith(`${tab.to}/`),
+  tabs.findIndex(
+    (tab) =>
+      (tab.to === '/'
+        ? route.path === '/'
+        : route.path === tab.to || route.path.startsWith(`${tab.to}/`)) || isAlsoActive(tab),
   ),
 )
 
@@ -62,11 +69,11 @@ watch(openOrdersCount, (now, before) => {
       <a
         :href="href"
         class="tabbar-item"
-        :class="{ 'is-active': activeFor(tab.to, isActive, isExactActive) }"
-        :aria-current="activeFor(tab.to, isActive, isExactActive) ? 'page' : undefined"
+        :class="{ 'is-active': isTabActive(tab, isActive, isExactActive) }"
+        :aria-current="isTabActive(tab, isActive, isExactActive) ? 'page' : undefined"
         @click="navigate"
       >
-        <i :class="[activeFor(tab.to, isActive, isExactActive) ? 'ph-fill' : 'ph', tab.icon]"></i>
+        <i :class="[isTabActive(tab, isActive, isExactActive) ? 'ph-fill' : 'ph', tab.icon]"></i>
         <span class="tabbar-label">{{ t('bottomNav.' + tab.key) }}</span>
         <span
           v-if="tab.key === 'orders' && openOrdersCount"

@@ -717,7 +717,28 @@
     "invalidAmount": "Montant invalide",
     "minimumIs": "Le montant minimum d'investissement est de ${amount}",
     "success": "Succès",
-    "joinedSuccess": "Vous avez rejoint ce forfait. Merci !"
+    "joinedSuccess": "Vous avez rejoint ce forfait. Merci !",
+    "maximumIs": "Le montant maximal d'investissement est de ${amount}",
+    "applySuccess": "Demande envoyée ! Vous serez inscrit dès qu'un administrateur l'aura approuvée.",
+    "applyFailed": "Impossible d'envoyer votre demande. Veuillez réessayer.",
+    "applicationPending": "Demande en attente",
+    "applicationPendingDetail": "Votre demande pour ce forfait attend l'approbation d'un administrateur.",
+    "details": {
+      "expectedReturn": "Rendement attendu",
+      "withdrawalLimit": "Limite de retrait",
+      "giftBonus": "Bonus",
+      "dailyTradeLimit": "Limite de trades par jour",
+      "totalTradeLimit": "Limite totale de trades",
+      "increment": "Progression",
+      "allDetails": "Tous les détails",
+      "lessDetails": "Moins de détails"
+    },
+    "status": {
+      "pending": "Demande en attente",
+      "approved": "Inscrit",
+      "rejected": "Demande refusée",
+      "completed": "Terminé"
+    }
   },
   "verificationDocuments": {
     "title": "Documents de vérification",

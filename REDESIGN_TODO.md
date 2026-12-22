@@ -75,8 +75,13 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
   - Checked: the same figures as before in every row on both layouts, shown and hidden; hiding balances still uses the same saved setting (shared with Home and Live Trade); the same API calls on load; the deposit, withdraw and transactions links are kept.
   - Not shown: the mockup's "Active Plans" row on desktop. It read `equity_adjustment`, which the API fills with ledger entries an admin excluded from the balance, so that label would be wrong.
   - Adds texts for the transaction statuses and the empty list in all four languages, and the French and German wallet texts that were missing.
-- [ ] **7. Packages** — `/packages` → `views/PackagesView.vue`
+- [x] **7. Packages** — `/packages` → `views/PackagesView.vue`
   - API: `/get-package-list`, `/my-plan-subscriptions`, `/apply-plan` · Mockup: Plans → Packages
+  - Done: app layout as in the mockup ("Plans" title, Packages / AI Technology switch, plan cards with starting investment, four detail tiles and an "All details" panel, status pills, the join sheet). Website layout: the same cards in a grid (three columns, two below 1180px). The "All details" panel lists the other plan fields and the plan's own checkpoints from the admin panel, still in the user's language. The join dialog is a sheet around the same PrimeVue amount field.
+  - Checked: the same API calls on load (signed in and out); every plan's name, type, price and feature lines as before; the same status and button for Approved, Pending and Rejected applications; an identical `/apply-plan` request with the same follow-up call, and the same messages for a changed amount, an amount above the maximum or below the minimum, an empty amount and a refused application; signing in to join; Contact Support; the message when the list cannot load.
+  - Shell change: AI Technology now counts as the second half of the Plans tab on phones (tab cross-fade, Plans stays lit in the tab bar, brand top bar instead of a back button), so the switch works like the mockup's. Its page is still the old one until step 8. Desktop keeps separate Packages and AI Technology links.
+  - Fixed: a completed plan showed the raw text key `packages.status.completed`. Adds the new card texts in all four languages, and the eight French and German packages texts that were missing (including the application statuses).
+  - Removed `getPackageColor`: it only picked the old per-plan button colours; cards now use the theme accent as in the mockup.
 - [ ] **8. AI Technology** — `/ai-technology` → `views/AiTechnologyView.vue`
   - API: `/get-ai-programs`, `/my-plan-subscriptions`, `/apply-plan` · Mockup: Plans → AI programs (kept as its own route)
 
