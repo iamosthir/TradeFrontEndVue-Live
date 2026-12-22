@@ -1,0 +1,233 @@
+/* ==========================================================================
+   Design v2: page building blocks
+   Shared by the redesigned pages: page container and header, the 12-column
+   website grid, panels, tables and list rows. Ported from the mockup's
+   desktop.css (d-page, d-grid, d-card, d-table, d-list).
+   ========================================================================== */
+
+/* ---- Page container ----
+   App layout: full width, sections add the gutter themselves (ds-pad).
+   Website layout: centred column; --gutter drops to 0 inside it. */
+.ds-page {
+  padding: 4px 0 32px;
+}
+@media (min-width: 1024px) {
+  .ds-page {
+    --gutter: 0px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 28px 28px 72px;
+  }
+  .ds-page.ds-narrow {
+    max-width: 820px;
+  }
+}
+
+.ds-page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.ds-h1 {
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+.ds-sub {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.ds-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ds-h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 630;
+  letter-spacing: -0.01em;
+}
+
+/* ---- 12-column grid (website layout) ---- */
+.ds-cols {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.ds-span-4 {
+  grid-column: span 4;
+}
+.ds-span-5 {
+  grid-column: span 5;
+}
+.ds-span-7 {
+  grid-column: span 7;
+}
+.ds-span-8 {
+  grid-column: span 8;
+}
+@media (max-width: 1179px) {
+  .ds-cols .ds-span-7,
+  .ds-cols .ds-span-5 {
+    grid-column: span 6;
+  }
+}
+.ds-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* ---- Panel: a ds-card with inner padding and a header row ---- */
+.ds-panel {
+  padding: 18px 20px;
+  min-width: 0;
+}
+.ds-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+/* ---- Tables ---- */
+.ds-table-wrap {
+  overflow-x: auto;
+  margin: 0 -20px;
+}
+.ds-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+/* A table straight inside a panel runs edge to edge */
+.ds-panel > .ds-table {
+  width: calc(100% + 40px);
+  margin: 0 -20px;
+}
+.ds-table th {
+  padding: 10px 12px;
+  text-align: start;
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--text-3);
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.ds-table td {
+  padding: 12px;
+  vertical-align: middle;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.ds-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.ds-table th:first-child,
+.ds-table td:first-child {
+  padding-inline-start: 20px;
+}
+.ds-table th:last-child,
+.ds-table td:last-child {
+  padding-inline-end: 20px;
+}
+.ds-table .ds-num {
+  text-align: end;
+}
+.ds-table .ds-act {
+  width: 1%;
+  text-align: end;
+}
+.ds-table tbody tr {
+  transition: background-color 140ms ease;
+}
+.ds-table tbody tr:hover {
+  background: var(--accent-softer);
+}
+.ds-table tr.is-link {
+  cursor: pointer;
+}
+.ds-table.ds-compact td {
+  padding-block: 9px;
+}
+.ds-sym-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ds-sym-cell > span:last-child {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.ds-sym-cell b {
+  font-weight: 600;
+}
+.ds-sym-cell small {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.ds-row-enter-active,
+.ds-row-leave-active {
+  transition: opacity 280ms ease;
+}
+.ds-row-enter-from,
+.ds-row-leave-to {
+  opacity: 0;
+}
+
+/* ---- List rows inside a panel ---- */
+.ds-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -10px;
+}
+.ds-list-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  border-radius: 12px;
+  text-align: start;
+  color: inherit;
+  transition: background-color 140ms ease;
+}
+.ds-list-row:hover {
+  background: var(--fill);
+}
+.ds-list-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ds-list-main b {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.ds-list-main small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+.ds-list-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  font-size: 14px;
+}

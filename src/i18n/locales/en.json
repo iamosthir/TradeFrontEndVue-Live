@@ -149,7 +149,11 @@
     "marketBanner": "How's the market today?",
     "pairs": "Pairs",
     "invest": "Invest",
-    "favourites": "Favourites"
+    "favourites": "Favourites",
+    "greetingMorning": "Good morning",
+    "greetingAfternoon": "Good afternoon",
+    "greetingEvening": "Good evening",
+    "spread": "Spread"
   },
   "wallet": {
     "title": "Wallet",

@@ -778,5 +778,11 @@
     "invalid": "Le jeton n’est pas valide",
     "missing": "Le jeton est manquant",
     "goToLogin": "Aller à la connexion"
+  },
+  "home": {
+    "greetingMorning": "Bonjour",
+    "greetingAfternoon": "Bon après-midi",
+    "greetingEvening": "Bonsoir",
+    "spread": "Écart"
   }
 }

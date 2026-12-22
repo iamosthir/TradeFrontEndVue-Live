@@ -778,5 +778,11 @@
     "invalid": "Das Token ist ungültig",
     "missing": "Das Token fehlt",
     "goToLogin": "Zur Anmeldung"
+  },
+  "home": {
+    "greetingMorning": "Guten Morgen",
+    "greetingAfternoon": "Guten Tag",
+    "greetingEvening": "Guten Abend",
+    "spread": "Spread"
   }
 }

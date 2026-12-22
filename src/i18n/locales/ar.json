@@ -149,7 +149,11 @@
     "marketBanner": "كيف حال السوق اليوم؟",
     "pairs": "الأزواج",
     "invest": "استثمر",
-    "favourites": "المفضلة"
+    "favourites": "المفضلة",
+    "greetingMorning": "صباح الخير",
+    "greetingAfternoon": "مساء الخير",
+    "greetingEvening": "مساء الخير",
+    "spread": "الفارق"
   },
   "wallet": {
     "title": "المحفظة",

@@ -47,8 +47,11 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 
 ## 2. Main tabs
 
-- [ ] **3. Home** — `/` → `views/HomeDashboardView.vue`
+- [x] **3. Home** — `/` → `views/HomeDashboardView.vue`
   - Data: `tradeDashboard` store, `authStore` · Mockup: Home
+  - Done: app layout as in the mockup (profile row, balance, four quick actions, positions strip, market tabs with live prices, eye toggle in the top bar). Website layout built too (greeting, balance card, markets table with spread, open positions, verification card). Same figures and market rows as before, checked side by side.
+  - Waiting on your OK: desktop visitors are still sent to Live Trade, so the website layout is not shown yet. Allowing it means removing the redirect in `HomeDashboardView.vue`, changing the desktop landing page in `utils/authenticatedLandingRoute.js`, and adding Home to `desktopNav` in `TopHeader.vue`.
+  - Adds `DsUTabs`, `useIsDesktop` and the shared page blocks in `src/assets/design-v2/pages.css`.
 - [ ] **4a. Live Trade: layout, chart, symbol search, order form** — `/live-trade` → `views/Trade/LiveTradeView.vue`, `partial/SearchSymbol.vue`, `partial/TradingViewChart.vue`, `partial/BuySellForm.vue`, `partial/TradeDashboardSkeleton.vue`
   - API: `/exchange` (place order), live prices over WebSocket · Mockup: Trade (desktop trading screen, mobile order sheet)
   - The TradingView chart stays (the mockup's chart was a stand-in). Only its frame, toolbar and container are restyled.
