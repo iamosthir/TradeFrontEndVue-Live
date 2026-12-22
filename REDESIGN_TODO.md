@@ -64,8 +64,11 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
   - Done: underline tabs, tables with a sticky header (the action column stays in view while wide tables scroll), TP/SL edited in place, edit and close dialogs as sheets, Deposits/Withdrawals switch, translated labels and statuses. Same numbers in every row of every tab, and the same requests for edit TP, edit SL, close and refresh, as before.
   - Not changed: the pending tab's Open button still does nothing (its handler is a TODO in the code). `AccountSummary.vue` keeps an unused `currentData` the linter reports (it was there before).
   - Adds the shared `ds-num` stepper (`primevue.css`) and `ds-table-scroll` (`pages.css`).
-- [ ] **5. Orders** — `/orders` → `views/OrdersView.vue`
+- [x] **5. Orders** — `/orders` → `views/OrdersView.vue`
   - API: `/active-orders`, `/close-deal`, `/suspend-account` · Mockup: Orders (swipe to close on mobile, table on desktop)
+  - Done: app layout as in the mockup (large title, Open/Pending/Closed switch with counts, active P/L card, position cards with symbol icons, swipe an open position left to reveal Close, refresh in the top bar). Website layout: header with Refresh and Live Trade, four figures (active P/L, closed P/L, used and free margin, read from the store), and a table per tab with the Close column kept in view. The close confirmation is a sheet with the live P/L.
+  - Checked: the same numbers in every order of every tab on both layouts, an identical `/close-deal` request with the same follow-up calls, the same refresh calls per tab, polling still picks up orders closed by TP/SL, and the account-suspended path is unchanged. Swiping only opens the confirmation; nothing is sent until Close is pressed.
+  - Adds the French and German `orders.*` texts that were missing.
 - [ ] **6. Wallet** — `/wallet` → `views/WalletView.vue`
   - Data: `tradeDashboard` store · Mockup: Wallet
 - [ ] **7. Packages** — `/packages` → `views/PackagesView.vue`

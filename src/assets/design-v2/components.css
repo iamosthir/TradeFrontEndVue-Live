@@ -1323,6 +1323,15 @@ html:not(.dark) .ds-skel::after {
 .ds-swipe.is-dragging .ds-swipe-content {
   transition: none;
 }
+/* The action is only painted while revealing (no colour bleed at the corners) */
+.ds-swipe-action {
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.ds-swipe.is-open .ds-swipe-action,
+.ds-swipe.is-dragging .ds-swipe-action {
+  opacity: 1;
+}
 
 /* List move/leave (positions closing, orders arriving) */
 .ds-list-move,

@@ -565,7 +565,17 @@
     "refreshFailed": "Aktualisierung fehlgeschlagen",
     "refreshFailedDesc": "Daten konnten nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
     "refreshError": "Beim Aktualisieren ist ein Fehler aufgetreten.",
-    "tabOpen": "Offen"
+    "tabOpen": "Offen",
+    "autoClosedDetail": "{count} Auftrag/Aufträge automatisch durch Stop Loss oder Take Profit geschlossen",
+    "closeFailed": "Schließen fehlgeschlagen",
+    "closeFailedDesc": "Der Auftrag konnte nicht geschlossen werden. Bitte versuchen Sie es erneut.",
+    "closeOrder": "Auftrag schließen",
+    "closeOrderConfirm": "Möchten Sie diesen Auftrag wirklich schließen?",
+    "orderClosed": "Auftrag geschlossen",
+    "orderClosedSuccess": "Auftrag erfolgreich geschlossen!",
+    "tabClosed": "Geschlossen",
+    "tabPending": "Ausstehend",
+    "title": "Aufträge"
   },
   "kyc": {
     "title": "KYC-Verifizierung",

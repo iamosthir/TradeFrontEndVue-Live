@@ -565,7 +565,17 @@
     "refreshFailed": "Échec de l'actualisation",
     "refreshFailedDesc": "Échec de l'actualisation des données. Veuillez réessayer.",
     "refreshError": "Une erreur s'est produite lors de l'actualisation des données.",
-    "tabOpen": "Ouverts"
+    "tabOpen": "Ouverts",
+    "autoClosedDetail": "{count} ordre(s) clôturé(s) automatiquement par Stop Loss ou Take Profit",
+    "closeFailed": "Échec de la clôture",
+    "closeFailedDesc": "Impossible de clôturer l’ordre. Veuillez réessayer.",
+    "closeOrder": "Clôturer l’ordre",
+    "closeOrderConfirm": "Voulez-vous vraiment clôturer cet ordre ?",
+    "orderClosed": "Ordre clôturé",
+    "orderClosedSuccess": "Ordre clôturé avec succès !",
+    "tabClosed": "Clôturés",
+    "tabPending": "En attente",
+    "title": "Ordres"
   },
   "kyc": {
     "title": "Vérification KYC",
