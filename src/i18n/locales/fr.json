@@ -555,7 +555,8 @@
     "dataRefreshedSuccess": "Les données de l'historique des ordres ont été actualisées avec succès !",
     "refreshFailed": "Échec de l'actualisation",
     "refreshFailedDesc": "Échec de l'actualisation des données. Veuillez réessayer.",
-    "refreshError": "Une erreur s'est produite lors de l'actualisation des données."
+    "refreshError": "Une erreur s'est produite lors de l'actualisation des données.",
+    "tabOpen": "Ouverts"
   },
   "kyc": {
     "title": "Vérification KYC",
@@ -783,6 +784,30 @@
     "greetingMorning": "Bonjour",
     "greetingAfternoon": "Bon après-midi",
     "greetingEvening": "Bonsoir",
-    "spread": "Écart"
+    "spread": "Écart",
+    "estTotalValue": "Valeur totale estimée",
+    "openPositions": "Positions ouvertes",
+    "markets": "Marchés",
+    "more": "Plus",
+    "verified": "Vérifié",
+    "underReview": "En cours d’examen",
+    "verifyNow": "Vérifier maintenant",
+    "marketBanner": "Comment se porte le marché aujourd’hui ?",
+    "pairs": "Paires",
+    "invest": "Investir",
+    "favourites": "Favoris"
+  },
+  "bottomNav": {
+    "aria": "Navigation principale",
+    "home": "Accueil",
+    "trade": "Trader",
+    "wallet": "Portefeuille",
+    "settings": "Paramètres",
+    "orders": "Ordres",
+    "ai": "IA",
+    "plans": "Forfaits"
+  },
+  "wallet": {
+    "toggleBalances": "Afficher ou masquer les soldes"
   }
 }

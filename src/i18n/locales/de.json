@@ -555,7 +555,8 @@
     "dataRefreshedSuccess": "Die Auftragshistorie wurde erfolgreich aktualisiert!",
     "refreshFailed": "Aktualisierung fehlgeschlagen",
     "refreshFailedDesc": "Daten konnten nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
-    "refreshError": "Beim Aktualisieren ist ein Fehler aufgetreten."
+    "refreshError": "Beim Aktualisieren ist ein Fehler aufgetreten.",
+    "tabOpen": "Offen"
   },
   "kyc": {
     "title": "KYC-Verifizierung",
@@ -783,6 +784,30 @@
     "greetingMorning": "Guten Morgen",
     "greetingAfternoon": "Guten Tag",
     "greetingEvening": "Guten Abend",
-    "spread": "Spread"
+    "spread": "Spread",
+    "estTotalValue": "Geschätzter Gesamtwert",
+    "openPositions": "Offene Positionen",
+    "markets": "Märkte",
+    "more": "Mehr",
+    "verified": "Verifiziert",
+    "underReview": "In Prüfung",
+    "verifyNow": "Jetzt verifizieren",
+    "marketBanner": "Wie läuft der Markt heute?",
+    "pairs": "Paare",
+    "invest": "Investieren",
+    "favourites": "Favoriten"
+  },
+  "bottomNav": {
+    "aria": "Hauptnavigation",
+    "home": "Start",
+    "trade": "Handeln",
+    "wallet": "Wallet",
+    "settings": "Einstellungen",
+    "orders": "Aufträge",
+    "ai": "KI",
+    "plans": "Pakete"
+  },
+  "wallet": {
+    "toggleBalances": "Kontostände ein- oder ausblenden"
   }
 }
