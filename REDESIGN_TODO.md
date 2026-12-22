@@ -69,8 +69,12 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
   - Done: app layout as in the mockup (large title, Open/Pending/Closed switch with counts, active P/L card, position cards with symbol icons, swipe an open position left to reveal Close, refresh in the top bar). Website layout: header with Refresh and Live Trade, four figures (active P/L, closed P/L, used and free margin, read from the store), and a table per tab with the Close column kept in view. The close confirmation is a sheet with the live P/L.
   - Checked: the same numbers in every order of every tab on both layouts, an identical `/close-deal` request with the same follow-up calls, the same refresh calls per tab, polling still picks up orders closed by TP/SL, and the account-suspended path is unchanged. Swiping only opens the confirmation; nothing is sent until Close is pressed.
   - Adds the French and German `orders.*` texts that were missing.
-- [ ] **6. Wallet** — `/wallet` → `views/WalletView.vue`
+- [x] **6. Wallet** — `/wallet` → `views/WalletView.vue`
   - Data: `tradeDashboard` store · Mockup: Wallet
+  - Done: app layout as in the mockup (large title, balance card with equity and active P/L, Deposit and Withdraw buttons, account overview in two groups, the latest three transactions, eye button in the top bar). Website layout: balance card with Deposit Now and Withdraw funds, overview in two columns, and the latest six transactions. Transactions come from the account summary already in the store, so the page makes no new requests.
+  - Checked: the same figures as before in every row on both layouts, shown and hidden; hiding balances still uses the same saved setting (shared with Home and Live Trade); the same API calls on load; the deposit, withdraw and transactions links are kept.
+  - Not shown: the mockup's "Active Plans" row on desktop. It read `equity_adjustment`, which the API fills with ledger entries an admin excluded from the balance, so that label would be wrong.
+  - Adds texts for the transaction statuses and the empty list in all four languages, and the French and German wallet texts that were missing.
 - [ ] **7. Packages** — `/packages` → `views/PackagesView.vue`
   - API: `/get-package-list`, `/my-plan-subscriptions`, `/apply-plan` · Mockup: Plans → Packages
 - [ ] **8. AI Technology** — `/ai-technology` → `views/AiTechnologyView.vue`

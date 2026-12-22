@@ -161,7 +161,16 @@
     "toggleBalances": "إظهار أو إخفاء الأرصدة",
     "overview": "نظرة عامة على الحساب",
     "needWithdraw": "هل تحتاج إلى سحب الأموال؟",
-    "withdrawFunds": "سحب الأموال"
+    "withdrawFunds": "سحب الأموال",
+    "noTransactions": "لا توجد معاملات بعد",
+    "status": {
+      "approved": "مقبول",
+      "processed": "تمت المعالجة",
+      "completed": "مكتمل",
+      "rejected": "مرفوض",
+      "failed": "فشل",
+      "cancelled": "ملغى"
+    }
   },
   "header": {
     "trading": "التداول",

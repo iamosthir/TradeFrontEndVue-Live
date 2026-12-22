@@ -827,6 +827,19 @@
     "plans": "Forfaits"
   },
   "wallet": {
-    "toggleBalances": "Afficher ou masquer les soldes"
+    "toggleBalances": "Afficher ou masquer les soldes",
+    "title": "Portefeuille",
+    "totalBalance": "Solde total",
+    "overview": "Aperçu du compte",
+    "withdrawFunds": "Retirer des fonds",
+    "noTransactions": "Aucune transaction pour le moment",
+    "status": {
+      "approved": "Approuvé",
+      "processed": "Traité",
+      "completed": "Terminé",
+      "rejected": "Refusé",
+      "failed": "Échoué",
+      "cancelled": "Annulé"
+    }
   }
 }

@@ -827,6 +827,19 @@
     "plans": "Pakete"
   },
   "wallet": {
-    "toggleBalances": "Kontostände ein- oder ausblenden"
+    "toggleBalances": "Kontostände ein- oder ausblenden",
+    "title": "Wallet",
+    "totalBalance": "Gesamtguthaben",
+    "overview": "Kontoübersicht",
+    "withdrawFunds": "Geld abheben",
+    "noTransactions": "Noch keine Transaktionen",
+    "status": {
+      "approved": "Genehmigt",
+      "processed": "Bearbeitet",
+      "completed": "Abgeschlossen",
+      "rejected": "Abgelehnt",
+      "failed": "Fehlgeschlagen",
+      "cancelled": "Storniert"
+    }
   }
 }

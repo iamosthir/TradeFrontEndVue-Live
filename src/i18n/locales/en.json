@@ -161,7 +161,16 @@
     "toggleBalances": "Toggle balance visibility",
     "overview": "Account Overview",
     "needWithdraw": "Need to withdraw funds?",
-    "withdrawFunds": "Withdraw funds"
+    "withdrawFunds": "Withdraw funds",
+    "noTransactions": "No transactions yet",
+    "status": {
+      "approved": "Approved",
+      "processed": "Processed",
+      "completed": "Completed",
+      "rejected": "Rejected",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    }
   },
   "header": {
     "trading": "Trading",
