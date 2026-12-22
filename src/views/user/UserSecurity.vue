@@ -1,9 +1,8 @@
 <script setup>
-import Password from 'primevue/password'
-import Button from 'primevue/button'
 import { useToast } from 'primevue/usetoast'
 import { useI18n } from 'vue-i18n'
-import { ref } from 'vue'
+import { ref, reactive, computed } from 'vue'
+import { useIsDesktop } from '@/composables/useBreakpoint'
 
 const { t } = useI18n()
 const toast = useToast()
@@ -96,114 +95,239 @@ const changePassword = async () => {
     loading.value = false
   }
 }
+
+// ---------------------------------------------------------------------------
+// Design v2 — presentation only. Plain password fields with a show/hide
+// button (as on sign in), and the requirements as a live checklist. The
+// checks above still decide; this only shows how the new password is doing.
+// ---------------------------------------------------------------------------
+const isDesktop = useIsDesktop()
+
+const fields = [
+  {
+    key: 'currentPassword',
+    id: 'current-password',
+    label: 'userSecurity.currentPassword',
+    placeholder: 'userSecurity.enterCurrentPassword',
+    autocomplete: 'current-password',
+  },
+  {
+    key: 'newPassword',
+    id: 'new-password',
+    label: 'userSecurity.newPassword',
+    placeholder: 'userSecurity.enterNewPassword',
+    autocomplete: 'new-password',
+  },
+  {
+    key: 'confirmPassword',
+    id: 'confirm-password',
+    label: 'userSecurity.confirmNewPassword',
+    placeholder: 'userSecurity.reEnterNewPassword',
+    autocomplete: 'new-password',
+  },
+]
+const shown = reactive({ currentPassword: false, newPassword: false, confirmPassword: false })
+
+const checks = computed(() => {
+  const next = passwordForm.value.newPassword
+  const confirm = passwordForm.value.confirmPassword
+  return [
+    { key: 'length', label: 'userSecurity.requirement1', ok: next.length >= 6 },
+    {
+      key: 'case',
+      label: 'userSecurity.requirement2',
+      ok: /[a-z]/.test(next) && /[A-Z]/.test(next),
+      tip: true,
+    },
+    {
+      key: 'mix',
+      label: 'userSecurity.requirement3',
+      ok: /\d/.test(next) && /[^A-Za-z0-9]/.test(next),
+      tip: true,
+    },
+    { key: 'match', label: 'userSecurity.passwordsMustMatch', ok: !!confirm && next === confirm },
+  ]
+})
 </script>
 
 <template>
-  <div class="w-full">
-    <h1 class="text-3xl font-bold mb-8">{{ $t('userSecurity.title') }}</h1>
+  <div class="sc" :class="{ 'is-desk': isDesktop }">
+    <header v-if="isDesktop" class="ds-page-head sc-head">
+      <h1 class="ds-h1">{{ $t('userSecurity.title') }}</h1>
+    </header>
 
-    <!-- Change Password Section -->
-    <section class="p-6 bg-surface-700/50 rounded-lg">
-      <h2 class="text-xl font-semibold mb-1">{{ $t('userSecurity.changePassword') }}</h2>
-      <p class="text-surface-400 text-sm mb-6">
-        {{ $t('userSecurity.changePasswordDesc') }}
-      </p>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Current Password -->
-        <div class="flex flex-col md:col-span-2">
-          <label for="current-password" class="text-sm font-medium mb-2 text-surface-300">
-            {{ $t('userSecurity.currentPassword') }}
-          </label>
-          <Password
-            id="current-password"
-            v-model="passwordForm.currentPassword"
-            :feedback="false"
-            toggleMask
-            :placeholder="$t('userSecurity.enterCurrentPassword')"
-            class="w-full"
-            :pt="{
-              root: { class: 'w-full' },
-              input: { class: 'bg-surface-800 border-surface-600 text-white w-full' },
-            }"
-          />
-        </div>
-
-        <!-- New Password -->
-        <div class="flex flex-col">
-          <label for="new-password" class="text-sm font-medium mb-2 text-surface-300">
-            {{ $t('userSecurity.newPassword') }}
-          </label>
-          <Password
-            id="new-password"
-            v-model="passwordForm.newPassword"
-            toggleMask
-            :placeholder="$t('userSecurity.enterNewPassword')"
-            class="w-full"
-            :pt="{
-              root: { class: 'w-full' },
-              input: { class: 'bg-surface-800 border-surface-600 text-white w-full' },
-            }"
-          />
-        </div>
-
-        <!-- Confirm Password -->
-        <div class="flex flex-col">
-          <label for="confirm-password" class="text-sm font-medium mb-2 text-surface-300">
-            {{ $t('userSecurity.confirmNewPassword') }}
-          </label>
-          <Password
-            id="confirm-password"
-            v-model="passwordForm.confirmPassword"
-            :feedback="false"
-            toggleMask
-            :placeholder="$t('userSecurity.reEnterNewPassword')"
-            class="w-full"
-            :pt="{
-              root: { class: 'w-full' },
-              input: { class: 'bg-surface-800 border-surface-600 text-white w-full' },
-            }"
-          />
-        </div>
+    <form class="sc-body" novalidate @submit.prevent="changePassword">
+      <div class="sc-intro">
+        <h2 class="ds-section-title">{{ $t('userSecurity.changePassword') }}</h2>
+        <p class="sc-desc">{{ $t('userSecurity.changePasswordDesc') }}</p>
       </div>
 
-      <!-- Password Requirements Info -->
-      <div class="mt-4 p-4 bg-primary-900/20 border border-primary-500/50 rounded">
-        <div class="flex items-start">
-          <i class="pi pi-info-circle text-primary-400 mr-3 mt-1"></i>
-          <div class="text-sm text-surface-300">
-            <p class="font-medium mb-1">{{ $t('userSecurity.passwordRequirements') }}</p>
-            <ul class="list-disc list-inside space-y-1 text-surface-400">
-              <li>{{ $t('userSecurity.requirement1') }}</li>
-              <li>{{ $t('userSecurity.requirement2') }}</li>
-              <li>{{ $t('userSecurity.requirement3') }}</li>
-            </ul>
+      <div class="sc-fields">
+        <div
+          v-for="field in fields"
+          :key="field.key"
+          class="ds-field"
+          :class="{ 'is-wide': field.key === 'currentPassword' }"
+        >
+          <label :for="field.id" class="ds-field-label">{{ $t(field.label) }}</label>
+          <div class="ds-input-wrap">
+            <i class="ph ph-lock-simple"></i>
+            <input
+              :id="field.id"
+              v-model="passwordForm[field.key]"
+              :type="shown[field.key] ? 'text' : 'password'"
+              class="ds-input"
+              :placeholder="$t(field.placeholder)"
+              :autocomplete="field.autocomplete"
+              :dir="passwordForm[field.key] ? 'ltr' : undefined"
+            />
+            <button
+              type="button"
+              class="ds-icon-btn ds-sm"
+              :aria-label="shown[field.key] ? $t('auth.hidePassword') : $t('auth.showPassword')"
+              :aria-pressed="shown[field.key]"
+              :aria-controls="field.id"
+              @click="shown[field.key] = !shown[field.key]"
+            >
+              <i :class="['ph', shown[field.key] ? 'ph-eye-slash' : 'ph-eye']"></i>
+            </button>
           </div>
         </div>
       </div>
 
-      <div class="mt-6 flex justify-end">
-        <Button
-          :label="$t('userSecurity.changePasswordButton')"
-          @click="changePassword"
-          :loading="loading"
+      <!-- Requirements, ticked as the new password is typed -->
+      <section class="ds-card sc-checks" :aria-label="$t('userSecurity.passwordRequirements')">
+        <div class="sc-checks-title">{{ $t('userSecurity.passwordRequirements') }}</div>
+        <ul>
+          <li
+            v-for="item in checks"
+            :key="item.key"
+            :class="{ 'is-ok': item.ok, 'is-tip': item.tip }"
+          >
+            <i :class="['ph', item.ok ? 'ph-fill ph-check-circle' : 'ph-circle']"></i>
+            <span>{{ $t(item.label) }}</span>
+          </li>
+        </ul>
+      </section>
+
+      <div class="sc-actions">
+        <button
+          type="submit"
+          class="ds-btn ds-btn-primary ds-btn-lg sc-submit"
+          :class="{ 'is-loading': loading }"
           :disabled="loading"
-          class="bg-primary-600 hover:bg-primary-700 text-on-primary font-semibold"
-          icon="pi pi-check"
-        />
+        >
+          <i class="ph ph-check"></i>
+          <span class="ds-btn-label">{{ $t('userSecurity.changePasswordButton') }}</span>
+        </button>
       </div>
-    </section>
+    </form>
   </div>
 </template>
 
 <style scoped>
-:deep(.p-password) {
+/* ======================== App layout ======================== */
+.sc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 8px var(--gutter) 0;
+}
+.sc-intro .ds-section-title {
+  margin: 0;
+}
+.sc-desc {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.sc-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sc-fields .ds-input {
+  text-align: start;
+}
+[dir='rtl'] .sc-fields .ds-input {
+  text-align: right;
+}
+.sc-checks {
+  padding: 14px 16px;
+  box-shadow: none;
+}
+.sc-checks-title {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.sc-checks ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+.sc-checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--text-2);
+  transition: color var(--d-fast) ease;
+}
+.sc-checks li i {
+  flex: none;
+  margin-top: 1px;
+  font-size: 17px;
+  color: var(--text-3);
+  transition: color var(--d-fast) ease;
+}
+.sc-checks li.is-ok {
+  color: var(--text);
+}
+.sc-checks li.is-ok i {
+  color: var(--up);
+}
+.sc-checks li.is-tip:not(.is-ok) {
+  color: var(--text-3);
+}
+.sc-submit {
   width: 100%;
 }
 
-:deep(.p-password-input) {
-  width: 100%;
-  /* Themeable so the field follows light/dark mode instead of a fixed dark gray. */
-  background-color: rgb(var(--color-surface-800)) !important;
+/* ======================== Website layout ======================== */
+.sc.is-desk .sc-head {
+  margin-bottom: 18px;
+}
+.sc.is-desk .sc-body {
+  padding: 24px 26px;
+  border-radius: var(--r-card);
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+html:not(.dark) .sc.is-desk .sc-body {
+  border-color: rgb(16 20 28 / 0.05);
+}
+.sc.is-desk .sc-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+.sc.is-desk .sc-fields .is-wide {
+  grid-column: 1 / -1;
+}
+.sc.is-desk .sc-checks {
+  background: var(--fill);
+  border-color: transparent;
+}
+.sc.is-desk .sc-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.sc.is-desk .sc-submit {
+  width: auto;
 }
 </style>
