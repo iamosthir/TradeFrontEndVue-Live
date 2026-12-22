@@ -31,6 +31,16 @@ body {
   outline-offset: 2px;
 }
 
+/* Sideways overflow stays hidden, as before (style.css and App.vue set
+   overflow-x: hidden), but with clip: hidden makes the page a scroll container,
+   which stops position: sticky (the account side menu) from working. Browsers
+   without clip keep hidden. */
+html,
+body,
+.ds-shell.overflow-x-hidden {
+  overflow-x: clip;
+}
+
 /* Set while a sheet or dialog is open, so the page underneath stays put. */
 html.ds-scroll-lock,
 html.ds-scroll-lock body {

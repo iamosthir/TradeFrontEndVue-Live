@@ -103,13 +103,54 @@ const desktopNav = computed(() =>
     : navItems.value,
 )
 
-// Account links (desktop menu and mobile sheet)
+// Account links (desktop user menu; the account area has its own side menu)
 const accountLinks = computed(() => [
   { label: t('common.settings'), icon: 'ph-gear-six', to: { name: 'user.settings' } },
   { label: t('user.deposit'), icon: 'ph-arrow-down', to: { name: 'user.deposit' } },
   { label: t('user.withdraw'), icon: 'ph-arrow-up', to: { name: 'user.withdraw' } },
   { label: t('user.aiPlans'), icon: 'ph-robot', to: { name: 'user.ai-plans' } },
 ])
+
+// Mobile sheet: the whole account area, grouped as in the mockup's Account
+// screen. On phones it stands in for the account layout's side menu.
+const sheetAccountGroups = computed(() => [
+  {
+    key: 'account',
+    label: t('common.account'),
+    items: [
+      { label: t('user.myProfile'), icon: 'ph-user', to: { name: 'user.settings' } },
+      { label: t('user.security'), icon: 'ph-lock-key', to: { name: 'user.security' } },
+      { label: t('user.kyc'), icon: 'ph-shield-check', to: { name: 'user.kyc' }, kyc: true },
+      { label: t('user.fast_kyc'), icon: 'ph-lightning', to: { name: 'user.fast-kyc' } },
+      {
+        label: t('user.verificationDocuments'),
+        icon: 'ph-files',
+        to: { name: 'user.verification-documents' },
+      },
+    ],
+  },
+  {
+    key: 'finance',
+    label: t('common.finance'),
+    items: [
+      { label: t('user.deposit'), icon: 'ph-arrow-down', to: { name: 'user.deposit' } },
+      { label: t('user.withdraw'), icon: 'ph-arrow-up', to: { name: 'user.withdraw' } },
+      {
+        label: t('user.transactions'),
+        icon: 'ph-clock-counter-clockwise',
+        to: { name: 'user.transactions' },
+      },
+      { label: t('user.aiPlans'), icon: 'ph-cpu', to: { name: 'user.ai-plans' } },
+    ],
+  },
+])
+// Same rule as Home's verification pill
+const kycStatus = computed(() => {
+  const verify = authStore.user?.account_verify
+  if (verify === 'Verified') return { cls: 'ds-pill-up', text: t('home.verified') }
+  if (verify === 'Under Review') return { cls: 'ds-pill-warn', text: t('home.underReview') }
+  return { cls: 'ds-pill-accent', text: t('home.verifyNow') }
+})
 
 // Pages in the mobile sheet that the tab bar does not already cover
 const sheetNavItems = computed(() =>
@@ -428,24 +469,31 @@ watch(
       </div>
     </div>
 
-    <section v-if="authStore.isLoggedIn" class="tb-sheet-section">
-      <div class="ds-group-label">{{ t('common.account') }}</div>
-      <div class="ds-group">
-        <RouterLink
-          v-for="link in accountLinks"
-          :key="link.label"
-          :to="link.to"
-          class="ds-row ds-press-row"
-          @click="isMobileMenuVisible = false"
-        >
-          <span class="ds-row-icon"><i :class="['ph', link.icon]"></i></span>
-          <span class="ds-row-main"
-            ><span class="ds-row-title">{{ link.label }}</span></span
+    <template v-if="authStore.isLoggedIn">
+      <section v-for="group in sheetAccountGroups" :key="group.key" class="tb-sheet-section">
+        <div class="ds-group-label">{{ group.label }}</div>
+        <div class="ds-group">
+          <RouterLink
+            v-for="link in group.items"
+            :key="link.to.name"
+            :to="link.to"
+            class="ds-row ds-press-row"
+            @click="isMobileMenuVisible = false"
           >
-          <i class="ph ph-caret-right ds-row-chev ds-flip-rtl"></i>
-        </RouterLink>
-      </div>
-    </section>
+            <span class="ds-row-icon"><i :class="['ph', link.icon]"></i></span>
+            <span class="ds-row-main"
+              ><span class="ds-row-title">{{ link.label }}</span></span
+            >
+            <span v-if="link.kyc" class="ds-row-trail"
+              ><span class="ds-pill ds-pill-sm" :class="kycStatus.cls">{{
+                kycStatus.text
+              }}</span></span
+            >
+            <i class="ph ph-caret-right ds-row-chev ds-flip-rtl"></i>
+          </RouterLink>
+        </div>
+      </section>
+    </template>
 
     <section class="tb-sheet-section">
       <div class="ds-group-label">{{ t('shell.explore') }}</div>

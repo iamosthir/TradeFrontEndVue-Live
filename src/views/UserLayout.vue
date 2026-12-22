@@ -1,22 +1,13 @@
 <script setup>
-import { computed, ref } from 'vue'
-import Avatar from 'primevue/avatar'
-import Chip from 'primevue/chip'
-import Sidebar from 'primevue/sidebar'
-import Button from 'primevue/button'
-import { RouterView, RouterLink } from 'vue-router'
+import { computed } from 'vue'
+import { RouterView, RouterLink, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import ClientTypeBadge from '@/components/common/ClientTypeBadge.vue'
 import { useI18n } from 'vue-i18n'
+import { useIsDesktop } from '@/composables/useBreakpoint'
 
 const authStore = useAuthStore()
-const { t, locale } = useI18n()
-
-// Mobile sidebar visibility
-const isMobileSidebarVisible = ref(false)
-
-// Check if RTL
-const isRTL = computed(() => locale.value === 'ar')
+const { t } = useI18n()
 
 // User profile data from auth store
 const userProfile = computed(() => {
@@ -60,105 +51,214 @@ const navItems = computed(() => [
     to: { name: 'user.verification-documents' },
   },
 ])
+
+// ---------------------------------------------------------------------------
+// Design v2 — presentation only. Same links as navItems above, grouped as in
+// the mockup's account menu. The old mobile Sidebar (and its open/RTL state)
+// is gone: on phones each page opens as an inner screen and the top bar's
+// account menu lists these links.
+// ---------------------------------------------------------------------------
+const route = useRoute()
+const isDesktop = useIsDesktop()
+
+const NAV_GROUPS = [
+  {
+    key: 'account',
+    label: 'common.account',
+    routes: [
+      'user.settings',
+      'user.security',
+      'user.kyc',
+      'user.fast-kyc',
+      'user.verification-documents',
+    ],
+  },
+  {
+    key: 'finance',
+    label: 'common.finance',
+    routes: ['user.deposit', 'user.withdraw', 'user.transactions', 'user.ai-plans'],
+  },
+]
+const NAV_ICONS = {
+  'user.settings': 'ph-user',
+  'user.security': 'ph-lock-key',
+  'user.kyc': 'ph-shield-check',
+  'user.fast-kyc': 'ph-lightning',
+  'user.verification-documents': 'ph-files',
+  'user.deposit': 'ph-arrow-down',
+  'user.withdraw': 'ph-arrow-up',
+  'user.transactions': 'ph-clock-counter-clockwise',
+  'user.ai-plans': 'ph-cpu',
+}
+const navGroups = computed(() => {
+  const byName = new Map(navItems.value.map((item) => [item.to.name, item]))
+  const groups = NAV_GROUPS.map((group) => ({
+    key: group.key,
+    label: t(group.label),
+    items: group.routes.filter((name) => byName.has(name)).map((name) => byName.get(name)),
+  }))
+  // Anything not placed above still shows (in the first group)
+  const placed = new Set(NAV_GROUPS.flatMap((group) => group.routes))
+  groups[0].items.push(...navItems.value.filter((item) => !placed.has(item.to.name)))
+  return groups
+})
+const navIcon = (item) => NAV_ICONS[item.to.name] || 'ph-circle'
+
+// Account pages that already use the new design render on the page itself.
+// The others keep a surface panel (their old colours need it) until their
+// own redesign step adds them here.
+const REDESIGNED_PAGES = new Set([])
+const usesPanel = computed(() => !REDESIGNED_PAGES.has(route.name))
 </script>
 
 <template>
-  <div class="min-h-screen bg-surface-900 text-white p-1 md:p-8">
-    <div
-      class="max-w-7xl mx-auto shadow-2xl rounded-xl overflow-hidden flex flex-col md:flex-row bg-surface-800"
-    >
-      <!-- Mobile Menu Button -->
-      <div class="md:hidden flex items-center justify-between p-4 border-b border-surface-700">
-        <h1 class="text-lg font-semibold">{{ $t('user.userDashboard') || 'User Dashboard' }}</h1>
-        <Button
-          icon="pi pi-filter"
-          text
-          rounded
-          class="!text-primary-400 hover:!text-primary-300"
-          :aria-label="$t('common.toggleMenu')"
-          @click="isMobileSidebarVisible = true"
-        />
-      </div>
-
-      <!-- Desktop Sidebar -->
-      <aside
-        class="hidden md:flex w-full md:w-72 bg-surface-800 p-6 flex-col items-center md:items-start border-surface-700 md:border-r"
-      >
-        <!-- Profile Header -->
-        <div class="flex flex-col items-center mb-8 w-full">
-          <Avatar
-            :label="userProfile.initials"
-            class="mb-3 bg-primary-600 text-on-primary"
-            size="xlarge"
-            shape="circle"
-            alt="User Avatar"
-          />
-          <h2 class="flex items-center gap-2 text-xl font-semibold mb-2">
-            {{ userProfile.name }}
-            <ClientTypeBadge :type="authStore.clientType" size="md" />
-          </h2>
-          <Chip :label="userProfile.email" class="text-sm bg-surface-700 text-surface-300" />
-        </div>
-
-        <!-- Navigation Links -->
-        <nav class="w-full space-y-1">
-          <router-link
-            v-for="item in navItems"
-            :key="item.label"
-            :to="item.to"
-            class="flex items-center p-3 rounded-lg text-white hover:bg-primary-800 transition-colors duration-200"
-            active-class="bg-primary-600 text-on-primary font-semibold shadow-lg"
-          >
-            <i :class="[item.icon, 'mr-3 text-lg']"></i>
-            <span>{{ item.label }}</span>
-          </router-link>
-        </nav>
-      </aside>
-
-      <!-- Mobile Sidebar -->
-      <Sidebar
-        v-model:visible="isMobileSidebarVisible"
-        :position="isRTL ? 'right' : 'left'"
-        class="bg-surface-900 text-white w-80"
-      >
-        <div class="flex flex-col h-full">
-          <!-- Profile Header -->
-          <div class="flex flex-col items-center mb-8 p-4">
-            <Avatar
-              :label="userProfile.initials"
-              class="mb-3 bg-primary-600 text-on-primary"
-              size="xlarge"
-              shape="circle"
-              alt="User Avatar"
-            />
-            <h2 class="flex items-center gap-2 text-xl font-semibold mb-2">
-              {{ userProfile.name }}
-              <ClientTypeBadge :type="authStore.clientType" size="md" />
-            </h2>
-            <Chip :label="userProfile.email" class="text-sm bg-surface-700 text-surface-300" />
+  <div class="ua" :class="{ 'is-desk': isDesktop }">
+    <!-- Website layout: account menu beside the page -->
+    <aside v-if="isDesktop" class="ua-nav">
+      <div class="ds-card ua-user">
+        <span class="ds-avatar">{{ userProfile.initials }}</span>
+        <div class="ua-user-main">
+          <div class="ua-name">
+            <span class="ua-name-text">{{ userProfile.name }}</span>
+            <ClientTypeBadge :type="authStore.clientType" size="sm" />
           </div>
-
-          <!-- Navigation Links -->
-          <nav class="w-full space-y-1 px-4">
-            <router-link
-              v-for="item in navItems"
-              :key="item.label"
-              :to="item.to"
-              class="flex items-center p-3 rounded-lg text-white hover:bg-primary-800 transition-colors duration-200"
-              active-class="bg-primary-600 text-on-primary font-semibold shadow-lg"
-              @click="isMobileSidebarVisible = false"
-            >
-              <i :class="[item.icon, 'mr-3 text-lg']"></i>
-              <span>{{ item.label }}</span>
-            </router-link>
-          </nav>
+          <div v-if="userProfile.email" class="ua-email">{{ userProfile.email }}</div>
         </div>
-      </Sidebar>
+      </div>
+      <nav v-for="group in navGroups" :key="group.key" class="ua-group" :aria-label="group.label">
+        <div class="ua-label">{{ group.label }}</div>
+        <RouterLink
+          v-for="item in group.items"
+          :key="item.to.name"
+          :to="item.to"
+          class="ua-link"
+          active-class="is-on"
+        >
+          <i :class="['ph', navIcon(item)]"></i>
+          <span>{{ item.label }}</span>
+        </RouterLink>
+      </nav>
+    </aside>
 
-      <!-- Main Content Area (Nested Router View) -->
-      <main class="flex-1 p-6 md:p-10">
-        <router-view />
-      </main>
-    </div>
+    <!-- The account page (nested route) -->
+    <main class="ua-main">
+      <RouterView v-slot="{ Component, route: childRoute }">
+        <Transition name="ds-fade-fast" mode="out-in">
+          <div
+            :key="childRoute.name"
+            :class="usesPanel ? 'ua-panel bg-surface-800 text-white' : 'ua-page'"
+          >
+            <component :is="Component" />
+          </div>
+        </Transition>
+      </RouterView>
+    </main>
   </div>
 </template>
+
+<style scoped>
+/* ======================== App layout ======================== */
+.ua {
+  padding-bottom: 16px;
+}
+@media (min-width: 768px) {
+  .ua:not(.is-desk) {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+}
+/* Old-design pages: a surface panel with the padding they were built for */
+.ua-panel {
+  margin: 4px var(--gutter) 0;
+  padding: 20px 16px;
+  border-radius: var(--r-card);
+}
+
+/* ======================== Website layout ======================== */
+.ua.is-desk {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 28px 28px 72px;
+}
+.ua-nav {
+  position: sticky;
+  top: calc(var(--ds-shell-top) + 20px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.ua-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+}
+.ua-user-main {
+  min-width: 0;
+}
+.ua-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14.5px;
+  font-weight: 620;
+}
+.ua-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ua-email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.ua-group {
+  display: flex;
+  flex-direction: column;
+}
+.ua-label {
+  padding: 0 12px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+.ua-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--text-2);
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+.ua-link i {
+  font-size: 18px;
+}
+.ua-link:hover {
+  background: var(--fill);
+  color: var(--text);
+}
+.ua-link.is-on {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.ua-main {
+  min-width: 0;
+}
+.is-desk .ua-panel {
+  margin: 0;
+  padding: 32px 36px;
+}
+</style>

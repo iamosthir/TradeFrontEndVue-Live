@@ -92,8 +92,13 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 
 ## 3. Account area (`/user/*`)
 
-- [ ] **9. Account layout** — `views/UserLayout.vue`
+- [x] **9. Account layout** — `views/UserLayout.vue`
   - Data: `authStore` · Mockup: settings layout with a side menu on desktop, Account menu screen on mobile
+  - Done: website layout as in the mockup: a side menu beside the page (profile card with name, client badge and email, then "Account" and "Finance" link groups, the open page highlighted, stays in view while the page scrolls). On phones the old "User Dashboard" bar and drawer are gone: each account page opens as an inner screen (back and title in the top bar), and the top bar's menu now lists the whole account area like the mockup's Account screen, with the KYC state next to KYC Verification.
+  - Checked: all 13 account pages load with the same API calls and the same content as before on both layouts; `/user` still opens the profile; the side menu and the phone menu carry every link of the old sidebar; switching pages keeps the layout mounted.
+  - For the next steps: pages not redesigned yet sit on a surface panel (`bg-surface-800`, as before) so their old colours keep working. When a page is redesigned, add its route name to `REDESIGNED_PAGES` in `UserLayout.vue` and it renders on the page itself.
+  - Shell change: the page's sideways overflow now uses `overflow-x: clip` instead of `hidden` (`base.css`), which still hides sideways overflow but lets `position: sticky` work. Checked on every main page in both layouts: nothing scrolls sideways.
+  - Removed the PrimeVue Sidebar, Avatar, Chip and Button from this layout, and the drawer's open and RTL state (`isMobileSidebarVisible`, `isRTL`), which only served the old drawer.
 - [ ] **10. Profile** — `/user/settings` → `views/user/UserSettings.vue` · Data: `authStore` · Mockup: Profile
 - [ ] **11. Security** — `/user/security` → `views/user/UserSecurity.vue` · API: `/change-password` · Mockup: Security
 - [ ] **12. KYC** — `/user/kyc` → `views/user/UserKYC.vue` · API: `/submit-kyc` (file upload) · Mockup: KYC
