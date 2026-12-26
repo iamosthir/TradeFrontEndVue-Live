@@ -117,6 +117,7 @@ const REDESIGNED_PAGES = new Set([
   'user.withdraw',
   'user.transactions',
   'user.ai-plans',
+  'user.notifications',
 ])
 const usesPanel = computed(() => !REDESIGNED_PAGES.has(route.name))
 </script>

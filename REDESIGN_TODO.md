@@ -187,7 +187,22 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
     - the same error message, with Try again reloading both lists;
     - the same empty message.
   - The rate in "0.8% · Daily plan" keeps its order in Arabic, where it used to read "%0.8".
-- [ ] **19. Notifications** — `/user/notifications` → `views/user/UserNotifications.vue` · No API calls · No mockup screen
+- [x] **19. Notifications** — `/user/notifications` → `views/user/UserNotifications.vue` · No API calls · No mockup screen
+  - Done: in the app's settings style (no mockup screen):
+    - the description, with Enable All and Disable All;
+    - the five categories, each with its icon, title and description over a grouped list of Email, Push and SMS switches;
+    - Save Preferences.
+    - On desktop each category is a card with its three switches side by side.
+    - The PrimeVue InputSwitch is replaced by the design system's switch (as on Login and the trade form). Each switch has a name, such as "Trading Notifications: Email".
+  - Checked against the previous version, on phone and desktop:
+    - the same 15 switches with the same starting values;
+    - the same English titles, descriptions and channels;
+    - clicking switches, Enable All and Disable All change the same settings;
+    - Save logs the same settings object each time;
+    - no API calls.
+  - Translated: the page was English only. It now has a `userNotifications` section in en, ar, fr and de.
+  - Script: Prettier put brackets around two arrow-function parameters (`category =>` became `(category) =>`). The code is the same.
+  - Existing behaviour, not changed: the preferences are not saved anywhere (Save only writes them to the console) and reset on reload, and the page is not in the account menu.
 - [ ] **20. Currency preferences** — `/user/currency-preferences` → `views/user/UserCurrencyPreferences.vue` · No API calls · No mockup screen
 - [ ] **21. API management** — `/user/api-management` → `views/user/UserAPIManagement.vue` · No API calls · No mockup screen
 - [ ] **22. Sub trade** — `/user/subtrade` → `views/SubTradeView.vue` · Uses sample data in the file (no API yet) · No mockup screen

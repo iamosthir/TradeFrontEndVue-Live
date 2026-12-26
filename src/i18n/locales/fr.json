@@ -651,6 +651,37 @@
       "aiProfit": "Bénéfice IA"
     }
   },
+  "userNotifications": {
+    "description": "Choisissez comment recevoir les notifications pour les différentes activités de votre compte.",
+    "enableAll": "Tout activer",
+    "disableAll": "Tout désactiver",
+    "save": "Enregistrer les préférences",
+    "email": "E-mail",
+    "push": "Push",
+    "sms": "SMS",
+    "categories": {
+      "trading": {
+        "title": "Notifications de trading",
+        "desc": "Alertes sur les transactions, les ordres, les mouvements du marché et votre portefeuille."
+      },
+      "account": {
+        "title": "Activité du compte",
+        "desc": "Mises à jour sur les paramètres du compte, les modifications du profil et les réinitialisations de mot de passe."
+      },
+      "security": {
+        "title": "Alertes de sécurité",
+        "desc": "Notifications de sécurité importantes sur les tentatives de connexion et l’accès au compte."
+      },
+      "marketing": {
+        "title": "Communications marketing",
+        "desc": "Offres promotionnelles, newsletters et nouveautés produits."
+      },
+      "updates": {
+        "title": "Mises à jour de la plateforme",
+        "desc": "Nouvelles fonctionnalités, maintenances et mises à jour du système."
+      }
+    }
+  },
   "auth": {
     "loginTitle": "Connectez-vous à votre compte",
     "loginSubtitle": "Bon retour ! Veuillez entrer vos informations",

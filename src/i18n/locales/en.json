@@ -815,6 +815,37 @@
       "aiProfit": "AI Profit"
     }
   },
+  "userNotifications": {
+    "description": "Choose how you want to receive notifications for different types of activities on your account.",
+    "enableAll": "Enable All",
+    "disableAll": "Disable All",
+    "save": "Save Preferences",
+    "email": "Email",
+    "push": "Push",
+    "sms": "SMS",
+    "categories": {
+      "trading": {
+        "title": "Trading Notifications",
+        "desc": "Alerts about trades, orders, market changes, and portfolio updates."
+      },
+      "account": {
+        "title": "Account Activity",
+        "desc": "Updates about your account settings, profile changes, and password resets."
+      },
+      "security": {
+        "title": "Security Alerts",
+        "desc": "Important security notifications about login attempts and account access."
+      },
+      "marketing": {
+        "title": "Marketing Communications",
+        "desc": "Promotional offers, newsletters, and product updates."
+      },
+      "updates": {
+        "title": "Platform Updates",
+        "desc": "New features, maintenance notifications, and system updates."
+      }
+    }
+  },
   "auth": {
     "loginTitle": "Login to your account",
     "loginSubtitle": "Welcome back! Please enter your details",

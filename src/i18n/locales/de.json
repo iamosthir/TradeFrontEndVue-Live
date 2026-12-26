@@ -651,6 +651,37 @@
       "aiProfit": "KI-Gewinn"
     }
   },
+  "userNotifications": {
+    "description": "Wählen Sie, wie Sie Benachrichtigungen zu den verschiedenen Aktivitäten Ihres Kontos erhalten möchten.",
+    "enableAll": "Alle aktivieren",
+    "disableAll": "Alle deaktivieren",
+    "save": "Einstellungen speichern",
+    "email": "E-Mail",
+    "push": "Push",
+    "sms": "SMS",
+    "categories": {
+      "trading": {
+        "title": "Trading-Benachrichtigungen",
+        "desc": "Hinweise zu Trades, Orders, Marktveränderungen und Ihrem Portfolio."
+      },
+      "account": {
+        "title": "Kontoaktivität",
+        "desc": "Updates zu Kontoeinstellungen, Profiländerungen und Passwortzurücksetzungen."
+      },
+      "security": {
+        "title": "Sicherheitswarnungen",
+        "desc": "Wichtige Sicherheitshinweise zu Anmeldeversuchen und Kontozugriffen."
+      },
+      "marketing": {
+        "title": "Marketing-Mitteilungen",
+        "desc": "Werbeangebote, Newsletter und Produktneuigkeiten."
+      },
+      "updates": {
+        "title": "Plattform-Updates",
+        "desc": "Neue Funktionen, Wartungshinweise und Systemupdates."
+      }
+    }
+  },
   "auth": {
     "loginTitle": "Melden Sie sich bei Ihrem Konto an",
     "loginSubtitle": "Willkommen zurück! Bitte geben Sie Ihre Daten ein",

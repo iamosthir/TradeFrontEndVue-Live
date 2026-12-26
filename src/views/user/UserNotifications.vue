@@ -1,8 +1,8 @@
 <script setup>
-import InputSwitch from 'primevue/inputswitch'
-import Button from 'primevue/button'
-import Divider from 'primevue/divider'
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import DsSwitch from '@/components/v2/DsSwitch.vue'
+import { useIsDesktop } from '@/composables/useBreakpoint'
 
 const notificationSettings = ref({
   trading: {
@@ -38,7 +38,7 @@ const saveSettings = () => {
 }
 
 const disableAll = () => {
-  Object.keys(notificationSettings.value).forEach(category => {
+  Object.keys(notificationSettings.value).forEach((category) => {
     notificationSettings.value[category] = {
       email: false,
       push: false,
@@ -48,7 +48,7 @@ const disableAll = () => {
 }
 
 const enableAll = () => {
-  Object.keys(notificationSettings.value).forEach(category => {
+  Object.keys(notificationSettings.value).forEach((category) => {
     notificationSettings.value[category] = {
       email: true,
       push: true,
@@ -56,228 +56,217 @@ const enableAll = () => {
     }
   })
 }
+
+// ---------------------------------------------------------------------------
+// Design v2 — presentation only. The settings, Enable all, Disable all and
+// Save are the functions above.
+// ---------------------------------------------------------------------------
+const { t } = useI18n()
+const isDesktop = useIsDesktop()
+
+// The categories and channels, in the order the page always listed them
+const CATEGORIES = [
+  { key: 'trading', icon: 'ph-chart-line-up' },
+  { key: 'account', icon: 'ph-user' },
+  { key: 'security', icon: 'ph-shield-check' },
+  { key: 'marketing', icon: 'ph-megaphone' },
+  { key: 'updates', icon: 'ph-arrows-clockwise' },
+]
+const CHANNELS = [
+  { key: 'email', icon: 'ph-envelope-simple' },
+  { key: 'push', icon: 'ph-bell' },
+  { key: 'sms', icon: 'ph-device-mobile' },
+]
+const categoryTitle = (key) => t(`userNotifications.categories.${key}.title`)
 </script>
 
 <template>
-  <div class="w-full">
-    <div class="flex justify-between items-center mb-8">
-      <h1 class="text-3xl font-bold">Notification Preferences</h1>
-      <div class="flex gap-2">
-        <Button
-          label="Enable All"
-          @click="enableAll"
-          class="p-button-sm p-button-text text-primary-400"
-        />
-        <Button
-          label="Disable All"
-          @click="disableAll"
-          class="p-button-sm p-button-text text-red-400"
-        />
+  <div class="nt" :class="{ 'is-desk': isDesktop }">
+    <header class="nt-head nt-pad">
+      <div class="nt-head-text">
+        <h1 v-if="isDesktop" class="ds-h1">{{ t('user.notifications') }}</h1>
+        <p class="nt-sub">{{ t('userNotifications.description') }}</p>
       </div>
+      <div class="nt-bulk">
+        <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" @click="enableAll">
+          <i class="ph ph-bell-ringing"></i>
+          <span class="ds-btn-label">{{ t('userNotifications.enableAll') }}</span>
+        </button>
+        <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm nt-off" @click="disableAll">
+          <i class="ph ph-bell-slash"></i>
+          <span class="ds-btn-label">{{ t('userNotifications.disableAll') }}</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="nt-cats">
+      <section
+        v-for="(cat, i) in CATEGORIES"
+        :key="cat.key"
+        class="nt-cat ds-rise"
+        :style="{ '--i': i }"
+        :aria-labelledby="`nt-${cat.key}`"
+      >
+        <div class="nt-cat-head nt-pad">
+          <span class="nt-cat-icon"><i :class="['ph', cat.icon]"></i></span>
+          <div class="nt-cat-text">
+            <h2 :id="`nt-${cat.key}`" class="nt-cat-title">{{ categoryTitle(cat.key) }}</h2>
+            <p class="nt-cat-desc">{{ t(`userNotifications.categories.${cat.key}.desc`) }}</p>
+          </div>
+        </div>
+        <div class="ds-group nt-channels">
+          <div v-for="ch in CHANNELS" :key="ch.key" class="ds-row nt-row">
+            <span class="ds-row-icon"><i :class="['ph', ch.icon]"></i></span>
+            <span class="ds-row-main ds-row-title">{{ t(`userNotifications.${ch.key}`) }}</span>
+            <DsSwitch
+              v-model="notificationSettings[cat.key][ch.key]"
+              :label="`${categoryTitle(cat.key)}: ${t(`userNotifications.${ch.key}`)}`"
+            />
+          </div>
+        </div>
+      </section>
     </div>
 
-    <section class="mb-8 p-6 bg-surface-700/50 rounded-lg">
-      <p class="text-surface-400 text-sm mb-6">
-        Choose how you want to receive notifications for different types of activities on your account.
-      </p>
-
-      <!-- Trading Notifications -->
-      <div class="mb-6">
-        <h3 class="text-lg font-semibold mb-3 flex items-center">
-          <i class="pi pi-chart-line mr-2 text-primary-400"></i>
-          Trading Notifications
-        </h3>
-        <p class="text-sm text-surface-400 mb-4">
-          Alerts about trades, orders, market changes, and portfolio updates.
-        </p>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="flex items-center justify-between p-3 bg-surface-800/50 rounded">
-            <div class="flex items-center">
-              <i class="pi pi-envelope mr-2 text-surface-400"></i>
-              <span>Email</span>
-            </div>
-            <InputSwitch v-model="notificationSettings.trading.email" />
-          </div>
-          <div class="flex items-center justify-between p-3 bg-surface-800/50 rounded">
-            <div class="flex items-center">
-              <i class="pi pi-bell mr-2 text-surface-400"></i>
-              <span>Push</span>
-            </div>
-            <InputSwitch v-model="notificationSettings.trading.push" />
-          </div>
-          <div class="flex items-center justify-between p-3 bg-surface-800/50 rounded">
-            <div class="flex items-center">
-              <i class="pi pi-mobile mr-2 text-surface-400"></i>
-              <span>SMS</span>
-            </div>
-            <InputSwitch v-model="notificationSettings.trading.sms" />
-          </div>
-        </div>
-      </div>
-
-      <Divider />
-
-      <!-- Account Activity -->
-      <div class="mb-6">
-        <h3 class="text-lg font-semibold mb-3 flex items-center">
-          <i class="pi pi-user mr-2 text-green-400"></i>
-          Account Activity
-        </h3>
-        <p class="text-sm text-surface-400 mb-4">
-          Updates about your account settings, profile changes, and password resets.
-        </p>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="flex items-center justify-between p-3 bg-surface-800/50 rounded">
-            <div class="flex items-center">
-              <i class="pi pi-envelope mr-2 text-surface-400"></i>
-              <span>Email</span>
-            </div>
-            <InputSwitch v-model="notificationSettings.account.email" />
-          </div>
-          <div class="flex items-center justify-between p-3 bg-surface-800/50 rounded">
-            <div class="flex items-center">
-              <i class="pi pi-bell mr-2 text-surface-400"></i>
-              <span>Push</span>
-            </div>
-            <InputSwitch v-model="notificationSettings.account.push" />
-          </div>
-          <div class="flex items-center justify-between p-3 bg-surface-800/50 rounded">
-            <div class="flex items-center">
-              <i class="pi pi-mobile mr-2 text-surface-400"></i>
-              <span>SMS</span>
-            </div>
-            <InputSwitch v-model="notificationSettings.account.sms" />
-          </div>
-        </div>
-      </div>
-
-      <Divider />
-
-      <!-- Security Alerts -->
-      <div class="mb-6">
-        <h3 class="text-lg font-semibold mb-3 flex items-center">
-          <i class="pi pi-shield mr-2 text-yellow-400"></i>
-          Security Alerts
-        </h3>
-        <p class="text-sm text-surface-400 mb-4">
-          Important security notifications about login attempts and account access.
-        </p>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="flex items-center justify-between p-3 bg-surface-800/50 rounded">
-            <div class="flex items-center">
-              <i class="pi pi-envelope mr-2 text-surface-400"></i>
-              <span>Email</span>
-            </div>
-            <InputSwitch v-model="notificationSettings.security.email" />
-          </div>
-          <div class="flex items-center justify-between p-3 bg-surface-800/50 rounded">
-            <div class="flex items-center">
-              <i class="pi pi-bell mr-2 text-surface-400"></i>
-              <span>Push</span>
-            </div>
-            <InputSwitch v-model="notificationSettings.security.push" />
-          </div>
-          <div class="flex items-center justify-between p-3 bg-surface-800/50 rounded">
-            <div class="flex items-center">
-              <i class="pi pi-mobile mr-2 text-surface-400"></i>
-              <span>SMS</span>
-            </div>
-            <InputSwitch v-model="notificationSettings.security.sms" />
-          </div>
-        </div>
-      </div>
-
-      <Divider />
-
-      <!-- Marketing Communications -->
-      <div class="mb-6">
-        <h3 class="text-lg font-semibold mb-3 flex items-center">
-          <i class="pi pi-megaphone mr-2 text-primary-400"></i>
-          Marketing Communications
-        </h3>
-        <p class="text-sm text-surface-400 mb-4">
-          Promotional offers, newsletters, and product updates.
-        </p>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="flex items-center justify-between p-3 bg-surface-800/50 rounded">
-            <div class="flex items-center">
-              <i class="pi pi-envelope mr-2 text-surface-400"></i>
-              <span>Email</span>
-            </div>
-            <InputSwitch v-model="notificationSettings.marketing.email" />
-          </div>
-          <div class="flex items-center justify-between p-3 bg-surface-800/50 rounded">
-            <div class="flex items-center">
-              <i class="pi pi-bell mr-2 text-surface-400"></i>
-              <span>Push</span>
-            </div>
-            <InputSwitch v-model="notificationSettings.marketing.push" />
-          </div>
-          <div class="flex items-center justify-between p-3 bg-surface-800/50 rounded">
-            <div class="flex items-center">
-              <i class="pi pi-mobile mr-2 text-surface-400"></i>
-              <span>SMS</span>
-            </div>
-            <InputSwitch v-model="notificationSettings.marketing.sms" />
-          </div>
-        </div>
-      </div>
-
-      <Divider />
-
-      <!-- Platform Updates -->
-      <div class="mb-6">
-        <h3 class="text-lg font-semibold mb-3 flex items-center">
-          <i class="pi pi-sync mr-2 text-primary-400"></i>
-          Platform Updates
-        </h3>
-        <p class="text-sm text-surface-400 mb-4">
-          New features, maintenance notifications, and system updates.
-        </p>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="flex items-center justify-between p-3 bg-surface-800/50 rounded">
-            <div class="flex items-center">
-              <i class="pi pi-envelope mr-2 text-surface-400"></i>
-              <span>Email</span>
-            </div>
-            <InputSwitch v-model="notificationSettings.updates.email" />
-          </div>
-          <div class="flex items-center justify-between p-3 bg-surface-800/50 rounded">
-            <div class="flex items-center">
-              <i class="pi pi-bell mr-2 text-surface-400"></i>
-              <span>Push</span>
-            </div>
-            <InputSwitch v-model="notificationSettings.updates.push" />
-          </div>
-          <div class="flex items-center justify-between p-3 bg-surface-800/50 rounded">
-            <div class="flex items-center">
-              <i class="pi pi-mobile mr-2 text-surface-400"></i>
-              <span>SMS</span>
-            </div>
-            <InputSwitch v-model="notificationSettings.updates.sms" />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="flex justify-end pt-4 border-t border-surface-700">
-      <Button
-        label="Save Preferences"
-        @click="saveSettings"
-        class="bg-primary-600 hover:bg-primary-700 text-on-primary font-semibold"
-        icon="pi pi-check"
-      />
+    <div class="nt-actions nt-pad">
+      <button type="button" class="ds-btn ds-btn-primary ds-btn-lg" @click="saveSettings">
+        <i class="ph ph-check"></i>
+        <span class="ds-btn-label">{{ t('userNotifications.save') }}</span>
+      </button>
     </div>
   </div>
 </template>
 
 <style scoped>
-:deep(.p-divider) {
-  border-color: #4b5563;
+/* ======================== App layout ======================== */
+.nt {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 8px;
+}
+.nt-pad {
+  padding-inline: var(--gutter);
+}
+.nt-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.nt-sub {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+.nt-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.nt-off {
+  color: var(--down);
+}
+
+.nt-cats {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.nt-cat-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.nt-cat-icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 19px;
+}
+.nt-cat-text {
+  min-width: 0;
+}
+.nt-cat-title {
+  font-size: 15.5px;
+  font-weight: 620;
+  line-height: 1.3;
+}
+.nt-cat-desc {
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+.nt-row {
+  min-height: 52px;
+}
+.nt-actions {
+  display: grid;
+  padding-top: 4px;
+}
+
+/* ======================== Website layout ======================== */
+.nt.is-desk {
+  padding-top: 0;
+  gap: 20px;
+}
+.nt.is-desk .nt-pad {
+  padding-inline: 0;
+}
+.nt.is-desk .nt-head {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+.nt.is-desk .nt-sub {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.nt.is-desk .nt-bulk {
+  flex: none;
+}
+.nt.is-desk .nt-cats {
+  gap: 14px;
+}
+/* Each category is a card with its three channels side by side */
+.nt.is-desk .nt-cat {
+  padding: 18px 20px 20px;
+  border-radius: var(--r-card);
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+html:not(.dark) .nt.is-desk .nt-cat {
+  border-color: rgb(16 20 28 / 0.05);
+}
+.nt.is-desk .nt-cat-head {
+  margin-bottom: 14px;
+}
+.nt.is-desk .ds-group.nt-channels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  overflow: visible;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.nt.is-desk .nt-row {
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+.nt.is-desk .nt-row::before {
+  display: none;
+}
+.nt.is-desk .nt-actions {
+  display: flex;
+  justify-content: flex-end;
 }
 </style>
