@@ -127,7 +127,26 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
   - Done: as in the mockup: two numbered steps with a progress bar (steps slide), the methods as selectable rows (logo, name, slug, radio; two columns on desktop), then the chosen method as a header with Change, the instructions and wrong-address banners, the account details as copyable rows, Pay Now buttons for link methods, the amount with $250 / $500 / $1,000 / $2,500 quick amounts, the transaction ID, and the receipt as an upload row (remove to choose again). The mockup's "deposit sent" third screen is left out: the page goes back to step 1 with a message, as before.
   - Checked: the same API calls on load; the same methods, logo, count, withdraw link, and Next waiting for a choice; the same instructions, account details, copy buttons, Pay Now links and warning for each of four methods; the same copied value and message; Change keeps the chosen method; an identical multipart request (method, amount, receipt file, transaction ID) and the same message and reset afterwards for a success, a `success: false` answer, a 422 and a 500; the same receipt size and type checks; the same messages when there are no methods or they fail to load.
   - Removed the "or drop your file in this area" hint: the upload never accepted a dropped file. Adds the French and German "withdraw instead" link text.
-- [ ] **16. Withdraw** — `/user/withdraw` → `views/user/UserWithdraw.vue` · API: `/get-withdraw-methods`, `/withdrawal-fee`, `/save-payment-details`, `/request-withdraw` · Mockup: Withdraw
+- [x] **16. Withdraw** — `/user/withdraw` → `views/user/UserWithdraw.vue` · API: `/get-withdraw-methods`, `/withdrawal-fee`, `/save-payment-details`, `/request-withdraw` · Mockup: Withdraw
+  - Done: as in the mockup:
+    - the Available Balance card, then two numbered steps with a progress bar (the steps slide in);
+    - the methods as rows (logo or icon, name, slug and fee, a Ready or Setup required pill; methods without details keep "Fill now");
+    - then the chosen method with Change, the saved details with their status and Edit details, the warning, and the amount with a Max button, an inline over-balance message and the fee summary;
+    - the fill-in-details dialog is now a sheet. It stays open while saving, as the old dialog hid its close button then.
+    - The mockup's "withdrawal sent" third screen is left out: the page goes back to step 1 with a message, as before.
+  - Checked against the previous version:
+    - The same API calls on load, and the same methods (the disabled one left out), readiness, fee, logos, count and available balance. Next waits for a choice.
+    - **Saved details:** the same saved details and status for each ready method.
+    - **Details form:** for a method without details it opens on Next and on Fill now, with the same title, fields and saved values. The same checks apply, with nothing sent for empty required fields. The server's missing-fields answer marks the same field. Saving sends identical requests and shows the same message, then opens the request step or stays on the list. Edit details and Cancel send nothing.
+    - **Navigation:** Change keeps the chosen method.
+    - **Fee summary:** the same summary and balance limit with a percentage fee and with a fixed fee.
+    - **Request:** an identical request (amount, method), with the same calls, message and state afterwards, for a success, a `success: false` answer, the "payment details needed" 422 (it opens the form for that method), the "insufficient balance" 422 and a 500 without a message.
+    - **Method list:** the same messages when there are no methods or they fail to load.
+  - New: Max fills the largest amount the balance covers after the fee, and it is what gets sent. It is off when the balance does not cover the fee. Enter in the details form saves it. A logo that fails to load shows the method's icon, where the old page showed an empty box.
+  - Money keeps the old page's rounding, now with thousands separators. In Arabic the fee rate in the summary now reads "(1.5%)", not "(%1.5)". Adds the "Max" text (en, ar, fr, de).
+  - Existing behaviour, not changed:
+    - **Display rounding:** the summary rounds the fee down where the API rounds it up. Example: a fee of exactly 174.225 shows $174.22, while the API charges $174.23, and the total shown is right.
+    - **Optional fields:** the form only checks required fields, but the API asks for every field, so an empty optional field gets "Required" from the server.
 - [ ] **17. Transactions** — `/user/transactions` → `views/user/UserTransactions.vue` · Data: `tradeDashboard` store · Mockup: Transactions
 - [ ] **18. My AI plans** — `/user/ai-plans` → `views/user/UserAiPlans.vue` · API: `/my-ai-investments`, `/my-plan-subscriptions` · Mockup: AI plans
 - [ ] **19. Notifications** — `/user/notifications` → `views/user/UserNotifications.vue` · No API calls · No mockup screen

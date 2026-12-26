@@ -346,6 +346,7 @@
     "amountLabel": "Betrag",
     "amountPlaceholder": "Auszahlungsbetrag eingeben",
     "availableLabel": "Verfügbar:",
+    "max": "Max",
     "transactionSummary": "Transaktionsübersicht",
     "withdrawalAmount": "Auszahlungsbetrag",
     "feeLabel": "Gebühr",

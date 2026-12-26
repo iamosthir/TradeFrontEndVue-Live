@@ -510,6 +510,7 @@
     "amountLabel": "Amount",
     "amountPlaceholder": "Enter amount to withdraw",
     "availableLabel": "Available:",
+    "max": "Max",
     "transactionSummary": "Transaction Summary",
     "withdrawalAmount": "Withdrawal amount",
     "feeLabel": "Fee",

@@ -510,6 +510,7 @@
     "amountLabel": "المبلغ",
     "amountPlaceholder": "أدخل المبلغ المراد سحبه",
     "availableLabel": "المتاح:",
+    "max": "الحد الأقصى",
     "transactionSummary": "ملخص المعاملة",
     "withdrawalAmount": "مبلغ السحب",
     "feeLabel": "الرسوم",

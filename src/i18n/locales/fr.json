@@ -346,6 +346,7 @@
     "amountLabel": "Montant",
     "amountPlaceholder": "Saisir le montant à retirer",
     "availableLabel": "Disponible :",
+    "max": "Max",
     "transactionSummary": "Récapitulatif de la transaction",
     "withdrawalAmount": "Montant du retrait",
     "feeLabel": "Frais",

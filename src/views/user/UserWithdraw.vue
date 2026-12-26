@@ -1,12 +1,11 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
-import Button from 'primevue/button'
+import { ref, computed, onMounted, watch } from 'vue'
 import InputNumber from 'primevue/inputnumber'
-import InputText from 'primevue/inputtext'
-import Dialog from 'primevue/dialog'
 import { useToast } from 'primevue/usetoast'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
+import DsSheet from '@/components/v2/DsSheet.vue'
+import { useIsDesktop } from '@/composables/useBreakpoint'
 
 const { t } = useI18n()
 const toast = useToast()
@@ -130,14 +129,18 @@ const goToNext = () => {
   }
   step.value = 2
   setTimeout(() => {
-    document.getElementById('withdraw-details')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document
+      .getElementById('withdraw-details')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, 50)
 }
 
 const goBack = () => {
   step.value = 1
   setTimeout(() => {
-    document.getElementById('methods-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document
+      .getElementById('methods-section')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, 50)
 }
 
@@ -200,7 +203,9 @@ const saveDetails = async () => {
       if (selectedMethod.value?.is_filled) {
         step.value = 2
         setTimeout(() => {
-          document.getElementById('withdraw-details')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          document
+            .getElementById('withdraw-details')
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
         }, 50)
       }
     } else {
@@ -348,445 +353,759 @@ const submitWithdraw = async () => {
     submitting.value = false
   }
 }
+
+// ---------------------------------------------------------------------------
+// Design v2 — presentation only. Methods, saving details, the fee and sending
+// the request are the functions above.
+// ---------------------------------------------------------------------------
+const isDesktop = useIsDesktop()
+
+// Steps slide in the direction of travel
+const stepTransition = ref('ds-slide-next')
+watch(step, (next, prev) => {
+  stepTransition.value = next >= prev ? 'ds-slide-next' : 'ds-slide-prev'
+})
+
+// Method logos that fail to load fall back to the method's icon
+const failedIcons = ref({})
+const showIconImage = (method) => isImageUrl(method?.icon) && !failedIcons.value[method?.id]
+const markIconFailed = (method) => {
+  failedIcons.value = { ...failedIcons.value, [method.id]: true }
+}
+
+// Money as the page always rounded it (toFixed), with thousands separators
+const usd = (value) => {
+  const [whole, cents] = (parseFloat(value) || 0).toFixed(2).split('.')
+  return `$${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${cents}`
+}
+
+// The fee as the page always wrote it: "1.5%" or "$2.00"
+const feeText = computed(() =>
+  withdrawalFee.value.fee_type === 'percentage'
+    ? `${withdrawalFee.value.fee_value}%`
+    : `$${parseFloat(withdrawalFee.value.fee_value || 0).toFixed(2)}`,
+)
+
+const exceedsBalance = computed(() => totalDeduct.value > availableBalance.value)
+
+// Max: the largest amount whose total (amount + fee) still fits the available
+// balance. It fills the amount field, like typing it.
+const maxAmount = computed(() => {
+  const balance = availableBalance.value
+  const isPercent = withdrawalFee.value.fee_type === 'percentage'
+  const rate = parseFloat(withdrawalFee.value.fee_value || 0) || 0
+  const total = (amount) => amount + (isPercent ? (amount * rate) / 100 : rate)
+  const raw = isPercent ? balance / (1 + rate / 100) : balance - rate
+  let amount = Math.floor(raw * 100 + 1e-6) / 100
+  if (total(amount) > balance) amount = Math.round((amount - 0.01) * 100) / 100
+  return amount > 0 ? amount : 0
+})
+const fillMax = () => {
+  withdrawForm.value.amount = maxAmount.value
+}
+
+// The sheet stays open while the details are saving (the old dialog hid its
+// close button then)
+const onDetailsSheet = (open) => {
+  if (open || !savingDetails.value) detailsDialog.value = open
+}
 </script>
 
 <template>
-  <div class="w-full">
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
-      <div>
-        <h1 class="text-3xl font-bold text-white">{{ t('userWithdraw.title') }}</h1>
-        <p class="text-sm text-surface-400 mt-1">
-          {{ t('userWithdraw.subtitle') }}
-        </p>
+  <div class="wd" :class="{ 'is-desk': isDesktop }">
+    <header class="wd-head">
+      <div class="wd-head-text">
+        <h1 v-if="isDesktop" class="ds-h1">{{ t('userWithdraw.title') }}</h1>
+        <p class="wd-sub">{{ t('userWithdraw.subtitle') }}</p>
       </div>
-
-      <!-- Step Indicator -->
-      <div class="flex items-center gap-2">
-        <div
-          class="flex items-center gap-2 px-3 py-2 rounded-lg transition-all"
-          :class="step === 1 ? 'bg-primary-600/20 ring-1 ring-primary-500' : 'bg-surface-800/60'"
+      <ol class="wd-steps">
+        <li class="wd-step is-on" :aria-current="step === 1 ? 'step' : undefined">
+          <b>1</b><span>{{ t('userWithdraw.stepMethod') }}</span>
+        </li>
+        <li
+          class="wd-step"
+          :class="{ 'is-on': step === 2 }"
+          :aria-current="step === 2 ? 'step' : undefined"
         >
-          <span
-            class="w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold"
-            :class="step === 1 ? 'bg-primary-500 text-on-primary' : 'bg-surface-600 text-surface-300'"
-          >1</span>
-          <span class="text-sm" :class="step === 1 ? 'text-white font-medium' : 'text-surface-400'">
-            {{ t('userWithdraw.stepMethod') }}
-          </span>
-        </div>
-        <i class="pi pi-angle-right text-surface-500"></i>
-        <div
-          class="flex items-center gap-2 px-3 py-2 rounded-lg transition-all"
-          :class="step === 2 ? 'bg-primary-600/20 ring-1 ring-primary-500' : 'bg-surface-800/60'"
-        >
-          <span
-            class="w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold"
-            :class="step === 2 ? 'bg-primary-500 text-on-primary' : 'bg-surface-600 text-surface-300'"
-          >2</span>
-          <span class="text-sm" :class="step === 2 ? 'text-white font-medium' : 'text-surface-400'">
-            {{ t('userWithdraw.stepDetails') }}
-          </span>
-        </div>
-      </div>
+          <b>2</b><span>{{ t('userWithdraw.stepDetails') }}</span>
+        </li>
+      </ol>
+    </header>
+    <div class="ds-progress wd-progress">
+      <span :style="{ '--v': step / 2 }"></span>
     </div>
 
-    <!-- Available Balance -->
-    <div
-      class="mb-8 p-6 rounded-2xl bg-gradient-to-r from-primary-600/20 via-primary-600/15 to-primary-600/20 border border-primary-500/30 relative overflow-hidden"
-    >
-      <div class="absolute -end-10 -top-10 w-40 h-40 rounded-full bg-primary-500/10 blur-3xl"></div>
-      <div class="flex items-center justify-between relative">
-        <div>
-          <p class="text-sm text-surface-300 mb-1">{{ t('userWithdraw.availableBalance') }}</p>
-          <p class="text-3xl sm:text-4xl font-bold text-white">${{ availableBalance.toFixed(2) }}</p>
-        </div>
-        <i class="pi pi-wallet text-5xl text-primary-300/40"></i>
-      </div>
+    <!-- Available balance -->
+    <div class="ds-card wd-avail">
+      <span class="wd-avail-label"
+        ><i class="ph ph-wallet"></i>{{ t('userWithdraw.availableBalance') }}</span
+      >
+      <b class="ds-ltr">{{ usd(availableBalance) }}</b>
     </div>
 
-    <!-- STEP 1: Methods -->
-    <section v-if="step === 1" id="methods-section">
-      <div class="mb-4 flex items-center justify-between">
-        <h2 class="text-xl font-semibold text-white">{{ t('userWithdraw.selectMethod') }}</h2>
-        <span v-if="methods.length" class="text-xs text-surface-400">
-          {{ t('userWithdraw.methodsAvailable', { count: methods.length }) }}
-        </span>
-      </div>
-
-      <div v-if="methodsLoading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <div
-          v-for="n in 3"
-          :key="n"
-          class="h-40 rounded-2xl bg-surface-800/60 animate-pulse border border-surface-700"
-        ></div>
-      </div>
-
-      <div
-        v-else-if="methods.length === 0"
-        class="p-8 bg-yellow-900/20 border border-yellow-500/40 rounded-xl text-center"
-      >
-        <i class="pi pi-exclamation-triangle text-yellow-400 text-3xl"></i>
-        <p class="text-yellow-200 mt-3">{{ t('userWithdraw.noMethods') }}</p>
-      </div>
-
-      <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <button
-          v-for="method in methods"
-          :key="method.id"
-          type="button"
-          @click="selectMethod(method)"
-          class="group relative text-start p-5 rounded-2xl border-2 transition-all duration-200 overflow-hidden"
-          :class="
-            selectedMethod?.id === method.id
-              ? 'border-primary-500 bg-gradient-to-br from-primary-600/20 to-primary-600/10 shadow-lg shadow-primary-500/20'
-              : 'border-surface-700 bg-surface-800/60 hover:border-primary-400/60 hover:bg-surface-800'
-          "
-        >
-          <div
-            v-if="selectedMethod?.id === method.id"
-            class="absolute top-3 end-3 w-7 h-7 rounded-full bg-primary-500 flex items-center justify-center shadow-lg"
-          >
-            <i class="pi pi-check text-white text-xs font-bold"></i>
+    <div class="ds-swap-area">
+      <Transition :name="stepTransition">
+        <!-- STEP 1: withdrawal method -->
+        <section v-if="step === 1" id="methods-section" key="s1" class="wd-pane">
+          <div class="wd-pane-head">
+            <h2 class="ds-section-title">{{ t('userWithdraw.selectMethod') }}</h2>
+            <span v-if="methods.length" class="wd-count">{{
+              t('userWithdraw.methodsAvailable', { count: methods.length })
+            }}</span>
           </div>
 
-          <div
-            class="w-16 h-16 rounded-xl bg-surface-900/70 ring-1 ring-surface-700 flex items-center justify-center overflow-hidden mb-4"
-          >
-            <img
-              v-if="isImageUrl(method.icon)"
-              :src="method.icon"
-              :alt="method.name"
-              class="w-full h-full object-cover"
-              @error="(e) => (e.target.style.display = 'none')"
-            />
-            <i v-else :class="['pi', resolveIconClass(method), 'text-2xl text-primary-400']"></i>
-          </div>
-
-          <h3 class="text-lg font-semibold text-white">{{ method.name }}</h3>
-          <p class="text-xs text-surface-400 mt-1 uppercase tracking-wide">{{ method.slug }}</p>
-
-          <div class="mt-3 flex items-center gap-2">
-            <span
-              v-if="method.is_filled"
-              class="inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-md bg-green-500/15 text-green-300 border border-green-500/30"
-            >
-              <i class="pi pi-check-circle text-[10px]"></i> {{ t('userWithdraw.ready') }}
-            </span>
-            <span
-              v-else
-              class="inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30"
-            >
-              <i class="pi pi-exclamation-circle text-[10px]"></i> {{ t('userWithdraw.completeDetails') }}
-            </span>
-            <span
-              class="inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-md bg-surface-900/60 text-surface-300 border border-surface-700"
-            >
-              {{ t('userWithdraw.fee') }}
-              {{
-                withdrawalFee.fee_type === 'percentage'
-                  ? `${withdrawalFee.fee_value}%`
-                  : `$${parseFloat(withdrawalFee.fee_value || 0).toFixed(2)}`
-              }}
-            </span>
-          </div>
-
-          <div
-            v-if="!method.is_filled"
-            class="mt-4 pt-3 border-t border-surface-700/60 flex items-center justify-between"
-          >
-            <span class="text-xs text-surface-400">{{ t('userWithdraw.setupRequired') }}</span>
-            <span
-              class="text-xs text-primary-300 font-medium inline-flex items-center gap-1"
-              @click.stop="openDetailsDialog(method)"
-            >
-              {{ t('userWithdraw.fillNow') }} <i class="pi pi-arrow-right text-[10px]"></i>
-            </span>
-          </div>
-        </button>
-      </div>
-
-      <div class="mt-8 flex justify-end">
-        <Button
-          :label="t('userWithdraw.next')"
-          icon="pi pi-arrow-right"
-          iconPos="right"
-          :disabled="!selectedMethod"
-          @click="goToNext"
-          class="px-8 py-3 font-semibold"
-          :class="
-            selectedMethod
-              ? 'bg-gradient-to-r from-primary-600 to-primary-600 border-0 hover:opacity-90'
-              : 'bg-surface-700 border-surface-700 opacity-50'
-          "
-        />
-      </div>
-    </section>
-
-    <!-- STEP 2: Details + form -->
-    <section v-else id="withdraw-details" class="space-y-6">
-      <div
-        class="relative overflow-hidden rounded-2xl border border-surface-700 bg-gradient-to-br from-surface-800 via-surface-800/80 to-surface-900 p-6 sm:p-8"
-      >
-        <div
-          class="absolute -top-20 -end-20 w-64 h-64 rounded-full bg-primary-500/10 blur-3xl pointer-events-none"
-        ></div>
-        <div
-          class="absolute -bottom-20 -start-20 w-64 h-64 rounded-full bg-primary-500/10 blur-3xl pointer-events-none"
-        ></div>
-
-        <div class="relative flex flex-col sm:flex-row gap-6 items-start">
-          <div
-            class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-2xl bg-surface-900 ring-1 ring-surface-700 overflow-hidden flex items-center justify-center"
-          >
-            <img
-              v-if="isImageUrl(selectedMethod.icon)"
-              :src="selectedMethod.icon"
-              :alt="selectedMethod.name"
-              class="w-full h-full object-cover"
-            />
-            <i v-else :class="['pi', resolveIconClass(selectedMethod), 'text-3xl text-primary-400']"></i>
-          </div>
-
-          <div class="flex-1 min-w-0">
-            <div class="flex items-start justify-between gap-3 flex-wrap">
-              <div>
-                <h2 class="text-2xl font-bold text-white">{{ selectedMethod.name }}</h2>
-                <p class="text-xs text-surface-400 mt-1 uppercase tracking-wider">
-                  {{ selectedMethod.slug }}
-                </p>
-              </div>
-              <div class="flex items-center gap-2">
-                <Button
-                  :label="t('userWithdraw.editDetails')"
-                  icon="pi pi-pencil"
-                  @click="openDetailsDialog(selectedMethod)"
-                  class="p-button-text p-button-sm text-surface-300 hover:text-white"
-                />
-                <Button
-                  :label="t('userWithdraw.change')"
-                  icon="pi pi-arrow-left"
-                  @click="goBack"
-                  class="p-button-text p-button-sm text-surface-300 hover:text-white"
-                />
-              </div>
-            </div>
-
-            <div
-              class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm"
-            >
-              <div class="p-3 bg-surface-900/60 rounded-lg border border-surface-700/70">
-                <div class="text-[11px] uppercase tracking-wider text-surface-400">{{ t('userWithdraw.feeType') }}</div>
-                <div class="mt-1 text-white font-semibold capitalize">{{ withdrawalFee.fee_type }}</div>
-              </div>
-              <div class="p-3 bg-surface-900/60 rounded-lg border border-surface-700/70">
-                <div class="text-[11px] uppercase tracking-wider text-surface-400">{{ t('userWithdraw.feeValue') }}</div>
-                <div class="mt-1 text-white font-semibold">
-                  {{
-                    withdrawalFee.fee_type === 'percentage'
-                      ? `${withdrawalFee.fee_value}%`
-                      : `$${parseFloat(withdrawalFee.fee_value || 0).toFixed(2)}`
-                  }}
-                </div>
-              </div>
-              <div class="p-3 bg-surface-900/60 rounded-lg border border-surface-700/70">
-                <div class="text-[11px] uppercase tracking-wider text-surface-400">{{ t('userWithdraw.status') }}</div>
-                <div class="mt-1 font-semibold" :class="selectedMethod.is_filled ? 'text-green-400' : 'text-amber-400'">
-                  {{ selectedMethod.is_filled ? t('userWithdraw.ready') : t('userWithdraw.detailsNeeded') }}
-                </div>
-              </div>
-            </div>
-
-            <!-- Saved details -->
-            <div
-              v-if="selectedMethod.fields?.length"
-              class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3"
-            >
-              <div
-                v-for="field in selectedMethod.fields"
-                :key="field.key"
-                class="p-3 bg-surface-900/60 rounded-lg border border-surface-700/70"
-              >
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-surface-400">
-                  {{ field.label }}
-                  <span v-if="field.required" class="text-red-400">*</span>
-                </div>
-                <div class="mt-1 font-mono text-sm break-all"
-                  :class="selectedMethod.details?.[field.key] ? 'text-white' : 'text-surface-500 italic font-sans'"
-                >
-                  {{ selectedMethod.details?.[field.key] || t('userWithdraw.notProvided') }}
-                </div>
-              </div>
-            </div>
-
-            <div
-              class="mt-5 p-3 bg-yellow-900/20 border border-yellow-500/40 rounded-lg flex items-start gap-2"
-            >
-              <i class="pi pi-info-circle text-yellow-400 mt-0.5"></i>
-              <p class="text-xs text-yellow-200">
-                {{ t('userWithdraw.warning') }}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Withdraw Form -->
-      <div class="rounded-2xl border border-surface-700 bg-surface-800/60 p-6 sm:p-8">
-        <h3 class="text-lg font-semibold text-white mb-5 flex items-center gap-2">
-          <i class="pi pi-send text-primary-400"></i>
-          {{ t('userWithdraw.requestHeading') }}
-        </h3>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div class="md:col-span-2">
-            <label class="text-sm font-medium mb-2 block text-surface-300">
-              {{ t('userWithdraw.amountLabel') }} <span class="text-red-400">*</span>
-            </label>
-            <InputNumber
-              v-model="withdrawForm.amount"
-              mode="currency"
-              currency="USD"
-              :min="0"
-              :placeholder="t('userWithdraw.amountPlaceholder')"
-              class="w-full"
-              :pt="{
-                input: { class: 'bg-surface-900 border-surface-600 text-white w-full text-lg font-semibold' },
-              }"
-            />
-            <p class="text-xs text-surface-400 mt-2">
-              {{ t('userWithdraw.availableLabel') }} <span class="text-white font-medium">${{ availableBalance.toFixed(2) }}</span>
-            </p>
-          </div>
-
-        </div>
-
-        <!-- Fee Preview -->
-        <div
-          v-if="withdrawForm.amount"
-          class="mt-6 p-4 rounded-xl bg-gradient-to-r from-primary-900/20 to-primary-900/20 border border-primary-500/30"
-        >
-          <p class="font-semibold text-primary-200 mb-3">{{ t('userWithdraw.transactionSummary') }}</p>
-          <div class="space-y-2 text-sm">
-            <div class="flex justify-between">
-              <span class="text-surface-300">{{ t('userWithdraw.withdrawalAmount') }}</span>
-              <span class="font-semibold text-white">${{ parseFloat(withdrawForm.amount).toFixed(2) }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-surface-300">
-                {{ t('userWithdraw.feeLabel') }}
-                <span class="text-xs text-surface-500">
-                  ({{
-                    withdrawalFee.fee_type === 'percentage'
-                      ? `${withdrawalFee.fee_value}%`
-                      : t('userWithdraw.fixed')
-                  }})
+          <div v-if="methodsLoading" class="wd-methods" aria-hidden="true">
+            <div v-for="n in 3" :key="n" class="ds-card wd-method">
+              <span class="wd-method-row">
+                <span class="ds-skel" style="width: 44px; height: 44px; border-radius: 12px"></span>
+                <span class="wd-method-main">
+                  <span class="ds-skel" style="width: 120px; height: 14px"></span>
+                  <span class="ds-skel" style="width: 90px; height: 10px; margin-top: 6px"></span>
                 </span>
               </span>
-              <span class="font-semibold text-red-400">+ ${{ calculatedFee.toFixed(2) }}</span>
-            </div>
-            <div class="flex justify-between pt-2 border-t border-surface-700">
-              <span class="text-surface-200 font-medium">{{ t('userWithdraw.totalDeducted') }}</span>
-              <span class="font-bold text-orange-400 text-lg">${{ totalDeduct.toFixed(2) }}</span>
-            </div>
-            <div
-              v-if="totalDeduct > availableBalance"
-              class="mt-2 p-2 rounded bg-red-900/30 border border-red-500/40 text-xs text-red-200 flex items-center gap-2"
-            >
-              <i class="pi pi-times-circle"></i>
-              {{ t('userWithdraw.exceedsBalance') }}
             </div>
           </div>
-        </div>
 
-        <div class="mt-8 flex flex-col-reverse sm:flex-row sm:justify-between gap-3">
-          <Button
-            :label="t('userWithdraw.back')"
-            icon="pi pi-arrow-left"
-            @click="goBack"
-            class="p-button-outlined text-surface-300 border-surface-600"
-          />
-          <Button
-            :label="t('userWithdraw.submit')"
-            icon="pi pi-check-circle"
-            iconPos="right"
-            :loading="submitting"
-            :disabled="!canSubmit || submitting || totalDeduct > availableBalance"
-            @click="submitWithdraw"
-            class="px-8 py-3 font-semibold"
-            :class="
-              canSubmit && !submitting && totalDeduct <= availableBalance
-                ? 'bg-gradient-to-r from-primary-500 to-primary-600 border-0 hover:opacity-90'
-                : 'bg-surface-700 border-surface-700 opacity-60'
-            "
-          />
-        </div>
-      </div>
-    </section>
+          <div v-else-if="methods.length === 0" class="ds-banner" role="status">
+            <i class="ph ph-warning"></i>
+            <div class="ds-banner-text">{{ t('userWithdraw.noMethods') }}</div>
+          </div>
 
-    <!-- Fill / Edit Details Dialog -->
-    <Dialog
-      v-model:visible="detailsDialog"
-      modal
-      :draggable="false"
-      :closable="!savingDetails"
-      :header="
+          <div
+            v-else
+            class="wd-methods"
+            role="radiogroup"
+            :aria-label="t('userWithdraw.selectMethod')"
+          >
+            <div
+              v-for="(method, i) in methods"
+              :key="method.id"
+              class="ds-card wd-method ds-rise"
+              :class="{ 'is-on': selectedMethod?.id === method.id }"
+              :style="{ '--i': i }"
+            >
+              <button
+                type="button"
+                role="radio"
+                class="wd-method-row wd-method-pick ds-press"
+                :aria-checked="selectedMethod?.id === method.id"
+                @click="selectMethod(method)"
+              >
+                <span class="wd-method-icon">
+                  <img
+                    v-if="showIconImage(method)"
+                    :src="method.icon"
+                    :alt="method.name"
+                    @error="markIconFailed(method)"
+                  />
+                  <i v-else :class="['pi', resolveIconClass(method)]"></i>
+                </span>
+                <span class="wd-method-main">
+                  <span class="wd-method-title"
+                    ><bdi>{{ method.name }}</bdi></span
+                  >
+                  <span class="wd-method-sub"
+                    ><span class="ds-ltr">{{ method.slug }}</span> · {{ t('userWithdraw.fee') }}
+                    <span class="ds-ltr">{{ feeText }}</span></span
+                  >
+                </span>
+                <span
+                  class="ds-pill ds-pill-sm wd-method-pill"
+                  :class="method.is_filled ? 'ds-pill-up' : 'ds-pill-warn'"
+                  >{{
+                    method.is_filled ? t('userWithdraw.ready') : t('userWithdraw.setupRequired')
+                  }}</span
+                >
+              </button>
+              <div v-if="!method.is_filled" class="wd-method-setup">
+                <span>{{ t('userWithdraw.completeDetails') }}</span>
+                <button type="button" class="ds-link-btn" @click="openDetailsDialog(method)">
+                  {{ t('userWithdraw.fillNow') }}<i class="ph ph-arrow-right ds-flip-rtl"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="wd-actions">
+            <button
+              type="button"
+              class="ds-btn ds-btn-primary ds-btn-lg"
+              :disabled="!selectedMethod"
+              @click="goToNext"
+            >
+              <span class="ds-btn-label">{{ t('userWithdraw.next') }}</span>
+              <i class="ph ph-arrow-right ds-flip-rtl"></i>
+            </button>
+          </div>
+        </section>
+
+        <!-- STEP 2: details and request -->
+        <section v-else id="withdraw-details" key="s2" class="wd-pane">
+          <!-- The chosen method -->
+          <div class="ds-card wd-method is-head">
+            <div class="wd-method-row">
+              <span class="wd-method-icon">
+                <img
+                  v-if="showIconImage(selectedMethod)"
+                  :src="selectedMethod.icon"
+                  :alt="selectedMethod.name"
+                  @error="markIconFailed(selectedMethod)"
+                />
+                <i v-else :class="['pi', resolveIconClass(selectedMethod)]"></i>
+              </span>
+              <span class="wd-method-main">
+                <span class="wd-method-title"
+                  ><bdi>{{ selectedMethod.name }}</bdi></span
+                >
+                <span class="wd-method-sub ds-ltr">{{ selectedMethod.slug }}</span>
+              </span>
+              <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" @click="goBack">
+                <i class="ph ph-arrow-left ds-flip-rtl"></i>
+                <span class="ds-btn-label">{{ t('userWithdraw.change') }}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Where the money goes -->
+          <div class="ds-card wd-details">
+            <div class="wd-details-head">
+              <span class="wd-details-title">{{ t('userWithdraw.paymentDetails') }}</span>
+              <span
+                class="ds-pill ds-pill-sm"
+                :class="selectedMethod.is_filled ? 'ds-pill-up' : 'ds-pill-warn'"
+                >{{
+                  selectedMethod.is_filled
+                    ? t('userWithdraw.ready')
+                    : t('userWithdraw.detailsNeeded')
+                }}</span
+              >
+              <button
+                type="button"
+                class="ds-link-btn wd-edit"
+                @click="openDetailsDialog(selectedMethod)"
+              >
+                <i class="ph ph-pencil-simple"></i>{{ t('userWithdraw.editDetails') }}
+              </button>
+            </div>
+            <div v-for="field in selectedMethod.fields || []" :key="field.key" class="wd-field">
+              <span class="wd-field-label"
+                >{{ field.label }} <span v-if="field.required" class="wd-req">*</span></span
+              >
+              <span v-if="selectedMethod.details?.[field.key]" class="wd-field-value"
+                ><bdi>{{ selectedMethod.details[field.key] }}</bdi></span
+              >
+              <span v-else class="wd-field-value is-empty">{{
+                t('userWithdraw.notProvided')
+              }}</span>
+            </div>
+          </div>
+
+          <div class="ds-banner">
+            <i class="ph ph-warning"></i>
+            <div class="ds-banner-text">{{ t('userWithdraw.warning') }}</div>
+          </div>
+
+          <!-- The request -->
+          <section class="wd-form">
+            <h3 class="wd-form-title">
+              <i class="ph ph-paper-plane-tilt"></i>{{ t('userWithdraw.requestHeading') }}
+            </h3>
+
+            <div class="ds-field">
+              <label for="wd-amount" class="ds-field-label"
+                >{{ t('userWithdraw.amountLabel') }} <span class="wd-req">*</span></label
+              >
+              <div class="ds-input-wrap" :class="{ 'is-invalid': exceedsBalance }">
+                <InputNumber
+                  v-model="withdrawForm.amount"
+                  input-id="wd-amount"
+                  mode="currency"
+                  currency="USD"
+                  :min="0"
+                  :placeholder="t('userWithdraw.amountPlaceholder')"
+                  :pt="{ root: { class: 'ds-num-field' } }"
+                />
+                <button
+                  type="button"
+                  class="ds-chip wd-max"
+                  :class="{ 'is-active': maxAmount > 0 && withdrawForm.amount === maxAmount }"
+                  :disabled="maxAmount <= 0"
+                  @click="fillMax"
+                >
+                  {{ t('userWithdraw.max') }}
+                </button>
+              </div>
+              <p v-if="exceedsBalance" class="ds-field-error" role="alert">
+                <i class="ph ph-warning-circle"></i>{{ t('userWithdraw.exceedsBalance') }}
+              </p>
+              <p v-else class="ds-field-help">
+                {{ t('userWithdraw.availableLabel') }}
+                <span class="ds-ltr">{{ usd(availableBalance) }}</span>
+              </p>
+            </div>
+
+            <div class="wd-summary">
+              <span class="ds-field-label">{{ t('userWithdraw.transactionSummary') }}</span>
+              <div class="wd-summary-box">
+                <div class="ds-kv">
+                  <span class="ds-k">{{ t('userWithdraw.withdrawalAmount') }}</span>
+                  <span class="ds-v"
+                    ><span class="ds-ltr">{{ usd(withdrawForm.amount) }}</span></span
+                  >
+                </div>
+                <div class="ds-kv">
+                  <span class="ds-k"
+                    >{{ t('userWithdraw.feeLabel') }}
+                    <span class="ds-t-3 ds-ltr"
+                      >({{
+                        withdrawalFee.fee_type === 'percentage'
+                          ? `${withdrawalFee.fee_value}%`
+                          : t('userWithdraw.fixed')
+                      }})</span
+                    ></span
+                  >
+                  <span class="ds-v"
+                    ><span class="ds-ltr">+ {{ usd(calculatedFee) }}</span></span
+                  >
+                </div>
+                <div class="ds-kv is-total">
+                  <span class="ds-k">{{ t('userWithdraw.totalDeducted') }}</span>
+                  <span class="ds-v"
+                    ><span class="ds-ltr">{{ usd(totalDeduct) }}</span></span
+                  >
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="wd-actions is-split">
+            <button type="button" class="ds-btn ds-btn-secondary ds-btn-lg" @click="goBack">
+              <i class="ph ph-arrow-left ds-flip-rtl"></i>
+              <span class="ds-btn-label">{{ t('userWithdraw.back') }}</span>
+            </button>
+            <button
+              type="button"
+              class="ds-btn ds-btn-primary ds-btn-lg"
+              :class="{ 'is-loading': submitting }"
+              :disabled="!canSubmit || submitting || exceedsBalance"
+              @click="submitWithdraw"
+            >
+              <span class="ds-btn-label">{{ t('userWithdraw.submit') }}</span>
+              <i v-if="isDesktop" class="ph ph-check-circle"></i>
+            </button>
+          </div>
+        </section>
+      </Transition>
+    </div>
+
+    <!-- Fill / edit payment details -->
+    <DsSheet
+      :open="detailsDialog"
+      :title="
         detailsTarget
           ? t('userWithdraw.paymentDetailsHeader', { name: detailsTarget.name })
           : t('userWithdraw.paymentDetails')
       "
-      :style="{ width: '32rem' }"
-      :pt="{
-        root: { class: 'bg-surface-900' },
-        header: { class: 'bg-surface-900 text-white border-b border-surface-700' },
-        content: { class: 'bg-surface-900 text-white' },
-      }"
+      @update:open="onDetailsSheet"
     >
-      <div v-if="detailsTarget" class="space-y-4">
-        <p class="text-sm text-surface-400">
-          {{ t('userWithdraw.dialogHint') }}
-        </p>
-
-        <div v-for="field in detailsTarget.fields || []" :key="field.key">
-          <label class="text-sm font-medium mb-1.5 block text-surface-300">
-            {{ field.label }}
-            <span v-if="field.required" class="text-red-400">*</span>
-          </label>
-          <InputText
-            v-model="detailsValues[field.key]"
-            :placeholder="field.label"
-            class="w-full bg-surface-800 border-surface-600 text-white"
-          />
-          <p v-if="detailsErrors[field.key]" class="text-xs text-red-400 mt-1">
-            {{ detailsErrors[field.key] }}
+      <form
+        v-if="detailsTarget"
+        id="wd-details-form"
+        class="ds-stack-16"
+        novalidate
+        @submit.prevent="saveDetails"
+      >
+        <p class="ds-t-2 wd-hint">{{ t('userWithdraw.dialogHint') }}</p>
+        <div v-for="(field, i) in detailsTarget.fields || []" :key="field.key" class="ds-field">
+          <label :for="`wd-field-${i}`" class="ds-field-label"
+            >{{ field.label }} <span v-if="field.required" class="wd-req">*</span></label
+          >
+          <div class="ds-input-wrap" :class="{ 'is-invalid': detailsErrors[field.key] }">
+            <input
+              :id="`wd-field-${i}`"
+              v-model="detailsValues[field.key]"
+              class="ds-input"
+              autocomplete="off"
+              :dir="detailsValues[field.key] ? 'auto' : undefined"
+              :placeholder="field.label"
+              :aria-invalid="!!detailsErrors[field.key]"
+            />
+          </div>
+          <p v-if="detailsErrors[field.key]" class="ds-field-error">
+            <i class="ph ph-warning-circle"></i>{{ detailsErrors[field.key] }}
           </p>
         </div>
-      </div>
-
-      <template #footer>
-        <div class="flex justify-end gap-2">
-          <Button
-            :label="t('userWithdraw.cancel')"
-            @click="detailsDialog = false"
-            class="p-button-text text-surface-300"
+      </form>
+      <template #foot>
+        <div class="wd-sheet-actions">
+          <button
+            type="button"
+            class="ds-btn ds-btn-secondary ds-btn-lg"
             :disabled="savingDetails"
-          />
-          <Button
-            :label="t('userWithdraw.saveDetails')"
-            icon="pi pi-check"
-            :loading="savingDetails"
-            @click="saveDetails"
-            class="bg-gradient-to-r from-primary-600 to-primary-600 border-0 font-semibold"
-          />
+            @click="detailsDialog = false"
+          >
+            <span class="ds-btn-label">{{ t('userWithdraw.cancel') }}</span>
+          </button>
+          <button
+            type="submit"
+            form="wd-details-form"
+            class="ds-btn ds-btn-primary ds-btn-lg"
+            :class="{ 'is-loading': savingDetails }"
+            :disabled="savingDetails"
+          >
+            <i class="ph ph-check"></i>
+            <span class="ds-btn-label">{{ t('userWithdraw.saveDetails') }}</span>
+          </button>
         </div>
       </template>
-    </Dialog>
+    </DsSheet>
   </div>
 </template>
 
 <style scoped>
-:deep(.p-inputnumber-input),
-:deep(.p-inputtext) {
+/* ======================== App layout ======================== */
+.wd {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 8px var(--gutter) 0;
+}
+.wd-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.wd-sub {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.wd-steps {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wd-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--text-3);
+  transition: color var(--d-base) ease;
+}
+.wd-step b {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--fill-strong);
+  font-size: 11.5px;
+  font-weight: 700;
+  transition:
+    background-color var(--d-base) ease,
+    color var(--d-base) ease;
+}
+.wd-step.is-on {
+  color: var(--text);
+}
+.wd-step.is-on b {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+[dir='rtl'] .wd-progress > span {
+  transform-origin: 100% 50%;
+}
+
+/* Available balance (mockup: avail card) */
+.wd-avail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+}
+.wd-avail-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+.wd-avail-label i {
+  font-size: 18px;
+  color: var(--accent-text);
+}
+.wd-avail b {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.wd-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 6px;
+  /* the page scrolls a step into view; keep it clear of the fixed top bar */
+  scroll-margin-top: calc(var(--ds-shell-top) + 12px);
+}
+.wd-pane-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wd-pane-head .ds-section-title {
+  margin: 0;
+}
+.wd-count {
+  flex: none;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+/* Methods (mockup: method rows) */
+.wd-methods {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.wd-method {
+  overflow: hidden;
+  padding: 0;
+  border: 1.5px solid var(--line);
+  box-shadow: none;
+  transition:
+    border-color var(--d-fast) ease,
+    background-color var(--d-fast) ease;
+}
+.ds-card.wd-method.is-on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--bg-raised));
+}
+.wd-method.is-head {
+  background: var(--bg-raised);
+}
+.wd-method-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   width: 100%;
+  padding: 12px 14px;
+  text-align: start;
+  color: inherit;
+}
+.wd-method-icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--accent-text);
+}
+.wd-method-icon i {
+  font-size: 20px;
+}
+.wd-method-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wd-method-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.wd-method-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.wd-method-sub {
+  font-size: 12px;
+  color: var(--text-3);
+  text-align: start;
+}
+.wd-method-pill {
+  flex: none;
+}
+.wd-method-setup {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 14px;
+  padding: 9px 0 11px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+.wd-method-setup .ds-link-btn {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* Saved details */
+.wd-details {
+  padding: 4px 16px;
+  box-shadow: none;
+}
+.wd-details-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+}
+.wd-details-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.wd-edit {
+  margin: 0;
+  margin-inline-start: auto;
+  font-size: 13px;
+}
+.wd-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.wd-field-label {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.wd-field-value {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 14px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.wd-field-value.is-empty {
+  font-family: inherit;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--text-3);
+}
+.wd-req {
+  color: var(--down);
+}
+
+/* Request */
+.wd-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.wd-form-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 620;
+}
+.wd-form-title i {
+  color: var(--accent-text);
+}
+.ds-chip.wd-max {
+  height: 28px;
+  padding: 0 11px;
+  font-size: 12.5px;
+  background: var(--fill-strong);
+}
+.ds-chip.wd-max.is-active {
+  background: var(--text);
+  color: var(--bg);
+}
+.ds-chip.wd-max:disabled {
+  opacity: 0.45;
+}
+.wd-summary {
+  display: flex;
+  flex-direction: column;
+}
+.wd-summary-box {
+  padding: 2px 16px;
+  border-radius: var(--r-card);
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+}
+.wd-summary .ds-kv {
+  font-size: 14px;
+}
+.wd-summary .ds-kv.is-total .ds-k,
+.wd-summary .ds-kv.is-total .ds-v {
+  font-weight: 650;
+  color: var(--text);
+}
+.wd-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 4px;
+}
+.wd-actions.is-split {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Details sheet */
+.wd-hint {
+  font-size: 13.5px;
+}
+.wd-sheet-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* ======================== Website layout ======================== */
+.wd.is-desk {
+  padding: 0;
+}
+.wd.is-desk .wd-head {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.wd.is-desk .wd-sub {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.wd.is-desk .wd-avail {
+  padding: 18px 22px;
+}
+.wd.is-desk .wd-avail b {
+  font-size: 24px;
+}
+.wd.is-desk .wd-form {
+  padding: 22px 24px;
+  border-radius: var(--r-card);
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+html:not(.dark) .wd.is-desk .wd-form {
+  border-color: rgb(16 20 28 / 0.05);
+}
+.wd.is-desk .wd-summary-box {
+  background: var(--fill);
+  border-color: transparent;
+}
+.wd.is-desk .wd-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.wd.is-desk .wd-actions.is-split {
+  justify-content: space-between;
 }
 </style>
