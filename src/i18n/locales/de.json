@@ -706,6 +706,84 @@
       "space": "Leerzeichen"
     }
   },
+  "userApi": {
+    "description": "Verwalten Sie Ihre API-Schlüssel für Drittanwendungen und Trading-Bots.",
+    "create": "Neuen API-Schlüssel erstellen",
+    "yourKeys": "Ihre API-Schlüssel",
+    "noKeys": "Noch keine API-Schlüssel.",
+    "apiKey": "API-Schlüssel",
+    "permissions": "Berechtigungen",
+    "created": "Erstellt",
+    "lastUsed": "Zuletzt verwendet",
+    "never": "Nie",
+    "view": "Anzeigen",
+    "revoke": "Widerrufen",
+    "delete": "Löschen",
+    "statuses": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "revoked": "Widerrufen"
+    },
+    "docsTitle": "API-Dokumentation",
+    "docsDesc": "Erfahren Sie, wie Sie unsere API in Ihre Anwendungen einbinden.",
+    "docs": {
+      "start": {
+        "title": "Erste Schritte",
+        "desc": "Schnelleinstieg in die API-Integration"
+      },
+      "reference": {
+        "title": "API-Referenz",
+        "desc": "Vollständige Dokumentation aller Endpunkte"
+      },
+      "examples": {
+        "title": "Codebeispiele",
+        "desc": "Beispielcode in mehreren Sprachen"
+      },
+      "webhooks": {
+        "title": "Webhook-Leitfaden",
+        "desc": "Echtzeit-Benachrichtigungen einrichten"
+      }
+    },
+    "createTitle": "Neuen API-Schlüssel erstellen",
+    "keyName": "Name des Schlüssels",
+    "keyNamePlaceholder": "z. B. Haupt-Trading-Bot",
+    "keyNameHelp": "Geben Sie dem Schlüssel einen aussagekräftigen Namen",
+    "perms": {
+      "read": {
+        "label": "Kontodaten lesen",
+        "desc": "Kontostand und Portfolio ansehen"
+      },
+      "trade": {
+        "label": "Trades ausführen",
+        "desc": "Kauf- und Verkaufsorders ausführen"
+      },
+      "orders": {
+        "label": "Orders verwalten",
+        "desc": "Orders stornieren und ändern"
+      },
+      "withdraw": {
+        "label": "Geld auszahlen",
+        "desc": "Auszahlungen veranlassen"
+      },
+      "webhooks": {
+        "label": "Webhooks verwalten",
+        "desc": "Webhooks erstellen und verwalten"
+      }
+    },
+    "warningTitle": "Sicherheitshinweis",
+    "warningText": "API-Schlüssel sind sensible Zugangsdaten. Vergeben Sie nur nötige Berechtigungen und teilen Sie Ihre Schlüssel niemals öffentlich.",
+    "cancel": "Abbrechen",
+    "createButton": "Schlüssel erstellen",
+    "detailsTitle": "API-Schlüssel-Details",
+    "copy": "Kopieren",
+    "copyNote": "Kopieren Sie Ihren Schlüssel jetzt. Sie können ihn später nicht mehr sehen!",
+    "secureTitle": "Schützen Sie Ihren API-Schlüssel",
+    "tip1": "Teilen Sie Ihren Schlüssel nie in öffentlichen Repositories",
+    "tip2": "Erneuern Sie Schlüssel regelmäßig",
+    "tip3": "Widerrufen Sie kompromittierte Schlüssel sofort",
+    "tip4": "Speichern Sie Schlüssel in Umgebungsvariablen",
+    "close": "Schließen"
+  },
   "auth": {
     "loginTitle": "Melden Sie sich bei Ihrem Konto an",
     "loginSubtitle": "Willkommen zurück! Bitte geben Sie Ihre Daten ein",

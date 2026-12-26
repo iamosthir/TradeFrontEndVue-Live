@@ -706,6 +706,84 @@
       "space": "Espace"
     }
   },
+  "userApi": {
+    "description": "Gérez vos clés API pour connecter des applications tierces et des robots de trading.",
+    "create": "Créer une clé API",
+    "yourKeys": "Vos clés API",
+    "noKeys": "Aucune clé API pour le moment.",
+    "apiKey": "Clé API",
+    "permissions": "Autorisations",
+    "created": "Créée le",
+    "lastUsed": "Dernière utilisation",
+    "never": "Jamais",
+    "view": "Voir",
+    "revoke": "Révoquer",
+    "delete": "Supprimer",
+    "statuses": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "revoked": "Révoquée"
+    },
+    "docsTitle": "Documentation API",
+    "docsDesc": "Découvrez comment intégrer notre API à vos applications.",
+    "docs": {
+      "start": {
+        "title": "Guide de démarrage",
+        "desc": "Prise en main rapide de l’API"
+      },
+      "reference": {
+        "title": "Référence API",
+        "desc": "Documentation complète des endpoints"
+      },
+      "examples": {
+        "title": "Exemples de code",
+        "desc": "Code d’exemple dans plusieurs langages"
+      },
+      "webhooks": {
+        "title": "Guide des webhooks",
+        "desc": "Configurer les notifications d’événements en temps réel"
+      }
+    },
+    "createTitle": "Créer une clé API",
+    "keyName": "Nom de la clé",
+    "keyNamePlaceholder": "ex. : Robot de trading principal",
+    "keyNameHelp": "Donnez un nom explicite à votre clé",
+    "perms": {
+      "read": {
+        "label": "Lire les données du compte",
+        "desc": "Voir le solde et le portefeuille"
+      },
+      "trade": {
+        "label": "Passer des ordres",
+        "desc": "Exécuter des ordres d’achat et de vente"
+      },
+      "orders": {
+        "label": "Gérer les ordres",
+        "desc": "Annuler et modifier des ordres"
+      },
+      "withdraw": {
+        "label": "Retirer des fonds",
+        "desc": "Lancer des retraits"
+      },
+      "webhooks": {
+        "label": "Gérer les webhooks",
+        "desc": "Créer et gérer des webhooks"
+      }
+    },
+    "warningTitle": "Avertissement de sécurité",
+    "warningText": "Les clés API sont des identifiants sensibles. N’accordez que les autorisations nécessaires et ne partagez jamais vos clés publiquement.",
+    "cancel": "Annuler",
+    "createButton": "Créer la clé",
+    "detailsTitle": "Détails de la clé API",
+    "copy": "Copier",
+    "copyNote": "Copiez votre clé maintenant : vous ne pourrez plus la voir ensuite !",
+    "secureTitle": "Protégez votre clé API",
+    "tip1": "Ne partagez jamais votre clé dans des dépôts publics",
+    "tip2": "Renouvelez vos clés régulièrement",
+    "tip3": "Révoquez immédiatement une clé compromise",
+    "tip4": "Stockez vos clés dans des variables d’environnement",
+    "close": "Fermer"
+  },
   "auth": {
     "loginTitle": "Connectez-vous à votre compte",
     "loginSubtitle": "Bon retour ! Veuillez entrer vos informations",

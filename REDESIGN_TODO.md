@@ -225,7 +225,27 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
     - **Not saved:** the preferences are not saved anywhere (Save only writes them to the console) and reset on reload.
     - **Default timezone:** "(UTC-05:00) Eastern Time" does not match the list's "(UTC-05:00) Eastern Time (US & Canada)", so the field starts on "Select Timezone".
     - **No menu link:** the page is not in the account menu.
-- [ ] **21. API management** — `/user/api-management` → `views/user/UserAPIManagement.vue` · No API calls · No mockup screen
+- [x] **21. API management** — `/user/api-management` → `views/user/UserAPIManagement.vue` · No API calls · No mockup screen
+  - Done: in the app's style (no mockup screen):
+    - the description with Create New API Key;
+    - each key as a card: name, masked key, status pill, permission chips, created and last used, then View, Revoke (active keys) and Delete. Two columns on desktop.
+    - An empty message shows when every key is deleted.
+    - The documentation links are link rows (a 2 × 2 grid on desktop).
+    - The create and details dialogs are sheets. Permissions are checkbox rows on real checkboxes. PrimeVue DataTable, Tag, Dialog, Checkbox, InputText and Button are no longer used here.
+  - Checked against the previous version, on phone and desktop:
+    - the same keys with the same name, key, permissions, dates, status and Revoke;
+    - the same documentation links;
+    - View shows the same details, and Copy copies the same key;
+    - Revoke and Delete work the same, with the same confirm question; cancelling keeps the key;
+    - Create waits for a name and a permission, then makes the same kind of key and shows it;
+    - Cancel closes the form and clears it;
+    - no API calls.
+  - Translated: the page was English only. It now has a `userApi` section in en, ar, fr and de. Permission and status names are translated; the scope chips (read, trade…) and the sample key names stay as they are.
+  - **Script:** Prettier put brackets around two arrow-function parameters. The Cancel button's two inline steps moved into `cancelCreate` in the presentation block, because Prettier (no semicolons) splits them onto two lines, which Vue cannot parse.
+  - Existing behaviour, not changed:
+    - **Sample data:** the keys are sample data in the page; created keys are random and nothing is saved.
+    - **Documentation links:** they go to `#`.
+    - **No menu link:** the page is not in the account menu.
 - [ ] **22. Sub trade** — `/user/subtrade` → `views/SubTradeView.vue` · Uses sample data in the file (no API yet) · No mockup screen
 
 ## 4. Information pages

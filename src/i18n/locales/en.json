@@ -870,6 +870,84 @@
       "space": "Space"
     }
   },
+  "userApi": {
+    "description": "Manage your API keys to integrate with third-party applications and trading bots.",
+    "create": "Create New API Key",
+    "yourKeys": "Your API Keys",
+    "noKeys": "No API keys yet.",
+    "apiKey": "API Key",
+    "permissions": "Permissions",
+    "created": "Created",
+    "lastUsed": "Last Used",
+    "never": "Never",
+    "view": "View",
+    "revoke": "Revoke",
+    "delete": "Delete",
+    "statuses": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "revoked": "Revoked"
+    },
+    "docsTitle": "API Documentation",
+    "docsDesc": "Learn how to integrate our API into your applications.",
+    "docs": {
+      "start": {
+        "title": "Getting Started Guide",
+        "desc": "Quick start guide for API integration"
+      },
+      "reference": {
+        "title": "API Reference",
+        "desc": "Complete API endpoint documentation"
+      },
+      "examples": {
+        "title": "Code Examples",
+        "desc": "Sample code in multiple languages"
+      },
+      "webhooks": {
+        "title": "Webhooks Guide",
+        "desc": "Set up real-time event notifications"
+      }
+    },
+    "createTitle": "Create New API Key",
+    "keyName": "API Key Name",
+    "keyNamePlaceholder": "e.g., Production Trading Bot",
+    "keyNameHelp": "Give your API key a descriptive name",
+    "perms": {
+      "read": {
+        "label": "Read Account Data",
+        "desc": "View account balance and portfolio"
+      },
+      "trade": {
+        "label": "Place Trades",
+        "desc": "Execute buy and sell orders"
+      },
+      "orders": {
+        "label": "Manage Orders",
+        "desc": "Cancel and modify orders"
+      },
+      "withdraw": {
+        "label": "Withdraw Funds",
+        "desc": "Initiate withdrawals"
+      },
+      "webhooks": {
+        "label": "Manage Webhooks",
+        "desc": "Create and manage webhooks"
+      }
+    },
+    "warningTitle": "Security Warning",
+    "warningText": "API keys are sensitive credentials. Only grant necessary permissions and never share your keys publicly.",
+    "cancel": "Cancel",
+    "createButton": "Create API Key",
+    "detailsTitle": "API Key Details",
+    "copy": "Copy",
+    "copyNote": "Make sure to copy your API key now. You won't be able to see it again!",
+    "secureTitle": "Keep your API key secure",
+    "tip1": "Never share your API key in public repositories",
+    "tip2": "Rotate keys regularly for better security",
+    "tip3": "Revoke keys immediately if compromised",
+    "tip4": "Use environment variables to store keys",
+    "close": "Close"
+  },
   "auth": {
     "loginTitle": "Login to your account",
     "loginSubtitle": "Welcome back! Please enter your details",
