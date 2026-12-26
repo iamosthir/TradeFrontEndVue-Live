@@ -246,7 +246,23 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
     - **Sample data:** the keys are sample data in the page; created keys are random and nothing is saved.
     - **Documentation links:** they go to `#`.
     - **No menu link:** the page is not in the account menu.
-- [ ] **22. Sub trade** — `/user/subtrade` → `views/SubTradeView.vue` · Uses sample data in the file (no API yet) · No mockup screen
+- [x] **22. Sub trade** — `/user/subtrade` → `views/SubTradeView.vue` · Uses sample data in the file (no API yet) · No mockup screen
+  - Done: in the app's style (no mockup screen):
+    - the title;
+    - the account manager as a card (icon, title, lead, description, terms, contact email) with Subscribe Now and Submit MT4 Details;
+    - "My MT4 List" as a card with a labelled search field.
+    - On desktop the card sits beside its icon, and the search field sits beside the list heading.
+  - Checked against the previous version, in en and ar, on phone and desktop:
+    - the same texts, buttons and search placeholder;
+    - both buttons log the same;
+    - the search keeps what is typed;
+    - no list and no API calls.
+  - The page still shows exactly what it showed before. The sample MT4 accounts, the search filter, the status helpers and the copy / CSV / print / manage handlers in the script are not shown (they never were) and are left untouched for when the API arrives. ESLint still reports them as unused (7 errors, down from 11: three unused imports are gone, and `t` is now used).
+  - Existing behaviour, not changed:
+    - **Placeholder buttons:** both buttons only log to the console.
+    - **Search:** it filters nothing that is shown.
+    - **Title mismatch:** the mobile top bar says "Wallet Management" (`user.subtrade`) while the page says "Portfolio Management".
+    - **No menu link:** the page is not in the account menu.
 
 ## 4. Information pages
 

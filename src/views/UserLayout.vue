@@ -120,6 +120,7 @@ const REDESIGNED_PAGES = new Set([
   'user.notifications',
   'user.currency-preferences',
   'user.api-management',
+  'user.subtrade',
 ])
 const usesPanel = computed(() => !REDESIGNED_PAGES.has(route.name))
 </script>

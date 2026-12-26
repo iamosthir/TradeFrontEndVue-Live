@@ -1,11 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
-import Button from 'primevue/button'
-import InputText from 'primevue/inputtext'
-import DataTable from 'primevue/datatable'
-import Column from 'primevue/column'
-import Tag from 'primevue/tag'
 import { useI18n } from 'vue-i18n'
+import { useIsDesktop } from '@/composables/useBreakpoint'
 
 const { t } = useI18n()
 const search = ref('')
@@ -92,71 +88,68 @@ const handlePrint = () => {
 const handleManage = (row) => {
   console.log('Manage account:', row)
 }
+
+// ---------------------------------------------------------------------------
+// Design v2 — presentation only. The sample accounts, search and the button
+// handlers are the code above.
+// ---------------------------------------------------------------------------
+const isDesktop = useIsDesktop()
 </script>
 
 <template>
-  <div class="w-full">
-    <!-- Top heading (Arabic like in screenshot) -->
-    <div class="flex items-center justify-between">
-      <h2 class="text-xl font-semibold text-surface-200">{{ $t('subTrade.title') }}</h2>
-    </div>
+  <div class="st" :class="{ 'is-desk': isDesktop }">
+    <h1 v-if="isDesktop" class="ds-h1">{{ t('subTrade.title') }}</h1>
+    <h2 v-else class="ds-section-title st-title">{{ t('subTrade.title') }}</h2>
 
-    <!-- Account Manager Card -->
-    <section
-      class="bg-surface-800/80 rounded-xl shadow-lg p-6 md:p-8 flex flex-col md:flex-row md:items-center md:justify-between"
-    >
-      <div class="max-w-3xl">
-        <h1 class="text-2xl md:text-3xl font-bold mb-3 text-white">
-          {{ $t('subTrade.accountManager') }}
-        </h1>
-        <p class="text-surface-300 mb-2">{{ $t('subTrade.noTime') }}</p>
-        <p class="text-surface-400 mb-2">
-          {{ $t('subTrade.serviceDesc') }}
+    <!-- Account manager -->
+    <section class="ds-card st-hero ds-rise" style="--i: 0" aria-labelledby="st-manager">
+      <span class="st-hero-icon" aria-hidden="true"><i class="ph ph-user-gear"></i></span>
+      <div class="st-hero-text">
+        <h2 id="st-manager" class="st-hero-title">{{ t('subTrade.accountManager') }}</h2>
+        <p class="st-lead">{{ t('subTrade.noTime') }}</p>
+        <p class="st-desc">{{ t('subTrade.serviceDesc') }}</p>
+        <p class="st-small">{{ t('subTrade.termsApply') }}</p>
+        <p class="st-small">
+          {{ t('subTrade.contactUs') }}
+          <bdi class="st-mail">contact@cfotrading.live</bdi>
         </p>
-        <p class="text-surface-500 text-sm mb-1">{{ $t('subTrade.termsApply') }}</p>
-        <p class="text-surface-500 text-sm">
-          {{ $t('subTrade.contactUs') }}
-          <span class="text-primary-400">contact@cfotrading.live</span>
-        </p>
-
-        <div class="flex flex-wrap gap-4 mt-6">
-          <Button
-            :label="$t('subTrade.subscribeNow')"
-            class="bg-primary-600 hover:bg-primary-700 text-on-primary font-semibold px-5 py-2 rounded-lg"
-            @click="handleSubscribe"
-          />
-          <Button
-            :label="$t('subTrade.submitDetails')"
-            class="bg-red-500 hover:bg-red-600 text-white font-semibold px-5 py-2 rounded-lg"
+        <div class="st-buttons">
+          <button type="button" class="ds-btn ds-btn-primary ds-btn-lg" @click="handleSubscribe">
+            <i class="ph ph-sparkle"></i>
+            <span class="ds-btn-label">{{ t('subTrade.subscribeNow') }}</span>
+          </button>
+          <button
+            type="button"
+            class="ds-btn ds-btn-secondary ds-btn-lg"
             @click="handleSubmitDetails"
-          />
+          >
+            <i class="ph ph-paper-plane-tilt"></i>
+            <span class="ds-btn-label">{{ t('subTrade.submitDetails') }}</span>
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- MT4 List Card -->
-    <section class="bg-surface-800/80 rounded-xl shadow-lg p-6 md:p-8">
-      <!-- Header row -->
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-        <div>
-          <h2 class="text-xl font-semibold text-white mb-1">{{ $t('subTrade.myMT4List') }}</h2>
-          <p class="text-sm text-surface-400">
-            {{ $t('subTrade.viewManage') }}
-          </p>
-        </div>
-
-        <!-- Search -->
-        <div class="flex items-center gap-2">
-          <span class="text-sm text-surface-400 mr-2 hidden md:inline-block"
-            >{{ $t('subTrade.search') }}:</span
-          >
-          <span class="p-input-icon-left w-full md:w-64">
-            <InputText
-              v-model="search"
-              :placeholder="$t('subTrade.searchAccounts')"
-              class="w-full bg-surface-900 border-surface-700 text-surface-100"
-            />
-          </span>
+    <!-- MT4 list -->
+    <section class="ds-card st-list ds-rise" style="--i: 1" aria-labelledby="st-mt4">
+      <div class="st-list-text">
+        <h2 id="st-mt4" class="st-list-title">{{ t('subTrade.myMT4List') }}</h2>
+        <p class="st-desc">{{ t('subTrade.viewManage') }}</p>
+      </div>
+      <div class="ds-field st-search">
+        <label for="st-search" class="ds-field-label" :class="{ 'ds-sr-only': !isDesktop }">{{
+          t('subTrade.search')
+        }}</label>
+        <div class="ds-input-wrap">
+          <i class="ph ph-magnifying-glass"></i>
+          <input
+            id="st-search"
+            v-model="search"
+            type="search"
+            class="ds-input"
+            autocomplete="off"
+            :placeholder="t('subTrade.searchAccounts')"
+          />
         </div>
       </div>
     </section>
@@ -164,45 +157,127 @@ const handleManage = (row) => {
 </template>
 
 <style scoped>
-/* DataTable dark theme tweaks */
-:deep(.p-datatable) {
-  background-color: transparent;
-  color: #e5e7eb;
+/* ======================== App layout ======================== */
+.st {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 8px var(--gutter) 0;
+}
+.st-title {
+  margin: 0;
+}
+.st-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+}
+.st-hero-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 24px;
+}
+.st-hero-title {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.st-lead {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 550;
+  color: var(--text);
+}
+.st-desc {
+  margin-top: 6px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+.st-small {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+.st-small:first-of-type {
+  margin-top: 12px;
+}
+.st-mail {
+  font-weight: 600;
+  color: var(--accent-text);
+  overflow-wrap: anywhere;
+}
+.st-buttons {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+.st-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+}
+.st-list-title {
+  font-size: 17px;
+  font-weight: 620;
+}
+.st-list-text .st-desc {
+  margin-top: 4px;
+}
+.ds-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
-:deep(.p-datatable-header) {
-  background-color: transparent;
-  border: none;
+/* ======================== Website layout ======================== */
+.st.is-desk {
+  padding: 0;
+  gap: 18px;
 }
-
-:deep(.p-datatable-thead > tr > th) {
-  background-color: #111827;
-  border-color: #1f2933;
-  color: #9ca3af;
-  font-weight: 500;
-  font-size: 0.75rem;
+.st.is-desk .st-hero {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 26px 28px;
 }
-
-:deep(.p-datatable-tbody > tr > td) {
-  background-color: #020617;
-  border-color: #1f2933;
-  font-size: 0.8rem;
+.st.is-desk .st-hero-icon {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  font-size: 28px;
 }
-
-:deep(.p-paginator) {
-  background-color: transparent;
-  border: none;
-  color: #9ca3af;
+.st.is-desk .st-hero-title {
+  font-size: 26px;
 }
-
-:deep(.p-paginator .p-paginator-page),
-:deep(.p-paginator .p-paginator-next),
-:deep(.p-paginator .p-paginator-prev) {
-  border-radius: 9999px;
+.st.is-desk .st-hero-text {
+  max-width: 62ch;
 }
-
-:deep(.p-paginator .p-paginator-current) {
-  margin-left: 0;
-  font-size: 0.8rem;
+.st.is-desk .st-buttons {
+  display: flex;
+  flex-wrap: wrap;
+}
+.st.is-desk .st-list {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px 26px;
+}
+.st.is-desk .st-search {
+  flex: none;
+  width: 300px;
 }
 </style>
