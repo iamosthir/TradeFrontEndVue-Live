@@ -235,6 +235,14 @@ watch(
   },
 )
 
+// Desktop account strip: Equity first and larger, the others in their usual
+// order (same figures as statsCards, nothing recalculated)
+const acctStats = computed(() => {
+  const cards = statsCards.value
+  const lead = cards[1] ? [{ ...cards[1], lead: true }] : []
+  return [...lead, ...cards.filter((_, i) => i !== 1)]
+})
+
 // Stat card colours (statsCards keeps its own rule)
 const toneOf = (priceColor) =>
   priceColor === 'text-green-400' ? 'ds-up' : priceColor === 'text-red-400' ? 'ds-down' : ''
@@ -475,6 +483,26 @@ const kycLink = computed(() =>
 
   <!-- ======================== Website layout ======================== -->
   <div v-else class="lt-desk">
+    <!-- Account figures: first thing on the screen, pinned under the header -->
+    <div class="lt-acct-bar">
+      <section class="ds-card lt-acct" :aria-label="t('trade.accountStats')">
+        <h2 class="sr-only">{{ t('trade.accountStats') }}</h2>
+        <dl class="lt-acct-list">
+          <div
+            v-for="stat in acctStats"
+            :key="stat.name"
+            class="lt-acct-item"
+            :class="{ 'is-lead': stat.lead }"
+          >
+            <dt>{{ stat.name }}</dt>
+            <dd>
+              <span class="ds-ltr" :class="toneOf(stat.priceColor)">{{ stat.price }}</span>
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+
     <aside class="ds-card lt-markets">
       <div class="lt-panel-head">
         <h2 class="ds-h2">{{ t('home.markets') }}</h2>
@@ -565,18 +593,6 @@ const kycLink = computed(() =>
           <h2 class="ds-h2">{{ t('trade.placeOrder') }}</h2>
         </div>
         <BuySellForm confirm-style="button" />
-      </section>
-
-      <section class="ds-card ds-panel">
-        <div class="ds-panel-head">
-          <h2 class="ds-h2">{{ t('trade.accountStats') }}</h2>
-        </div>
-        <dl class="lt-stats">
-          <div v-for="stat in statsCards" :key="stat.name" class="ds-kv">
-            <dt>{{ stat.name }}</dt>
-            <dd class="ds-ltr" :class="toneOf(stat.priceColor)">{{ stat.price }}</dd>
-          </div>
-        </dl>
       </section>
     </aside>
 
@@ -844,6 +860,7 @@ const kycLink = computed(() =>
 /* ======================== Website layout ======================== */
 .lt-desk {
   --gutter: 14px;
+  --lt-acct-h: 90px; /* the account strip plus the gap under it */
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr) 344px;
   gap: 14px;
@@ -855,7 +872,7 @@ const kycLink = computed(() =>
   display: flex;
   flex-direction: column;
   min-height: 0;
-  height: calc(100vh - var(--ds-shell-top) - 28px);
+  height: calc(100vh - var(--ds-shell-top) - 28px - var(--lt-acct-h));
   max-height: 980px;
   overflow: hidden;
 }
@@ -948,11 +965,71 @@ const kycLink = computed(() =>
 .lt-order :deep(.bsf-sum) {
   background: var(--bg);
 }
-.lt-stats {
+/* ---- Account strip ---- */
+.lt-acct-bar {
+  grid-column: 1 / -1;
+  position: sticky;
+  top: var(--ds-shell-top);
+  z-index: 20;
+  /* a page-coloured band, so rows scrolling underneath don't show above it */
+  margin: -14px 0 0;
+  padding-top: 14px;
+  background: var(--bg);
+}
+.lt-acct {
+  padding: 12px 6px;
+}
+.lt-acct-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) repeat(6, minmax(0, 1fr));
   margin: 0;
 }
-.lt-stats .ds-kv {
-  font-size: 13.5px;
-  padding-block: 9px;
+.lt-acct-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 2px 16px;
+}
+.lt-acct-item + .lt-acct-item {
+  border-inline-start: 1px solid var(--line);
+}
+.lt-acct-item dt {
+  font-size: 12px;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lt-acct-item dd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lt-acct-item.is-lead dd {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+/* Values tick with live prices: ease colour changes instead of snapping */
+.lt-acct-item dd span {
+  transition: color var(--d-fast) ease;
+}
+@media (max-width: 1279px) {
+  .lt-acct-item {
+    padding-inline: 12px;
+  }
+  .lt-acct-item dd {
+    font-size: 15px;
+  }
+  .lt-acct-item.is-lead dd {
+    font-size: 21px;
+  }
 }
 </style>
