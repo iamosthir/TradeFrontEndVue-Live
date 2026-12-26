@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSiteSettingsStore } from '@/stores/siteSettings'
+import { useIsDesktop } from '@/composables/useBreakpoint'
 
 const { t } = useI18n()
 const siteSettings = useSiteSettingsStore()
@@ -127,157 +128,396 @@ const fetchPlans = async () => {
 }
 
 onMounted(fetchPlans)
+
+// ---------------------------------------------------------------------------
+// Design v2 — presentation only. Loading, the two plan sources, the totals and
+// the formatting are the functions above.
+// ---------------------------------------------------------------------------
+const isDesktop = useIsDesktop()
+
+// Subscriptions carry their lock length: with the days accrued it gives the
+// progress bar (assigned plans show their next payout date instead, as before).
+const lockDaysOf = (plan) => {
+  if (plan.source !== 'subscription') return 0
+  const raw = rawSubscriptions.value.find((s) => `sub-${s.id}` === plan.key)
+  return Number(raw?.lock_days) || 0
+}
+const progressOf = (plan) => {
+  const lock = lockDaysOf(plan)
+  return lock ? Math.min(1, Math.max(0, (Number(plan.accrued_days) || 0) / lock)) : 0
+}
+
+// The subtitle is "rate · plan type" ("0.8% · Daily plan", "$4.25 · Daily plan"):
+// the figure keeps its left-to-right order in Arabic
+const subtitleParts = (subtitle) => {
+  const at = (subtitle || '').indexOf(' · ')
+  return at < 0 ? ['', subtitle || ''] : [subtitle.slice(0, at), subtitle.slice(at + 3)]
+}
 </script>
 
 <template>
-  <div class="p-4 sm:p-8">
-    <div class="mb-6">
-      <h1 class="text-2xl font-bold flex items-center gap-2">
-        <i class="pi pi-microchip-ai text-primary-400"></i>
-        {{ t('ai.mine.title') }}
-      </h1>
-      <p class="text-sm text-surface-400 mt-1">{{ t('ai.mine.pageSubtitle') }}</p>
-    </div>
+  <div class="aip" :class="{ 'is-desk': isDesktop }">
+    <header class="aip-head">
+      <h1 v-if="isDesktop" class="ds-h1">{{ t('ai.mine.title') }}</h1>
+      <p class="aip-sub">{{ t('ai.mine.pageSubtitle') }}</p>
+    </header>
 
     <!-- Loading -->
-    <div v-if="loading" class="space-y-4">
-      <div class="h-24 bg-surface-700/40 rounded-xl animate-pulse"></div>
-      <div class="h-40 bg-surface-700/40 rounded-xl animate-pulse"></div>
+    <div v-if="loading" class="aip-body" aria-hidden="true">
+      <div class="aip-stats">
+        <div v-for="n in 3" :key="n" class="ds-stat">
+          <span class="ds-skel" style="display: block; width: 70px; height: 10px"></span>
+          <span
+            class="ds-skel"
+            style="display: block; width: 100px; height: 18px; margin-top: 8px"
+          ></span>
+        </div>
+      </div>
+      <div class="aip-plans">
+        <div v-for="n in 2" :key="n" class="ds-card aip-plan">
+          <span class="ds-skel" style="display: block; width: 140px; height: 16px"></span>
+          <span
+            class="ds-skel"
+            style="display: block; width: 90px; height: 11px; margin-top: 8px"
+          ></span>
+          <span
+            class="ds-skel"
+            style="display: block; width: 160px; height: 28px; margin-top: 18px"
+          ></span>
+          <span class="ds-skel" style="display: block; height: 72px; margin-top: 16px"></span>
+        </div>
+      </div>
     </div>
 
     <!-- Error -->
-    <div
-      v-else-if="loadError"
-      class="bg-surface-800 border border-surface-700 rounded-xl p-8 text-center"
-    >
-      <i class="pi pi-exclamation-triangle text-yellow-400 text-2xl mb-2 block"></i>
-      <p class="text-sm text-surface-300">{{ t('ai.mine.loadError') }}</p>
-      <button
-        class="mt-4 bg-primary-600 hover:bg-primary-700 text-on-primary px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-        @click="fetchPlans"
-      >
-        {{ t('ai.mine.retry') }}
-      </button>
+    <div v-else-if="loadError" class="ds-card aip-state">
+      <div class="ds-empty">
+        <div class="ds-empty-icon aip-warn"><i class="ph ph-warning"></i></div>
+        <div class="ds-empty-title">{{ t('ai.mine.loadError') }}</div>
+        <button type="button" class="ds-btn ds-btn-primary" @click="fetchPlans">
+          <i class="ph ph-arrow-clockwise"></i>
+          <span class="ds-btn-label">{{ t('ai.mine.retry') }}</span>
+        </button>
+      </div>
     </div>
 
     <!-- Empty: no plans at all -->
-    <div
-      v-else-if="!hasAny"
-      class="bg-surface-800 border border-surface-700 rounded-xl p-10 text-center"
-    >
-      <i class="pi pi-inbox text-surface-500 text-3xl mb-3 block"></i>
-      <p class="font-semibold text-surface-200">{{ t('ai.mine.emptyTitle') }}</p>
-      <p class="text-sm text-surface-400 mt-1">{{ t('ai.mine.emptyMessage') }}</p>
+    <div v-else-if="!hasAny" class="ds-card aip-state">
+      <div class="ds-empty">
+        <div class="ds-empty-icon"><i class="ph ph-cpu"></i></div>
+        <div class="ds-empty-title">{{ t('ai.mine.emptyTitle') }}</div>
+        <p class="ds-empty-text">{{ t('ai.mine.emptyMessage') }}</p>
+      </div>
     </div>
 
-    <template v-else>
-      <!-- Summary -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div class="bg-surface-800 border border-surface-700 rounded-xl p-4">
-          <p class="text-xs text-surface-400 mb-1">{{ t('ai.mine.activeCount') }}</p>
-          <p class="text-2xl font-bold">{{ activePlans.length }}</p>
+    <div v-else class="aip-body">
+      <!-- Totals -->
+      <div class="aip-stats">
+        <div class="ds-stat aip-stat-main">
+          <div class="ds-stat-k">{{ t('ai.mine.principalLocked') }}</div>
+          <div class="ds-stat-v">
+            <span class="ds-ltr">{{ formatCurrency(totalLocked) }}</span>
+          </div>
         </div>
-        <div class="bg-surface-800 border border-surface-700 rounded-xl p-4">
-          <p class="text-xs text-surface-400 mb-1">{{ t('ai.mine.principalLocked') }}</p>
-          <p class="text-2xl font-bold">{{ formatCurrency(totalLocked) }}</p>
+        <div class="ds-stat">
+          <div class="ds-stat-k">{{ t('ai.mine.activeCount') }}</div>
+          <div class="ds-stat-v">
+            <span class="ds-ltr">{{ activePlans.length }}</span>
+          </div>
         </div>
-        <div class="bg-surface-800 border border-surface-700 rounded-xl p-4">
-          <p class="text-xs text-surface-400 mb-1">{{ t('ai.mine.totalEarned') }}</p>
-          <p class="text-2xl font-bold text-green-400">+{{ formatCurrency(totalEarned) }}</p>
+        <div class="ds-stat">
+          <div class="ds-stat-k">{{ t('ai.mine.totalEarned') }}</div>
+          <div class="ds-stat-v ds-up">
+            <span class="ds-ltr">+{{ formatCurrency(totalEarned) }}</span>
+          </div>
         </div>
       </div>
 
-      <!-- No ACTIVE plans (but has past ones) -->
-      <div
-        v-if="!activePlans.length"
-        class="bg-surface-800 border border-surface-700 rounded-xl p-6 text-center mb-6"
-      >
-        <p class="text-sm text-surface-300">{{ t('ai.mine.noActive') }}</p>
+      <!-- No active plans (but past ones) -->
+      <div v-if="!activePlans.length" class="ds-banner ds-info" role="status">
+        <i class="ph ph-info"></i>
+        <div class="ds-banner-text">{{ t('ai.mine.noActive') }}</div>
       </div>
 
       <!-- Plans -->
-      <div class="space-y-4">
-        <div
-          v-for="inv in [...activePlans, ...pastPlans]"
+      <div class="aip-plans">
+        <article
+          v-for="(inv, i) in [...activePlans, ...pastPlans]"
           :key="inv.key"
-          class="bg-surface-800 border rounded-xl p-5 sm:p-6"
-          :class="inv.isActive ? 'border-primary-500/40' : 'border-surface-700'"
+          class="ds-card aip-plan ds-rise"
+          :class="{ 'is-past': !inv.isActive }"
+          :style="{ '--i': i }"
         >
-          <div class="flex items-center justify-between gap-3 mb-4">
-            <div class="min-w-0">
-              <div class="font-semibold text-white truncate">{{ inv.program_name }}</div>
-              <div class="text-xs text-surface-400">{{ inv.subtitle }}</div>
+          <div class="aip-top">
+            <div class="aip-name-wrap">
+              <h3 class="aip-name">
+                <bdi>{{ inv.program_name }}</bdi>
+              </h3>
+              <div class="aip-type">
+                <template v-if="subtitleParts(inv.subtitle)[0]"
+                  ><span class="ds-ltr">{{ subtitleParts(inv.subtitle)[0] }}</span> ·
+                </template>
+                <bdi>{{ subtitleParts(inv.subtitle)[1] }}</bdi>
+              </div>
             </div>
-            <span
-              class="shrink-0 text-[10px] font-semibold uppercase tracking-wide px-2 py-1 rounded-full border"
-              :class="
-                inv.isActive
-                  ? 'bg-green-500/15 text-green-400 border-green-500/30'
-                  : 'bg-surface-700 text-surface-300 border-surface-600'
-              "
-            >
-              {{ inv.statusLabel }}
-            </span>
+            <span class="ds-pill ds-pill-sm" :class="{ 'ds-pill-up': inv.isActive }">{{
+              inv.statusLabel
+            }}</span>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-            <div class="bg-surface-900/60 rounded-lg p-3">
-              <p class="text-[10px] uppercase tracking-wide text-surface-400 mb-1">
-                {{ t('ai.mine.principalLocked') }}
-              </p>
-              <p class="text-sm font-semibold">{{ formatCurrency(inv.principal) }}</p>
+          <div class="aip-big">
+            <span>{{ t('ai.mine.principalLocked') }}</span>
+            <b
+              ><span class="ds-ltr">{{ formatCurrency(inv.principal) }}</span></b
+            >
+          </div>
+
+          <div
+            v-if="lockDaysOf(inv)"
+            class="ds-progress aip-progress"
+            role="progressbar"
+            :aria-label="t('ai.mine.accruedDays')"
+            aria-valuemin="0"
+            :aria-valuemax="lockDaysOf(inv)"
+            :aria-valuenow="inv.accrued_days ?? 0"
+          >
+            <span :style="{ '--v': progressOf(inv) }"></span>
+          </div>
+
+          <dl class="aip-kv">
+            <div class="ds-kv">
+              <dt>{{ t('ai.mine.totalEarned') }}</dt>
+              <dd class="ds-up">
+                <span class="ds-ltr">+{{ formatCurrency(inv.total_earned) }}</span>
+              </dd>
             </div>
-            <div class="bg-surface-900/60 rounded-lg p-3">
-              <p class="text-[10px] uppercase tracking-wide text-surface-400 mb-1">
-                {{ t('ai.mine.totalEarned') }}
-              </p>
-              <p class="text-sm font-semibold text-green-400">
-                +{{ formatCurrency(inv.total_earned) }}
-              </p>
-            </div>
-            <div class="bg-surface-900/60 rounded-lg p-3">
-              <p class="text-[10px] uppercase tracking-wide text-surface-400 mb-1">
-                {{ t('ai.mine.started') }}
-              </p>
-              <p class="text-sm font-semibold">{{ formatDate(inv.started_at) }}</p>
+            <div class="ds-kv">
+              <dt>{{ t('ai.mine.started') }}</dt>
+              <dd>
+                <span class="ds-ltr">{{ formatDate(inv.started_at) }}</span>
+              </dd>
             </div>
             <!-- Assigned plans pay on a schedule; applied plans accrue daily, so
                  each shows whichever progress figure it actually has. -->
-            <div class="bg-surface-900/60 rounded-lg p-3">
-              <p class="text-[10px] uppercase tracking-wide text-surface-400 mb-1">
-                {{
-                  inv.source === 'subscription' ? t('ai.mine.accruedDays') : t('ai.mine.nextPayout')
-                }}
-              </p>
-              <p class="text-sm font-semibold">
-                <template v-if="inv.source === 'subscription'">{{
-                  inv.accrued_days ?? 0
-                }}</template>
-                <template v-else>{{
+            <div v-if="inv.source === 'subscription'" class="ds-kv">
+              <dt>{{ t('ai.mine.accruedDays') }}</dt>
+              <dd>
+                <span class="ds-ltr"
+                  >{{ inv.accrued_days ?? 0
+                  }}<template v-if="lockDaysOf(inv)"> / {{ lockDaysOf(inv) }}</template></span
+                >
+              </dd>
+            </div>
+            <div v-else class="ds-kv">
+              <dt>{{ t('ai.mine.nextPayout') }}</dt>
+              <dd>
+                <span class="ds-ltr">{{
                   inv.isActive ? formatDate(inv.next_payout_at) : '—'
-                }}</template>
-              </p>
+                }}</span>
+              </dd>
+            </div>
+          </dl>
+
+          <div v-if="inv.payouts && inv.payouts.length" class="aip-payouts">
+            <h4 class="aip-payouts-title">{{ t('ai.mine.recentPayouts') }}</h4>
+            <div v-for="(p, idx) in inv.payouts.slice(0, 8)" :key="idx" class="ds-kv aip-payout">
+              <span class="ds-k"
+                ><span class="ds-ltr">{{ formatDate(p.paid_at, true) }}</span></span
+              >
+              <span class="ds-v ds-up"
+                ><span class="ds-ltr">+{{ formatCurrency(p.amount) }}</span></span
+              >
             </div>
           </div>
-
-          <div v-if="inv.payouts && inv.payouts.length">
-            <p class="text-[10px] uppercase tracking-wide text-surface-400 mb-2">
-              {{ t('ai.mine.recentPayouts') }}
-            </p>
-            <ul class="space-y-1">
-              <li
-                v-for="(p, idx) in inv.payouts.slice(0, 8)"
-                :key="idx"
-                class="flex items-center justify-between text-xs border-b border-surface-800 last:border-0 pb-1 last:pb-0"
-              >
-                <span class="text-surface-400">{{ formatDate(p.paid_at, true) }}</span>
-                <span class="font-medium text-green-400">+{{ formatCurrency(p.amount) }}</span>
-              </li>
-            </ul>
-          </div>
-          <p v-else class="text-xs text-surface-500">{{ t('ai.mine.noPayouts') }}</p>
-        </div>
+          <p v-else class="aip-none">{{ t('ai.mine.noPayouts') }}</p>
+        </article>
       </div>
-    </template>
+    </div>
   </div>
 </template>
+
+<style scoped>
+/* ======================== App layout ======================== */
+.aip {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 8px var(--gutter) 0;
+}
+.aip-sub {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.aip-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Totals: principal across the top, then the two counts */
+.aip-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.aip-stats .ds-stat {
+  min-width: 0;
+}
+.aip-stat-main {
+  grid-column: 1 / -1;
+}
+.aip-stat-main .ds-stat-v {
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.aip-state .ds-empty .ds-btn {
+  margin-top: 18px;
+}
+.aip-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+/* Plan cards (mockup: AI plan card) */
+.aip-plans {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.aip-plan {
+  padding: 16px 16px 12px;
+}
+.ds-card.aip-plan.is-past {
+  box-shadow: none;
+}
+.aip-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.aip-name-wrap {
+  min-width: 0;
+}
+.aip-name {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.aip-type {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+.aip-big {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 0 4px;
+}
+.aip-big > span {
+  font-size: 13px;
+  color: var(--text-3);
+}
+.aip-big b {
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+.is-past .aip-big b {
+  color: var(--text-2);
+}
+.aip-progress {
+  margin-top: 10px;
+}
+[dir='rtl'] .aip-progress > span {
+  transform-origin: 100% 50%;
+}
+.aip-kv {
+  margin: 8px 0 0;
+}
+.aip-kv .ds-kv {
+  padding: 10px 0;
+  font-size: 14px;
+}
+.aip-payouts {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.aip-payouts-title {
+  margin-bottom: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+.aip-payout {
+  padding: 8px 0;
+  font-size: 13.5px;
+}
+.aip-payout .ds-k {
+  color: var(--text-2);
+}
+.aip-none {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+/* ======================== Website layout ======================== */
+.aip.is-desk {
+  padding: 0;
+  gap: 18px;
+}
+.aip.is-desk .aip-sub {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.aip.is-desk .aip-body {
+  gap: 18px;
+}
+.aip.is-desk .aip-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.aip.is-desk .aip-stat-main {
+  grid-column: auto;
+}
+.aip.is-desk .ds-stat {
+  padding: 16px 18px;
+}
+.aip.is-desk .ds-stat-v {
+  font-size: 22px;
+}
+.aip.is-desk .aip-plans {
+  gap: 14px;
+}
+/* Wide cards: the figures on one side, the payouts on the other */
+.aip.is-desk .aip-plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: repeat(4, auto);
+  align-content: start;
+  column-gap: 28px;
+  padding: 20px 22px 16px;
+}
+.aip.is-desk .aip-plan > * {
+  grid-column: 1;
+}
+.aip.is-desk .aip-plan > .aip-payouts,
+.aip.is-desk .aip-plan > .aip-none {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  margin: 0;
+  padding: 0;
+  padding-inline-start: 24px;
+  border-top: 0;
+  border-inline-start: 1px solid var(--line);
+}
+</style>

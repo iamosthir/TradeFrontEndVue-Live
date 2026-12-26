@@ -169,7 +169,24 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
     - **Empty messages:** they use the translated texts ("No deposit transactions found" in place of "No deposit records yet.").
     - **Missing method:** a deposit whose method was deleted shows "—" in place of "Payment".
     - **Removed helper:** `statusPill` is removed; it only returned the old colours.
-- [ ] **18. My AI plans** — `/user/ai-plans` → `views/user/UserAiPlans.vue` · API: `/my-ai-investments`, `/my-plan-subscriptions` · Mockup: AI plans
+- [x] **18. My AI plans** — `/user/ai-plans` → `views/user/UserAiPlans.vue` · API: `/my-ai-investments`, `/my-plan-subscriptions` · Mockup: AI plans
+  - Done: as in the mockup:
+    - **Totals:** the principal locked as a wide stat, then active plans and total earned. On desktop the three sit in one row.
+    - **Plan cards:**
+      - name, rate and plan type, an Active / Cancelled / Completed pill, and the locked principal as the big figure;
+      - total earned, start date, and the next payout or days accrued;
+      - the recent payouts (up to 8) or "No payouts yet."
+    - **Progress bar:** applied plans that have a lock length get a bar, and their days accrued read "12 / 90". Assigned plans keep the next payout date, as before.
+    - **Desktop cards:** each card is wide, with the figures on one side and the payouts on the other.
+    - **Other states:** the no-active note is an info banner; the error and empty states use the shared empty layout, with Try again.
+  - Checked against the previous version, on phone and desktop:
+    - the same two calls, and the same plans (pending applications and package subscriptions left out);
+    - the same totals;
+    - the same name, rate and type, status, principal, earnings, start date, next payout or days accrued, and payouts on every card;
+    - the same "no active plans" note when only past plans remain;
+    - the same error message, with Try again reloading both lists;
+    - the same empty message.
+  - The rate in "0.8% · Daily plan" keeps its order in Arabic, where it used to read "%0.8".
 - [ ] **19. Notifications** — `/user/notifications` → `views/user/UserNotifications.vue` · No API calls · No mockup screen
 - [ ] **20. Currency preferences** — `/user/currency-preferences` → `views/user/UserCurrencyPreferences.vue` · No API calls · No mockup screen
 - [ ] **21. API management** — `/user/api-management` → `views/user/UserAPIManagement.vue` · No API calls · No mockup screen
