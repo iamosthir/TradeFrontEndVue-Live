@@ -26,14 +26,18 @@
 
     <!-- 2. Market tabs (hidden while searching: search covers every market) -->
     <DsUTabs
-      v-if="!searchTerm && tabs.length"
+      v-if="!searchTerm && allTabs.length"
       v-model="activeTab"
       :options="tabOptions"
       :label="t('trade.symbolMarket')"
     />
 
     <!-- 3. Table Header Section -->
-    <div class="ss-head">{{ t('trade.symbolMarket') }}</div>
+    <div class="ss-head">
+      <span>{{ t('trade.symbolMarket') }}</span
+      ><span>{{ t('trade.buy') }}</span
+      ><span>{{ t('trade.sell') }}</span>
+    </div>
 
     <!-- 4. Symbol rows ('filteredList' reacts to the search term and the tab) -->
     <div class="ss-rows">
@@ -60,7 +64,13 @@
           <span class="ss-sym">{{ getSymbolName(symbol) }}</span>
           <span class="ss-sub">{{ translateMarket(symbol.market) }}</span>
         </span>
-        <i v-if="selectedSymbol?.id === symbol.id" class="ph ph-check ss-check"></i>
+        <span v-if="isSymbolMarketClosed(symbol)" class="ds-pill ds-pill-down ds-pill-sm ss-closed"
+          ><i class="ph ph-lock-simple"></i>{{ t('trade.marketClosed') }}</span
+        >
+        <template v-else>
+          <span class="ss-px"><LivePriceCell :value="livePriceFor(symbol)?.ap" /></span>
+          <span class="ss-px ss-px-sell"><LivePriceCell :value="livePriceFor(symbol)?.bp" /></span>
+        </template>
       </button>
 
       <!-- Message if no results found -->
@@ -83,6 +93,8 @@ import { useI18n } from 'vue-i18n'
 import { useTradeDashboardStore } from '@/stores/tradeDashboard'
 import { translateMarket } from '@/utils/marketName'
 import DsUTabs from '@/components/v2/DsUTabs.vue'
+import LivePriceCell from '@/components/common/LivePriceCell.vue'
+import { useLiveSymbolPrices } from '@/composables/useLiveSymbolPrices'
 
 // Design v2: `compact` is the narrow list in the website trade screen's side panel.
 defineProps({
@@ -119,11 +131,23 @@ const tabs = computed(() => {
 })
 
 // Watch tabs and set default active tab when data loads
+// Admin-curated favourites (is_favourite from /symbol-list) get their own tab,
+// shown first and selected by default when any exist (same as the Home list).
+const FAVOURITES_TAB = '__favourites__'
+const favouriteSymbols = computed(() =>
+  (dashboardStore.symbolList.symbols || []).filter((symbol) => symbol.is_favourite),
+)
+const allTabs = computed(() =>
+  favouriteSymbols.value.length ? [FAVOURITES_TAB, ...tabs.value] : tabs.value,
+)
+
 watch(
-  tabs,
+  allTabs,
   (newTabs) => {
     if (newTabs.length > 0 && !activeTab.value) {
       activeTab.value = newTabs[0]
+    } else if (activeTab.value && !newTabs.includes(activeTab.value)) {
+      activeTab.value = newTabs[0] ?? null
     }
   },
   { immediate: true },
@@ -149,6 +173,7 @@ const filteredList = computed(() => {
 
   // Otherwise, filter by active tab
   if (!activeTab.value) return symbols
+  if (activeTab.value === FAVOURITES_TAB) return favouriteSymbols.value
 
   // Filter by display market (which groups XAU, XAG, XPF under Commd)
   return symbols.filter((symbol) => getDisplayMarket(symbol) === activeTab.value)
@@ -160,14 +185,46 @@ const handleSymbolClick = (symbol) => {
 }
 
 // Helper to create symbol display name
+// Design v2: shown as BASE/QUOTE like the mockup (search doesn't use this)
 const getSymbolName = (symbol) => {
-  return `${symbol.base_curr}${symbol.quote_curr || ''}`
+  return `${symbol.base_curr}${symbol.quote_curr ? '/' + symbol.quote_curr : ''}`
 }
 
-// Design v2: tabs for DsUTabs
+// ---------------------------------------------------------------------------
+// Design v2 — presentation only: live Buy / Sell prices and the Market Closed
+// badge, read the same way as the Home markets list.
+// ---------------------------------------------------------------------------
 const tabOptions = computed(() =>
-  tabs.value.map((tab) => ({ value: tab, label: translateMarket(tab) })),
+  allTabs.value.map((tab) =>
+    tab === FAVOURITES_TAB
+      ? { value: tab, label: t('home.favourites'), icon: 'ph-fill ph-star' }
+      : { value: tab, label: translateMarket(tab) },
+  ),
 )
+
+// Buy = ask (ap), Sell = bid (bp), from the WebSocket feed
+const livePriceFor = (symbol) =>
+  dashboardStore.livePrice[`${symbol.base_curr}${symbol.quote_curr || ''}`] || null
+
+// A symbol's market -> its open / closed key (as BuySellForm and Home map it)
+const marketStatusKeyFor = (market) => {
+  const m = (market || '').toLowerCase()
+  if (m.includes('crypto')) return 'crypto'
+  if (m.includes('forex')) return 'forex'
+  if (m.includes('cfd')) return 'cfd'
+  if (m.includes('stock') || m.includes('comm') || m.includes('indices')) return 'equity'
+  return null
+}
+// A closed market feeds 0 prices, so show the badge instead of a misleading 0
+const isSymbolMarketClosed = (symbol) => {
+  const key = marketStatusKeyFor(symbol?.market)
+  if (!key) return false
+  const status = dashboardStore.marketStatus?.[key]
+  return status ? status !== 'open' : false
+}
+
+// Stream prices for the rows on screen while this list is open
+useLiveSymbolPrices(filteredList)
 </script>
 
 <style scoped>
@@ -180,15 +237,23 @@ const tabOptions = computed(() =>
   padding: 0 var(--gutter) 12px;
 }
 .ss-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px 92px;
+  gap: 8px;
   padding: 12px var(--gutter) 4px;
   font-size: 12px;
   color: var(--text-3);
 }
+.ss-head span:not(:first-child) {
+  text-align: end;
+  /* lines up with the digits inside the price box */
+  padding-inline-end: 6px;
+}
 .ss-row {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) auto;
+  grid-template-columns: 36px minmax(0, 1fr) 92px 92px;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
   width: 100%;
   min-height: 60px;
   padding: 8px var(--gutter);
@@ -214,9 +279,37 @@ const tabOptions = computed(() =>
   font-size: 12px;
   color: var(--text-3);
 }
-.ss-check {
-  font-size: 18px;
-  color: var(--accent-text);
+.ss-closed {
+  grid-column: 3 / span 2;
+  justify-self: end;
+}
+.ss-px {
+  text-align: end;
+  font-size: 14px;
+  font-weight: 550;
+  white-space: nowrap;
+  overflow: hidden;
+}
+/* The mockup's tick: a soft green / red box behind the price, then it fades */
+.ss-px :deep(.live-price) {
+  padding: 2px 6px;
+  border-radius: 7px;
+  transition:
+    color 600ms ease,
+    background-color 900ms ease;
+}
+.ss-px :deep(.live-price.is-up) {
+  color: var(--text);
+  background-color: var(--flash-up);
+  transition-duration: 60ms;
+}
+.ss-px :deep(.live-price.is-down) {
+  color: var(--text);
+  background-color: var(--flash-down);
+  transition-duration: 60ms;
+}
+.ss-px-sell :deep(.live-price) {
+  color: var(--text-2);
 }
 
 /* Narrow side panel (website trade screen): the list scrolls inside it */
@@ -246,11 +339,18 @@ const tabOptions = computed(() =>
   overflow-y: auto;
   scrollbar-width: thin;
 }
+.is-compact .ss-head {
+  grid-template-columns: minmax(0, 1fr) 70px 70px;
+  padding: 10px var(--gutter) 4px;
+}
 .is-compact .ss-row {
-  grid-template-columns: 28px minmax(0, 1fr) auto;
-  gap: 8px;
+  grid-template-columns: 28px minmax(0, 1fr) 70px 70px;
+  gap: 6px 8px;
   min-height: 50px;
   padding: 6px var(--gutter);
+}
+.is-compact .ss-px {
+  font-size: 12.5px;
 }
 .is-compact .ss-sym {
   font-size: 14px;
