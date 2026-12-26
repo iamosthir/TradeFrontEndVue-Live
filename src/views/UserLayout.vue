@@ -113,6 +113,7 @@ const REDESIGNED_PAGES = new Set([
   'user.kyc',
   'user.fast-kyc',
   'user.verification-documents',
+  'user.deposit',
 ])
 const usesPanel = computed(() => !REDESIGNED_PAGES.has(route.name))
 </script>

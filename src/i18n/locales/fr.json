@@ -316,7 +316,8 @@
     "failedToSubmit": "Échec de l'envoi de la demande de dépôt",
     "success": "Succès",
     "submitSuccess": "Demande de dépôt envoyée avec succès !",
-    "errorSubmitting": "Erreur lors de l'envoi de la demande de dépôt. Veuillez réessayer."
+    "errorSubmitting": "Erreur lors de l'envoi de la demande de dépôt. Veuillez réessayer.",
+    "withdrawInstead": "Besoin de retirer plutôt ?"
   },
   "userWithdraw": {
     "title": "Retirer des fonds",

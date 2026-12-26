@@ -316,7 +316,8 @@
     "failedToSubmit": "Einzahlungsanfrage konnte nicht gesendet werden",
     "success": "Erfolg",
     "submitSuccess": "Einzahlungsanfrage erfolgreich gesendet!",
-    "errorSubmitting": "Fehler beim Senden der Einzahlungsanfrage. Bitte versuchen Sie es erneut."
+    "errorSubmitting": "Fehler beim Senden der Einzahlungsanfrage. Bitte versuchen Sie es erneut.",
+    "withdrawInstead": "Möchten Sie stattdessen abheben?"
   },
   "userWithdraw": {
     "title": "Geld abheben",
