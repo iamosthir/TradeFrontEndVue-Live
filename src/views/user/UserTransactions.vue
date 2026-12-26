@@ -1,10 +1,12 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useTradeDashboardStore } from '@/stores/tradeDashboard'
 import { refreshAccountSummary, refreshFinancialLogs } from '@/utils/initiateTradeDashboard'
-import Dialog from 'primevue/dialog'
-import Button from 'primevue/button'
 import moment from 'moment'
+import { useI18n } from 'vue-i18n'
+import DsSheet from '@/components/v2/DsSheet.vue'
+import DsSeg from '@/components/v2/DsSeg.vue'
+import { useIsDesktop } from '@/composables/useBreakpoint'
 
 const store = useTradeDashboardStore()
 
@@ -43,18 +45,6 @@ const pendingWithdrawalsCount = computed(
 )
 
 const formatDate = (date) => (date ? moment(date).format('D MMM YYYY, HH:mm') : '—')
-
-const statusPill = (status) => {
-  const s = (status || '').toLowerCase()
-  if (s === 'processed' || s === 'approved' || s === 'completed') {
-    return 'bg-green-500/15 text-green-300 border border-green-500/30'
-  }
-  if (s === 'pending') return 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-  if (s === 'rejected' || s === 'failed' || s === 'cancelled') {
-    return 'bg-red-500/15 text-red-300 border border-red-500/30'
-  }
-  return 'bg-surface-500/15 text-surface-300 border border-surface-500/30'
-}
 
 // Maps a finance-log `type` to a display label, icon and pill color. Falls back
 // to a title-cased version of the raw type for anything not explicitly listed.
@@ -141,470 +131,650 @@ onMounted(() => {
     refreshFinancialLogs()
   }
 })
+
+// ---------------------------------------------------------------------------
+// Design v2 — presentation only. The lists, totals, refresh and the proof
+// viewer are the functions above.
+// ---------------------------------------------------------------------------
+const { t } = useI18n()
+const isDesktop = useIsDesktop()
+
+const TABS = ['deposits', 'withdrawals', 'others']
+const tabOptions = computed(() => [
+  { value: 'deposits', label: t('userTransactions.deposits'), count: deposits.value.length },
+  {
+    value: 'withdrawals',
+    label: t('userTransactions.withdrawals'),
+    count: withdrawals.value.length,
+  },
+  { value: 'others', label: t('userTransactions.others'), count: financeLogs.value.length },
+])
+// Tabs slide in the direction of travel
+const tabTransition = ref('ds-slide-next')
+watch(activeTab, (next, prev) => {
+  tabTransition.value = TABS.indexOf(next) >= TABS.indexOf(prev) ? 'ds-slide-next' : 'ds-slide-prev'
+})
+
+// The open tab's records, grouped by day in the order the API sends them
+const rows = computed(() => {
+  if (activeTab.value === 'deposits') return deposits.value.map((x) => ({ kind: 'deposit', x }))
+  if (activeTab.value === 'withdrawals')
+    return withdrawals.value.map((x) => ({ kind: 'withdraw', x }))
+  return financeLogs.value.map((x) => ({ kind: 'log', x }))
+})
+const dayGroups = computed(() => {
+  const groups = []
+  const byDay = new Map()
+  rows.value.forEach((row) => {
+    const when = row.x.created_at ? moment(row.x.created_at) : null
+    const key = when && when.isValid() ? when.format('YYYY-MM-DD') : ''
+    let group = byDay.get(key)
+    if (!group) {
+      group = { key, label: key ? when.format('D MMMM YYYY') : '—', rows: [] }
+      byDay.set(key, group)
+      groups.push(group)
+    }
+    group.rows.push(row)
+  })
+  return groups
+})
+const EMPTY_KEYS = {
+  deposits: 'userTransactions.noDeposits',
+  withdrawals: 'userTransactions.noWithdrawals',
+  others: 'userTransactions.noOthers',
+}
+
+const money = (value) => parseFloat(value).toLocaleString(undefined, { minimumFractionDigits: 2 })
+const totalText = (value) =>
+  value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const timeOf = (date) => {
+  const when = date ? moment(date) : null
+  return when && when.isValid() ? when.format('HH:mm') : ''
+}
+
+// Log types the page knows get a translated name; others keep the page's label
+const TYPE_KEYS = {
+  deposit: 'deposit',
+  withdraw: 'withdrawal',
+  withdrawal: 'withdrawal',
+  ai_invest: 'aiInvest',
+  ai_profit: 'aiProfit',
+}
+const typeLabel = (type) => {
+  const key = TYPE_KEYS[(type || '').toLowerCase()]
+  return key ? t(`userTransactions.types.${key}`) : typeMeta(type).label
+}
+
+const rowTitle = (row) => {
+  if (row.kind === 'deposit') return t('user.deposit')
+  if (row.kind === 'withdraw') return t('user.withdraw')
+  return typeLabel(row.x.type)
+}
+const rowIcon = (row) => {
+  if (row.kind === 'deposit') return 'ph ph-arrow-down'
+  if (row.kind === 'withdraw') return 'ph ph-arrow-up'
+  return `pi ${typeMeta(row.x.type).icon}`
+}
+const rowSub = (row) => (row.kind === 'log' ? row.x.plan : row.x.payment_method?.label) || ''
+const isIncoming = (row) =>
+  row.kind === 'deposit' || (row.kind === 'log' && !(parseFloat(row.x.amount) < 0))
+const rowAmount = (row) => {
+  if (row.kind === 'deposit') return `+$${money(row.x.amount)}`
+  if (row.kind === 'withdraw') return `-$${money(row.x.amount)}`
+  return formatSignedAmount(row.x.amount)
+}
+
+// Status colours in the same groups the page always used
+const statusTone = (status) => {
+  const s = (status || '').toLowerCase()
+  if (s === 'processed' || s === 'approved' || s === 'completed') return 'ds-pill-up'
+  if (s === 'pending') return 'ds-pill-warn'
+  if (s === 'rejected' || s === 'failed' || s === 'cancelled') return 'ds-pill-down'
+  return ''
+}
+const STATUS_KEYS = ['approved', 'processed', 'completed', 'rejected', 'failed', 'cancelled']
+const statusLabel = (status) => {
+  const s = (status || '').toLowerCase()
+  if (s === 'pending') return t('common.pending')
+  if (STATUS_KEYS.includes(s)) return t(`wallet.status.${s}`)
+  return status || ''
+}
+
+// Details sheet
+const detail = ref(null)
+const detailOpen = ref(false)
+const showDetail = (row) => {
+  detail.value = row
+  detailOpen.value = true
+}
+
+// Proofs can be PDFs: those get a file tile, not a broken image
+const isPdf = (url) => /\.pdf($|[?#])/i.test(String(url || ''))
+const fileName = (url) => {
+  try {
+    return decodeURIComponent(new URL(url, window.location.href).pathname.split('/').pop())
+  } catch {
+    return String(url || '')
+      .split('/')
+      .pop()
+  }
+}
+const proofFailed = ref({})
+const markProofFailed = (url) => {
+  proofFailed.value = { ...proofFailed.value, [url]: true }
+}
 </script>
 
 <template>
-  <div class="w-full">
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
-      <div>
-        <h1 class="text-3xl font-bold text-white">Transactions</h1>
-        <p class="text-sm text-surface-400 mt-1">
-          Your deposit, withdrawal and account activity history
-        </p>
-      </div>
-      <Button
-        icon="pi pi-refresh"
-        label="Refresh"
-        :loading="refreshing"
+  <div class="tx" :class="{ 'is-desk': isDesktop }">
+    <Teleport v-if="!isDesktop" defer to="#ds-topbar-actions">
+      <button
+        type="button"
+        class="ds-icon-btn"
+        :aria-label="t('common.refresh')"
+        :disabled="refreshing"
         @click="refresh"
-        class="p-button-outlined text-surface-300 border-surface-600"
-      />
+      >
+        <i class="ph ph-arrow-clockwise" :class="{ 'tx-spin': refreshing }"></i>
+      </button>
+    </Teleport>
+
+    <header class="tx-head tx-pad">
+      <div>
+        <h1 v-if="isDesktop" class="ds-h1">{{ t('user.transactions') }}</h1>
+        <p class="tx-sub">{{ t('userTransactions.subtitle') }}</p>
+      </div>
+      <button
+        v-if="isDesktop"
+        type="button"
+        class="ds-btn ds-btn-secondary ds-btn-sm"
+        :disabled="refreshing"
+        @click="refresh"
+      >
+        <i class="ph ph-arrow-clockwise" :class="{ 'tx-spin': refreshing }"></i>
+        <span class="ds-btn-label">{{ t('common.refresh') }}</span>
+      </button>
+    </header>
+
+    <!-- Totals -->
+    <div class="tx-stats tx-pad">
+      <div class="ds-stat">
+        <div class="ds-stat-k tx-stat-k">
+          <i class="ph ph-arrow-down ds-up"></i>{{ t('userTransactions.deposited') }}
+        </div>
+        <div class="ds-stat-v">
+          <span class="ds-ltr">${{ totalText(totalDeposited) }}</span>
+        </div>
+        <div class="tx-stat-sub">
+          {{ t('userTransactions.records', { count: deposits.length }, deposits.length) }}
+        </div>
+      </div>
+      <div class="ds-stat">
+        <div class="ds-stat-k tx-stat-k">
+          <i class="ph ph-arrow-up ds-down"></i>{{ t('userTransactions.withdrawn') }}
+        </div>
+        <div class="ds-stat-v">
+          <span class="ds-ltr">${{ totalText(totalWithdrawn) }}</span>
+        </div>
+        <div class="tx-stat-sub">
+          {{ t('userTransactions.records', { count: withdrawals.length }, withdrawals.length) }}
+        </div>
+      </div>
+      <div class="ds-stat">
+        <div class="ds-stat-k tx-stat-k">
+          <i class="ph ph-clock tx-warn"></i>{{ t('userTransactions.pendingDeposits') }}
+        </div>
+        <div class="ds-stat-v">
+          <span class="ds-ltr">{{ pendingDepositsCount }}</span>
+        </div>
+      </div>
+      <div class="ds-stat">
+        <div class="ds-stat-k tx-stat-k">
+          <i class="ph ph-clock tx-warn"></i>{{ t('userTransactions.pendingWithdrawals') }}
+        </div>
+        <div class="ds-stat-v">
+          <span class="ds-ltr">{{ pendingWithdrawalsCount }}</span>
+        </div>
+      </div>
     </div>
 
-    <!-- Stats -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-      <div
-        class="p-4 rounded-2xl border border-surface-700 bg-gradient-to-br from-green-600/15 to-emerald-600/5"
-      >
-        <div class="flex items-center gap-2 text-xs text-surface-400 uppercase tracking-wide">
-          <i class="pi pi-arrow-down text-green-400"></i> Deposited
-        </div>
-        <p class="mt-2 text-xl sm:text-2xl font-bold text-white">
-          ${{
-            totalDeposited.toLocaleString(undefined, {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })
-          }}
-        </p>
-        <p class="text-[11px] text-surface-500 mt-1">
-          {{ deposits.length }} record{{ deposits.length === 1 ? '' : 's' }}
-        </p>
-      </div>
-
-      <div
-        class="p-4 rounded-2xl border border-surface-700 bg-gradient-to-br from-red-600/15 to-rose-600/5"
-      >
-        <div class="flex items-center gap-2 text-xs text-surface-400 uppercase tracking-wide">
-          <i class="pi pi-arrow-up text-red-400"></i> Withdrawn
-        </div>
-        <p class="mt-2 text-xl sm:text-2xl font-bold text-white">
-          ${{
-            totalWithdrawn.toLocaleString(undefined, {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })
-          }}
-        </p>
-        <p class="text-[11px] text-surface-500 mt-1">
-          {{ withdrawals.length }} record{{ withdrawals.length === 1 ? '' : 's' }}
-        </p>
-      </div>
-
-      <div
-        class="p-4 rounded-2xl border border-surface-700 bg-gradient-to-br from-amber-600/15 to-yellow-600/5"
-      >
-        <div class="flex items-center gap-2 text-xs text-surface-400 uppercase tracking-wide">
-          <i class="pi pi-clock text-amber-400"></i> Pending Deposits
-        </div>
-        <p class="mt-2 text-xl sm:text-2xl font-bold text-white">{{ pendingDepositsCount }}</p>
-      </div>
-
-      <div
-        class="p-4 rounded-2xl border border-surface-700 bg-gradient-to-br from-amber-600/15 to-yellow-600/5"
-      >
-        <div class="flex items-center gap-2 text-xs text-surface-400 uppercase tracking-wide">
-          <i class="pi pi-clock text-amber-400"></i> Pending Withdrawals
-        </div>
-        <p class="mt-2 text-xl sm:text-2xl font-bold text-white">{{ pendingWithdrawalsCount }}</p>
-      </div>
+    <div class="tx-tabs tx-pad">
+      <DsSeg v-model="activeTab" :options="tabOptions" :label="t('user.transactions')" />
     </div>
 
-    <!-- Tabs -->
-    <div
-      class="rounded-2xl border border-surface-700 bg-surface-800/50 p-1.5 sm:p-2 mb-6 flex w-full gap-1 sm:w-auto sm:inline-flex sm:gap-0"
-    >
-      <button
-        type="button"
-        @click="activeTab = 'deposits'"
-        class="flex-1 sm:flex-none min-w-0 px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-base font-medium transition-all flex items-center justify-center gap-1 sm:gap-2"
-        :class="
-          activeTab === 'deposits'
-            ? 'bg-gradient-to-r from-primary-600 to-primary-600 text-on-primary shadow'
-            : 'text-surface-400 hover:text-white hover:bg-surface-700/50'
-        "
-      >
-        <i class="pi pi-arrow-down hidden sm:inline-block"></i>
-        <span class="truncate">Deposits</span>
-        <span
-          class="shrink-0 text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full bg-black/20"
-          >{{ deposits.length }}</span
-        >
-      </button>
-      <button
-        type="button"
-        @click="activeTab = 'withdrawals'"
-        class="flex-1 sm:flex-none min-w-0 px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-base font-medium transition-all flex items-center justify-center gap-1 sm:gap-2"
-        :class="
-          activeTab === 'withdrawals'
-            ? 'bg-gradient-to-r from-primary-600 to-primary-600 text-on-primary shadow'
-            : 'text-surface-400 hover:text-white hover:bg-surface-700/50'
-        "
-      >
-        <i class="pi pi-arrow-up hidden sm:inline-block"></i>
-        <span class="truncate">Withdrawals</span>
-        <span
-          class="shrink-0 text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full bg-black/20"
-          >{{ withdrawals.length }}</span
-        >
-      </button>
-      <button
-        type="button"
-        @click="activeTab = 'others'"
-        class="flex-1 sm:flex-none min-w-0 px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-base font-medium transition-all flex items-center justify-center gap-1 sm:gap-2"
-        :class="
-          activeTab === 'others'
-            ? 'bg-gradient-to-r from-primary-600 to-primary-600 text-on-primary shadow'
-            : 'text-surface-400 hover:text-white hover:bg-surface-700/50'
-        "
-      >
-        <i class="pi pi-list hidden sm:inline-block"></i>
-        <span class="truncate">Others</span>
-        <span
-          class="shrink-0 text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full bg-black/20"
-          >{{ financeLogs.length }}</span
-        >
-      </button>
+    <div class="ds-swap-area">
+      <Transition :name="tabTransition">
+        <section :key="activeTab" class="tx-list">
+          <!-- Loading (only while there is nothing to show yet) -->
+          <div v-if="refreshing && !rows.length" class="ds-group" aria-hidden="true">
+            <div v-for="n in 4" :key="n" class="ds-row">
+              <span class="ds-skel" style="width: 32px; height: 32px; border-radius: 10px"></span>
+              <span class="ds-row-main">
+                <span class="ds-skel" style="display: block; width: 110px; height: 13px"></span>
+                <span
+                  class="ds-skel"
+                  style="display: block; width: 150px; height: 10px; margin-top: 6px"
+                ></span>
+              </span>
+              <span class="ds-skel" style="width: 70px; height: 14px"></span>
+            </div>
+          </div>
+
+          <div v-else-if="!rows.length" class="ds-group">
+            <div class="ds-empty">
+              <div class="ds-empty-icon"><i class="ph ph-receipt"></i></div>
+              <div class="ds-empty-title">{{ t(EMPTY_KEYS[activeTab]) }}</div>
+            </div>
+          </div>
+
+          <template v-else>
+            <div v-for="group in dayGroups" :key="group.key" class="tx-day">
+              <h3 class="ds-group-label">
+                <bdi>{{ group.label }}</bdi>
+              </h3>
+              <div class="ds-group">
+                <button
+                  v-for="row in group.rows"
+                  :key="row.kind + row.x.id"
+                  type="button"
+                  class="ds-row ds-press-row tx-row"
+                  @click="showDetail(row)"
+                >
+                  <span
+                    class="ds-row-icon"
+                    :class="{ 'is-accent': isIncoming(row), 'is-danger': row.kind === 'withdraw' }"
+                  >
+                    <i :class="rowIcon(row)"></i>
+                  </span>
+                  <span class="ds-row-main">
+                    <span class="ds-row-title tx-block">{{ rowTitle(row) }}</span>
+                    <span class="ds-row-sub tx-sub-line">
+                      <template v-if="rowSub(row)">
+                        <bdi class="tx-ellipsis">{{ rowSub(row) }}</bdi>
+                        <span aria-hidden="true">·</span>
+                      </template>
+                      <span class="ds-ltr">{{ timeOf(row.x.created_at) }}</span>
+                    </span>
+                    <span v-if="row.kind !== 'deposit' && row.x.note" class="tx-note"
+                      ><bdi>{{ row.x.note }}</bdi></span
+                    >
+                  </span>
+                  <span class="tx-end">
+                    <span class="tx-amount ds-ltr">{{ rowAmount(row) }}</span>
+                    <span
+                      v-if="row.kind !== 'log' && row.x.status"
+                      class="ds-pill ds-pill-sm"
+                      :class="statusTone(row.x.status)"
+                      >{{ statusLabel(row.x.status) }}</span
+                    >
+                  </span>
+                </button>
+              </div>
+            </div>
+          </template>
+        </section>
+      </Transition>
     </div>
 
-    <!-- DEPOSITS -->
-    <section v-if="activeTab === 'deposits'">
-      <div
-        v-if="deposits.length === 0"
-        class="p-10 rounded-2xl border border-surface-700 bg-surface-800/40 text-center"
-      >
-        <i class="pi pi-inbox text-4xl text-surface-500"></i>
-        <p class="text-surface-400 mt-3">No deposit records yet.</p>
-      </div>
-
-      <div v-else class="space-y-3">
-        <!-- Desktop header -->
-        <div
-          class="hidden lg:grid grid-cols-12 gap-4 px-5 py-3 text-xs uppercase tracking-wider text-surface-400 border-b border-surface-700"
-        >
-          <div class="col-span-3">Method</div>
-          <div class="col-span-2">Amount</div>
-          <div class="col-span-2">Status</div>
-          <div class="col-span-2">Date</div>
-          <div class="col-span-2">Txn ID</div>
-          <div class="col-span-1 text-end">Proof</div>
+    <!-- Details -->
+    <DsSheet v-model:open="detailOpen" :title="detail ? rowTitle(detail) : ''">
+      <div v-if="detail" class="ds-stack-16">
+        <div class="tx-big" :class="isIncoming(detail) ? 'ds-up' : ''">
+          <span class="ds-ltr">{{ rowAmount(detail) }}</span>
         </div>
-
-        <div
-          v-for="d in deposits"
-          :key="d.id"
-          class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 p-4 lg:px-5 lg:py-4 rounded-xl border border-surface-700 bg-surface-800/50 hover:bg-surface-800 transition-colors"
-        >
-          <!-- Method -->
-          <div class="lg:col-span-3 flex items-center gap-3">
-            <div
-              class="w-10 h-10 rounded-lg bg-surface-900 ring-1 ring-surface-700 flex items-center justify-center shrink-0"
-            >
+        <dl class="ds-card tx-kv">
+          <div v-if="detail.kind !== 'log'" class="ds-kv">
+            <dt>{{ t('userTransactions.status') }}</dt>
+            <dd>
+              <span class="ds-pill ds-pill-sm" :class="statusTone(detail.x.status)">{{
+                statusLabel(detail.x.status) || '—'
+              }}</span>
+            </dd>
+          </div>
+          <div v-else class="ds-kv">
+            <dt>{{ t('userTransactions.type') }}</dt>
+            <dd>{{ typeLabel(detail.x.type) }}</dd>
+          </div>
+          <div v-if="detail.kind !== 'log'" class="ds-kv">
+            <dt>{{ t('userTransactions.id') }}</dt>
+            <dd>
+              <span class="ds-ltr">#{{ detail.x.id }}</span>
+            </dd>
+          </div>
+          <div v-if="detail.kind !== 'log'" class="ds-kv">
+            <dt>{{ t('userTransactions.paymentMethod') }}</dt>
+            <dd class="tx-method">
               <i
                 :class="[
                   'pi',
-                  methodIconBySlug(d.payment_method?.slug, d.payment_method?.label),
-                  'text-primary-400',
+                  methodIconBySlug(detail.x.payment_method?.slug, detail.x.payment_method?.label),
                 ]"
               ></i>
+              <span>
+                <bdi>{{ detail.x.payment_method?.label || '—' }}</bdi>
+                <small v-if="detail.x.payment_method?.slug" class="ds-ltr">{{
+                  detail.x.payment_method.slug
+                }}</small>
+              </span>
+            </dd>
+          </div>
+          <template v-if="detail.kind === 'withdraw'">
+            <div class="ds-kv">
+              <dt>{{ t('userWithdraw.feeLabel') }}</dt>
+              <dd>
+                <span class="ds-ltr">${{ money(detail.x.fee || 0) }}</span>
+              </dd>
             </div>
-            <div class="min-w-0">
-              <div class="text-white font-medium truncate">
-                {{ d.payment_method?.label || 'Payment' }}
-              </div>
-              <div class="text-[11px] text-surface-400 uppercase tracking-wider">
-                {{ d.payment_method?.slug || '—' }}
-              </div>
+            <div class="ds-kv">
+              <dt>{{ t('userWithdraw.totalDeducted') }}</dt>
+              <dd>
+                <span class="ds-ltr">${{ money(detail.x.to_deduct || 0) }}</span>
+              </dd>
             </div>
+          </template>
+          <div v-if="detail.kind === 'deposit'" class="ds-kv">
+            <dt>{{ t('userDeposit.transactionId') }}</dt>
+            <dd class="tx-mono">
+              <bdi>{{ detail.x.txn_id || '—' }}</bdi>
+            </dd>
           </div>
-
-          <!-- Amount -->
-          <div class="lg:col-span-2 flex lg:block items-center justify-between">
-            <span class="lg:hidden text-xs text-surface-400">Amount</span>
-            <span class="text-lg font-bold text-green-400">
-              +${{ parseFloat(d.amount).toLocaleString(undefined, { minimumFractionDigits: 2 }) }}
-            </span>
+          <div v-if="detail.kind === 'log'" class="ds-kv">
+            <dt>{{ t('userTransactions.plan') }}</dt>
+            <dd>
+              <bdi>{{ detail.x.plan || '—' }}</bdi>
+            </dd>
           </div>
-
-          <!-- Status -->
-          <div class="lg:col-span-2 flex lg:block items-center justify-between">
-            <span class="lg:hidden text-xs text-surface-400">Status</span>
-            <span
-              class="text-xs font-semibold py-1 px-3 rounded-full inline-block"
-              :class="statusPill(d.status)"
-            >
-              {{ d.status }}
-            </span>
+          <div class="ds-kv">
+            <dt>{{ t('userTransactions.date') }}</dt>
+            <dd>
+              <span class="ds-ltr">{{ formatDate(detail.x.created_at) }}</span>
+            </dd>
           </div>
-
-          <!-- Date -->
-          <div class="lg:col-span-2 flex lg:block items-center justify-between">
-            <span class="lg:hidden text-xs text-surface-400">Date</span>
-            <span class="text-sm text-surface-300">{{ formatDate(d.created_at) }}</span>
+          <div v-if="detail.kind === 'deposit'" class="ds-kv">
+            <dt>{{ t('userTransactions.proof') }}</dt>
+            <dd>
+              <button
+                v-if="detail.x.proof"
+                type="button"
+                class="ds-btn ds-btn-secondary ds-btn-sm"
+                @click="openProof(detail.x.proof)"
+              >
+                <i class="ph ph-image"></i>
+                <span class="ds-btn-label">{{ t('userTransactions.view') }}</span>
+              </button>
+              <span v-else>—</span>
+            </dd>
           </div>
-
-          <!-- Txn ID -->
-          <div class="lg:col-span-2 flex lg:block items-center justify-between">
-            <span class="lg:hidden text-xs text-surface-400">Txn ID</span>
-            <span class="text-sm font-mono text-surface-300 truncate" :title="d.txn_id">
-              {{ d.txn_id || '—' }}
-            </span>
-          </div>
-
-          <!-- Proof -->
-          <div class="lg:col-span-1 flex items-center lg:justify-end gap-2">
-            <button
-              v-if="d.proof"
-              type="button"
-              @click="openProof(d.proof)"
-              class="px-3 py-1.5 rounded-md bg-primary-500/15 hover:bg-primary-500/25 border border-primary-500/40 text-primary-300 text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
-            >
-              <i class="pi pi-image text-[10px]"></i> View
-            </button>
-            <span v-else class="text-xs text-surface-500">—</span>
-          </div>
+        </dl>
+        <div v-if="detail.kind !== 'deposit' && detail.x.note" class="tx-note-box">
+          <span class="tx-note-label">{{ t('userTransactions.note') }}</span>
+          <p>
+            <bdi>{{ detail.x.note }}</bdi>
+          </p>
         </div>
       </div>
-    </section>
+    </DsSheet>
 
-    <!-- WITHDRAWALS -->
-    <section v-else-if="activeTab === 'withdrawals'">
-      <div
-        v-if="withdrawals.length === 0"
-        class="p-10 rounded-2xl border border-surface-700 bg-surface-800/40 text-center"
-      >
-        <i class="pi pi-inbox text-4xl text-surface-500"></i>
-        <p class="text-surface-400 mt-3">No withdrawal records yet.</p>
-      </div>
-
-      <div v-else class="space-y-3">
-        <!-- Desktop header -->
-        <div
-          class="hidden lg:grid grid-cols-12 gap-4 px-5 py-3 text-xs uppercase tracking-wider text-surface-400 border-b border-surface-700"
-        >
-          <div class="col-span-3">Method</div>
-          <div class="col-span-2">Amount</div>
-          <div class="col-span-1">Fee</div>
-          <div class="col-span-2">Total Deducted</div>
-          <div class="col-span-2">Status</div>
-          <div class="col-span-2">Date</div>
+    <!-- Payment proof -->
+    <DsSheet v-model:open="proofDialog" :title="t('userDeposit.paymentProof')">
+      <div v-if="proofUrl" class="tx-proof">
+        <div v-if="isPdf(proofUrl)" class="tx-file">
+          <i class="ph ph-file-pdf"></i>
+          <span dir="auto">{{ fileName(proofUrl) }}</span>
         </div>
-
-        <div
-          v-for="w in withdrawals"
-          :key="w.id"
-          class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 p-4 lg:px-5 lg:py-4 rounded-xl border border-surface-700 bg-surface-800/50 hover:bg-surface-800 transition-colors"
-        >
-          <!-- Method -->
-          <div class="lg:col-span-3 flex items-center gap-3">
-            <div
-              class="w-10 h-10 rounded-lg bg-surface-900 ring-1 ring-surface-700 flex items-center justify-center shrink-0"
-            >
-              <i
-                :class="[
-                  'pi',
-                  methodIconBySlug(w.payment_method?.slug, w.payment_method?.label),
-                  'text-primary-400',
-                ]"
-              ></i>
-            </div>
-            <div class="min-w-0">
-              <div class="text-white font-medium truncate">
-                {{ w.payment_method?.label || 'Payment' }}
-              </div>
-              <div class="text-[11px] text-surface-400 uppercase tracking-wider">
-                {{ w.payment_method?.slug || '—' }}
-              </div>
-            </div>
-          </div>
-
-          <!-- Amount -->
-          <div class="lg:col-span-2 flex lg:block items-center justify-between">
-            <span class="lg:hidden text-xs text-surface-400">Amount</span>
-            <span class="text-lg font-bold text-red-400">
-              -${{ parseFloat(w.amount).toLocaleString(undefined, { minimumFractionDigits: 2 }) }}
-            </span>
-          </div>
-
-          <!-- Fee -->
-          <div class="lg:col-span-1 flex lg:block items-center justify-between">
-            <span class="lg:hidden text-xs text-surface-400">Fee</span>
-            <span class="text-sm text-orange-300">
-              ${{ parseFloat(w.fee || 0).toLocaleString(undefined, { minimumFractionDigits: 2 }) }}
-            </span>
-          </div>
-
-          <!-- Total Deducted -->
-          <div class="lg:col-span-2 flex lg:block items-center justify-between">
-            <span class="lg:hidden text-xs text-surface-400">Total Deducted</span>
-            <span class="text-sm font-semibold text-white">
-              ${{
-                parseFloat(w.to_deduct || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })
-              }}
-            </span>
-          </div>
-
-          <!-- Status -->
-          <div class="lg:col-span-2 flex lg:block items-center justify-between">
-            <span class="lg:hidden text-xs text-surface-400">Status</span>
-            <span
-              class="text-xs font-semibold py-1 px-3 rounded-full inline-block"
-              :class="statusPill(w.status)"
-            >
-              {{ w.status }}
-            </span>
-          </div>
-
-          <!-- Date -->
-          <div class="lg:col-span-2 flex lg:block items-center justify-between">
-            <span class="lg:hidden text-xs text-surface-400">Date</span>
-            <span class="text-sm text-surface-300">{{ formatDate(w.created_at) }}</span>
-          </div>
-
-          <!-- Note (if any) -->
-          <div
-            v-if="w.note"
-            class="lg:col-span-12 mt-2 px-3 py-2 rounded-lg bg-surface-900/60 border border-surface-700 text-xs text-surface-300"
-          >
-            <span class="text-surface-500 uppercase tracking-wider mr-2">Note:</span>{{ w.note }}
-          </div>
+        <div v-else-if="proofFailed[proofUrl]" class="tx-file">
+          <i class="ph ph-image-broken"></i>
+          <span dir="auto">{{ fileName(proofUrl) }}</span>
         </div>
-      </div>
-    </section>
-
-    <!-- OTHERS (all finance logs) -->
-    <section v-else-if="activeTab === 'others'">
-      <div
-        v-if="financeLogs.length === 0"
-        class="p-10 rounded-2xl border border-surface-700 bg-surface-800/40 text-center"
-      >
-        <i class="pi pi-inbox text-4xl text-surface-500"></i>
-        <p class="text-surface-400 mt-3">No account activity yet.</p>
-      </div>
-
-      <div v-else class="space-y-3">
-        <!-- Desktop header -->
-        <div
-          class="hidden lg:grid grid-cols-12 gap-4 px-5 py-3 text-xs uppercase tracking-wider text-surface-400 border-b border-surface-700"
-        >
-          <div class="col-span-3">Type</div>
-          <div class="col-span-3">Plan</div>
-          <div class="col-span-2">Amount</div>
-          <div class="col-span-2">Date</div>
-          <div class="col-span-2">Note</div>
-        </div>
-
-        <div
-          v-for="log in financeLogs"
-          :key="log.id"
-          class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 p-4 lg:px-5 lg:py-4 rounded-xl border border-surface-700 bg-surface-800/50 hover:bg-surface-800 transition-colors"
-        >
-          <!-- Type -->
-          <div class="lg:col-span-3 flex items-center gap-3">
-            <div
-              class="w-10 h-10 rounded-lg bg-surface-900 ring-1 ring-surface-700 flex items-center justify-center shrink-0"
-            >
-              <i :class="['pi', typeMeta(log.type).icon, 'text-primary-400']"></i>
-            </div>
-            <span
-              class="text-xs font-semibold py-1 px-3 rounded-full inline-block"
-              :class="typeMeta(log.type).pill"
-            >
-              {{ typeMeta(log.type).label }}
-            </span>
-          </div>
-
-          <!-- Plan -->
-          <div class="lg:col-span-3 flex lg:block items-center justify-between">
-            <span class="lg:hidden text-xs text-surface-400">Plan</span>
-            <span class="text-sm text-white font-medium truncate" :title="log.plan">
-              {{ log.plan || '—' }}
-            </span>
-          </div>
-
-          <!-- Amount -->
-          <div class="lg:col-span-2 flex lg:block items-center justify-between">
-            <span class="lg:hidden text-xs text-surface-400">Amount</span>
-            <span
-              class="text-lg font-bold"
-              :class="parseFloat(log.amount) < 0 ? 'text-red-400' : 'text-green-400'"
-            >
-              {{ formatSignedAmount(log.amount) }}
-            </span>
-          </div>
-
-          <!-- Date -->
-          <div class="lg:col-span-2 flex lg:block items-center justify-between">
-            <span class="lg:hidden text-xs text-surface-400">Date</span>
-            <span class="text-sm text-surface-300">{{ formatDate(log.created_at) }}</span>
-          </div>
-
-          <!-- Note -->
-          <div class="lg:col-span-2 flex lg:block items-center justify-between">
-            <span class="lg:hidden text-xs text-surface-400">Note</span>
-            <span class="text-sm text-surface-300 truncate" :title="log.note">
-              {{ log.note || '—' }}
-            </span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Proof Dialog -->
-    <Dialog
-      v-model:visible="proofDialog"
-      modal
-      :draggable="false"
-      header="Payment Proof"
-      :style="{ width: '90vw', maxWidth: '40rem' }"
-      :pt="{
-        root: { class: 'bg-surface-900' },
-        header: { class: 'bg-surface-900 text-white border-b border-surface-700' },
-        content: { class: 'bg-surface-900 text-white' },
-      }"
-    >
-      <div v-if="proofUrl" class="text-center">
         <img
+          v-else
           :src="proofUrl"
-          alt="Payment proof"
-          class="max-h-[70vh] w-auto mx-auto rounded-lg border border-surface-700"
+          :alt="t('userDeposit.paymentProof')"
+          class="tx-proof-img"
+          @error="markProofFailed(proofUrl)"
         />
         <a
           :href="proofUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 text-xs text-primary-300 hover:text-primary-200 mt-3"
+          class="ds-btn ds-btn-secondary ds-btn-lg ds-btn-block"
         >
-          <i class="pi pi-external-link"></i> Open in new tab
+          <i class="ph ph-arrow-square-out"></i>
+          <span class="ds-btn-label">{{ t('userTransactions.openInNewTab') }}</span>
         </a>
       </div>
-    </Dialog>
+    </DsSheet>
   </div>
 </template>
 
 <style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
+/* ======================== App layout ======================== */
+.tx {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 8px;
 }
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
+.tx-pad {
+  padding-inline: var(--gutter);
 }
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #4b5563;
-  border-radius: 3px;
+.tx-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
 }
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #6b7280;
+.tx-sub {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.tx-spin {
+  animation: ds-spin 800ms linear infinite;
+}
+
+/* Totals */
+.tx-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tx-stats .ds-stat {
+  min-width: 0;
+}
+.tx-stat-k {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tx-stat-k i {
+  font-size: 14px;
+}
+.tx-warn {
+  color: var(--warn, #d08a12);
+}
+.tx-stats .ds-stat-v {
+  font-size: 17px;
+}
+.tx-stat-sub {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+/* Lists */
+.tx-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 4px;
+}
+.tx-row {
+  align-items: flex-start;
+  padding-block: 12px;
+  color: inherit;
+}
+.tx-row .ds-row-icon {
+  margin-top: 2px;
+}
+.tx-row .ds-row-icon .pi {
+  font-size: 15px;
+}
+.tx-block {
+  display: block;
+}
+.tx-sub-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.tx-ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tx-note {
+  display: -webkit-box;
+  margin-top: 4px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-2);
+  text-align: start;
+}
+.tx-end {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+.tx-amount {
+  font-size: 14.5px;
+  font-weight: 620;
+  color: var(--text);
+}
+
+/* Details */
+.tx-big {
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+.tx-kv {
+  margin: 0;
+  padding: 2px 16px;
+  box-shadow: none;
+}
+.tx-method {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.tx-method i {
+  color: var(--accent-text);
+}
+.tx-method small {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+.tx-mono {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  overflow-wrap: anywhere;
+}
+.tx-note-box {
+  padding: 12px 14px;
+  border-radius: var(--r-tile);
+  background: var(--fill);
+}
+.tx-note-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+.tx-note-box p {
+  font-size: 14px;
+  line-height: 1.45;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Proof */
+.tx-proof {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.tx-proof-img {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+  margin: 0 auto;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  object-fit: contain;
+}
+.tx-file {
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--fill);
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.tx-file i {
+  font-size: 40px;
+  color: var(--text-3);
+}
+
+/* ======================== Website layout ======================== */
+.tx.is-desk {
+  padding-top: 0;
+  gap: 18px;
+}
+.tx.is-desk .tx-pad {
+  padding-inline: 0;
+}
+.tx.is-desk .tx-sub {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.tx.is-desk .tx-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.tx.is-desk .ds-stat {
+  padding: 16px 18px;
+}
+.tx.is-desk .tx-stats .ds-stat-v {
+  font-size: 20px;
+}
+.tx.is-desk .tx-tabs {
+  max-width: 460px;
+}
+.tx.is-desk .ds-group {
+  margin-inline: 0;
+}
+.tx.is-desk .ds-group-label {
+  padding-inline: 16px;
+}
+.tx.is-desk .tx-row {
+  padding: 14px 18px;
 }
 </style>

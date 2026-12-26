@@ -634,7 +634,22 @@
     "type": "Type",
     "noDeposits": "Aucune transaction de dépôt trouvée",
     "noWithdrawals": "Aucune transaction de retrait trouvée",
-    "noOthers": "Aucune autre transaction trouvée"
+    "noOthers": "Aucune autre transaction trouvée",
+    "subtitle": "L'historique de vos dépôts, retraits et de l'activité de votre compte",
+    "deposited": "Déposé",
+    "withdrawn": "Retiré",
+    "pendingDeposits": "Dépôts en attente",
+    "pendingWithdrawals": "Retraits en attente",
+    "records": "{count} enregistrement | {count} enregistrements",
+    "note": "Note",
+    "plan": "Plan",
+    "openInNewTab": "Ouvrir dans un nouvel onglet",
+    "types": {
+      "deposit": "Dépôt",
+      "withdrawal": "Retrait",
+      "aiInvest": "Investissement IA",
+      "aiProfit": "Bénéfice IA"
+    }
   },
   "auth": {
     "loginTitle": "Connectez-vous à votre compte",

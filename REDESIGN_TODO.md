@@ -147,7 +147,28 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
   - Existing behaviour, not changed:
     - **Display rounding:** the summary rounds the fee down where the API rounds it up. Example: a fee of exactly 174.225 shows $174.22, while the API charges $174.23, and the total shown is right.
     - **Optional fields:** the form only checks required fields, but the API asks for every field, so an empty optional field gets "Required" from the server.
-- [ ] **17. Transactions** — `/user/transactions` → `views/user/UserTransactions.vue` · Data: `tradeDashboard` store · Mockup: Transactions
+- [x] **17. Transactions** — `/user/transactions` → `views/user/UserTransactions.vue` · Data: `tradeDashboard` store · Mockup: Transactions
+  - Done: as in the mockup:
+    - the three tabs as a segmented control with their counts (the lists slide);
+    - each list grouped by day, in the API's order;
+    - each record a row with its icon, type, method or plan, time, signed amount and status. A withdrawal's or log's note stays on the row.
+    - Tapping a row opens a details sheet with every field the old cards showed: status or type, ID, payment method, fee, total deducted, transaction ID, plan, date, note and proof.
+    - The proof viewer is a sheet.
+    - The page's totals stay, as four stat tiles. Refresh sits in the top bar on phones.
+  - Checked against the previous version, on phone and desktop:
+    - the same calls on load;
+    - the same totals, record counts, pending counts and tab counts;
+    - every deposit, withdrawal and activity record with the same method, amount, status, fee, total deducted, transaction ID, plan, date, note and proof;
+    - the same proof image and "open in new tab" link;
+    - Refresh reloads the same two lists;
+    - with no records, the page reloads both lists and shows zero totals.
+  - Translated: the page was English only. It now uses the `userTransactions` texts in en, ar, fr and de, with new keys for the subtitle, the totals, records, note, plan, "open in new tab" and the four known log types. Other log types keep the page's own label. Status names use the Wallet page's translations.
+  - Also changed:
+    - **PDF proof:** a PDF proof now shows a file tile, where the old page tried to show it as an image (broken).
+    - **Loading:** skeleton rows show while an empty list reloads.
+    - **Empty messages:** they use the translated texts ("No deposit transactions found" in place of "No deposit records yet.").
+    - **Missing method:** a deposit whose method was deleted shows "—" in place of "Payment".
+    - **Removed helper:** `statusPill` is removed; it only returned the old colours.
 - [ ] **18. My AI plans** — `/user/ai-plans` → `views/user/UserAiPlans.vue` · API: `/my-ai-investments`, `/my-plan-subscriptions` · Mockup: AI plans
 - [ ] **19. Notifications** — `/user/notifications` → `views/user/UserNotifications.vue` · No API calls · No mockup screen
 - [ ] **20. Currency preferences** — `/user/currency-preferences` → `views/user/UserCurrencyPreferences.vue` · No API calls · No mockup screen

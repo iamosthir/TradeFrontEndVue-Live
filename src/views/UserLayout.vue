@@ -115,6 +115,7 @@ const REDESIGNED_PAGES = new Set([
   'user.verification-documents',
   'user.deposit',
   'user.withdraw',
+  'user.transactions',
 ])
 const usesPanel = computed(() => !REDESIGNED_PAGES.has(route.name))
 </script>

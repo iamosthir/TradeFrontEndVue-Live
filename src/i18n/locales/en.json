@@ -798,7 +798,22 @@
     "type": "Type",
     "noDeposits": "No deposit transactions found",
     "noWithdrawals": "No withdrawal transactions found",
-    "noOthers": "No other transactions found"
+    "noOthers": "No other transactions found",
+    "subtitle": "Your deposit, withdrawal and account activity history",
+    "deposited": "Deposited",
+    "withdrawn": "Withdrawn",
+    "pendingDeposits": "Pending Deposits",
+    "pendingWithdrawals": "Pending Withdrawals",
+    "records": "{count} record | {count} records",
+    "note": "Note",
+    "plan": "Plan",
+    "openInNewTab": "Open in new tab",
+    "types": {
+      "deposit": "Deposit",
+      "withdrawal": "Withdrawal",
+      "aiInvest": "AI Investment",
+      "aiProfit": "AI Profit"
+    }
   },
   "auth": {
     "loginTitle": "Login to your account",

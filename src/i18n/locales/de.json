@@ -634,7 +634,22 @@
     "type": "Typ",
     "noDeposits": "Keine Einzahlungstransaktionen gefunden",
     "noWithdrawals": "Keine Auszahlungstransaktionen gefunden",
-    "noOthers": "Keine sonstigen Transaktionen gefunden"
+    "noOthers": "Keine sonstigen Transaktionen gefunden",
+    "subtitle": "Verlauf Ihrer Einzahlungen, Auszahlungen und Kontoaktivitäten",
+    "deposited": "Eingezahlt",
+    "withdrawn": "Ausgezahlt",
+    "pendingDeposits": "Ausstehende Einzahlungen",
+    "pendingWithdrawals": "Ausstehende Auszahlungen",
+    "records": "{count} Eintrag | {count} Einträge",
+    "note": "Notiz",
+    "plan": "Plan",
+    "openInNewTab": "In neuem Tab öffnen",
+    "types": {
+      "deposit": "Einzahlung",
+      "withdrawal": "Auszahlung",
+      "aiInvest": "KI-Investition",
+      "aiProfit": "KI-Gewinn"
+    }
   },
   "auth": {
     "loginTitle": "Melden Sie sich bei Ihrem Konto an",
