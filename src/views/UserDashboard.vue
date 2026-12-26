@@ -1,131 +1,135 @@
 <template>
-  <div class="min-h-screen bg-surface-100">
+  <div class="ud ds-page" :class="{ 'is-desk': isDesktop }">
     <!-- Header -->
-    <header class="bg-white shadow">
-      <div class="container mx-auto px-4 py-4 flex items-center justify-between">
-        <div class="flex items-center">
-          <i class="pi pi-chart-line text-3xl text-primary-600 mr-3"></i>
-          <h1 class="text-2xl font-bold text-surface-800">TraderVue Dashboard</h1>
-        </div>
-        <div class="flex items-center gap-4">
-          <span class="text-surface-700"> <i class="pi pi-user mr-2"></i>{{ userName }} </span>
-          <button
-            @click="handleLogout"
-            class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors"
-          >
-            <i class="pi pi-sign-out mr-2"></i>Logout
-          </button>
-        </div>
+    <header class="ud-head">
+      <div class="ud-brand">
+        <span class="ud-brand-icon"><i class="ph ph-chart-line-up"></i></span>
+        <h1 class="ud-title">TraderVue Dashboard</h1>
+      </div>
+      <div class="ud-user">
+        <span class="ud-name"><i class="ph ph-user"></i>{{ userName }}</span>
+        <button
+          type="button"
+          class="ds-btn ds-btn-secondary ds-btn-sm ud-logout"
+          @click="handleLogout"
+        >
+          <i class="ph ph-sign-out ds-flip-rtl"></i>
+          <span class="ds-btn-label">Logout</span>
+        </button>
       </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="container mx-auto px-4 py-8">
-      <!-- Stats Cards -->
-      <div class="grid md:grid-cols-4 gap-6 mb-8">
-        <div class="bg-white p-6 rounded-lg shadow">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-surface-600 text-sm">Total Trades</p>
-              <p class="text-3xl font-bold text-surface-800">{{ stats.totalTrades }}</p>
-            </div>
-            <i class="pi pi-chart-bar text-4xl text-primary-500"></i>
-          </div>
+    <!-- Stats -->
+    <div class="ud-stats">
+      <div class="ds-stat ud-stat ds-rise" style="--i: 0">
+        <span class="ud-stat-icon"><i class="ph ph-chart-bar"></i></span>
+        <div class="ds-stat-k">Total Trades</div>
+        <div class="ds-stat-v">
+          <span class="ds-ltr">{{ stats.totalTrades }}</span>
         </div>
-
-        <div class="bg-white p-6 rounded-lg shadow">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-surface-600 text-sm">Win Rate</p>
-              <p class="text-3xl font-bold text-green-600">{{ stats.winRate }}%</p>
-            </div>
-            <i class="pi pi-percentage text-4xl text-green-500"></i>
-          </div>
+      </div>
+      <div class="ds-stat ud-stat ds-rise" style="--i: 1">
+        <span class="ud-stat-icon is-up"><i class="ph ph-percent"></i></span>
+        <div class="ds-stat-k">Win Rate</div>
+        <div class="ds-stat-v ds-up">
+          <span class="ds-ltr">{{ stats.winRate }}%</span>
         </div>
-
-        <div class="bg-white p-6 rounded-lg shadow">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-surface-600 text-sm">Total P&L</p>
-              <p
-                class="text-3xl font-bold"
-                :class="stats.totalPnL >= 0 ? 'text-green-600' : 'text-red-600'"
-              >
-                ${{ stats.totalPnL.toLocaleString() }}
-              </p>
-            </div>
-            <i class="pi pi-dollar text-4xl text-yellow-500"></i>
-          </div>
+      </div>
+      <div class="ds-stat ud-stat ds-rise" style="--i: 2">
+        <span class="ud-stat-icon is-warm"><i class="ph ph-currency-dollar"></i></span>
+        <div class="ds-stat-k">Total P&amp;L</div>
+        <div class="ds-stat-v" :class="stats.totalPnL >= 0 ? 'ds-up' : 'ds-down'">
+          <span class="ds-ltr">${{ stats.totalPnL.toLocaleString() }}</span>
         </div>
+      </div>
+      <div class="ds-stat ud-stat ds-rise" style="--i: 3">
+        <span class="ud-stat-icon"><i class="ph ph-calculator"></i></span>
+        <div class="ds-stat-k">Avg Trade</div>
+        <div class="ds-stat-v">
+          <span class="ds-ltr">${{ stats.avgTrade }}</span>
+        </div>
+      </div>
+    </div>
 
-        <div class="bg-white p-6 rounded-lg shadow">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-surface-600 text-sm">Avg Trade</p>
-              <p class="text-3xl font-bold text-surface-800">${{ stats.avgTrade }}</p>
-            </div>
-            <i class="pi pi-calculator text-4xl text-primary-500"></i>
-          </div>
+    <!-- Recent trades -->
+    <section aria-labelledby="ud-trades">
+      <h2 id="ud-trades" class="ds-group-label ud-label">Recent Trades</h2>
+
+      <!-- App: rows -->
+      <div v-if="!isDesktop" class="ds-group ud-rows">
+        <div v-for="trade in recentTrades" :key="trade.id" class="ds-row ud-row">
+          <span class="ds-row-icon" :class="trade.type === 'LONG' ? 'is-accent' : 'is-danger'">
+            <i :class="['ph', trade.type === 'LONG' ? 'ph-trend-up' : 'ph-trend-down']"></i>
+          </span>
+          <span class="ds-row-main">
+            <span class="ds-row-title ud-block">
+              <b>{{ trade.symbol }}</b>
+              <span class="ud-type" :class="trade.type === 'LONG' ? 'ds-up' : 'ds-down'">{{
+                trade.type
+              }}</span>
+            </span>
+            <span class="ds-row-sub ud-block ds-ltr"
+              >{{ trade.date }} · ${{ trade.entry }} → ${{ trade.exit }}</span
+            >
+          </span>
+          <span class="ud-end">
+            <span class="ud-pnl ds-ltr" :class="trade.pnl >= 0 ? 'ds-up' : 'ds-down'"
+              >${{ trade.pnl }}</span
+            >
+            <span
+              class="ds-pill ds-pill-sm"
+              :class="trade.pnl >= 0 ? 'ds-pill-up' : 'ds-pill-down'"
+              >{{ trade.pnl >= 0 ? 'WIN' : 'LOSS' }}</span
+            >
+          </span>
         </div>
       </div>
 
-      <!-- Recent Trades Table -->
-      <div class="bg-white rounded-lg shadow p-6">
-        <h2 class="text-xl font-bold text-surface-800 mb-4">
-          <i class="pi pi-list mr-2"></i>Recent Trades
-        </h2>
-        <div class="overflow-x-auto">
-          <table class="w-full">
-            <thead class="bg-surface-50">
-              <tr>
-                <th class="px-4 py-3 text-left text-sm font-semibold text-surface-700">Date</th>
-                <th class="px-4 py-3 text-left text-sm font-semibold text-surface-700">Symbol</th>
-                <th class="px-4 py-3 text-left text-sm font-semibold text-surface-700">Type</th>
-                <th class="px-4 py-3 text-left text-sm font-semibold text-surface-700">Entry</th>
-                <th class="px-4 py-3 text-left text-sm font-semibold text-surface-700">Exit</th>
-                <th class="px-4 py-3 text-left text-sm font-semibold text-surface-700">P&L</th>
-                <th class="px-4 py-3 text-left text-sm font-semibold text-surface-700">Status</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-surface-200">
-              <tr v-for="trade in recentTrades" :key="trade.id" class="hover:bg-surface-50">
-                <td class="px-4 py-3 text-sm text-surface-700">{{ trade.date }}</td>
-                <td class="px-4 py-3 text-sm font-semibold text-surface-800">{{ trade.symbol }}</td>
-                <td class="px-4 py-3 text-sm">
-                  <span :class="trade.type === 'LONG' ? 'text-green-600' : 'text-red-600'">
-                    {{ trade.type }}
-                  </span>
-                </td>
-                <td class="px-4 py-3 text-sm text-surface-700">${{ trade.entry }}</td>
-                <td class="px-4 py-3 text-sm text-surface-700">${{ trade.exit }}</td>
-                <td
-                  class="px-4 py-3 text-sm font-semibold"
-                  :class="trade.pnl >= 0 ? 'text-green-600' : 'text-red-600'"
+      <!-- Website: table -->
+      <div v-else class="ds-card ud-table-card">
+        <table class="ud-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Symbol</th>
+              <th>Type</th>
+              <th>Entry</th>
+              <th>Exit</th>
+              <th>P&amp;L</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="trade in recentTrades" :key="trade.id">
+              <td class="ds-ltr">{{ trade.date }}</td>
+              <td>
+                <b>{{ trade.symbol }}</b>
+              </td>
+              <td :class="trade.type === 'LONG' ? 'ds-up' : 'ds-down'">{{ trade.type }}</td>
+              <td class="ds-ltr">${{ trade.entry }}</td>
+              <td class="ds-ltr">${{ trade.exit }}</td>
+              <td class="ud-pnl ds-ltr" :class="trade.pnl >= 0 ? 'ds-up' : 'ds-down'">
+                ${{ trade.pnl }}
+              </td>
+              <td>
+                <span
+                  class="ds-pill ds-pill-sm"
+                  :class="trade.pnl >= 0 ? 'ds-pill-up' : 'ds-pill-down'"
+                  >{{ trade.pnl >= 0 ? 'WIN' : 'LOSS' }}</span
                 >
-                  ${{ trade.pnl }}
-                </td>
-                <td class="px-4 py-3 text-sm">
-                  <span
-                    :class="
-                      trade.pnl >= 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                    "
-                    class="px-2 py-1 rounded-full text-xs font-semibold"
-                  >
-                    {{ trade.pnl >= 0 ? 'WIN' : 'LOSS' }}
-                  </span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-    </main>
+    </section>
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useIsDesktop } from '@/composables/useBreakpoint'
 
 const router = useRouter()
 const userName = ref('John Trader')
@@ -150,6 +154,170 @@ const handleLogout = () => {
   console.log('Logging out...')
   router.push('/login')
 }
+
+// ---------------------------------------------------------------------------
+// Design v2 — presentation only. The sample data and Logout are the code above.
+// ---------------------------------------------------------------------------
+const isDesktop = useIsDesktop()
 </script>
 
-<style scoped></style>
+<style scoped>
+/* ======================== App layout ======================== */
+.ud {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-inline: var(--gutter);
+}
+.ud-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ud-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ud-brand-icon {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 22px;
+}
+.ud-title {
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+.ud-user {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ud-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--text-2);
+}
+.ud-logout {
+  color: var(--down);
+}
+.ud-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.ud-stat {
+  min-width: 0;
+}
+.ud-stat-icon {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 17px;
+}
+.ud-stat-icon.is-up {
+  background: var(--up-soft, var(--accent-soft));
+  color: var(--up);
+}
+.ud-stat-icon.is-warm {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.ud-stat .ds-stat-v {
+  font-size: 20px;
+}
+.ud-label {
+  margin: 0;
+}
+.ud-block {
+  display: block;
+}
+.ud-type {
+  margin-inline-start: 6px;
+  font-size: 11.5px;
+  font-weight: 650;
+}
+.ud-end {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+.ud-pnl {
+  font-weight: 650;
+}
+
+/* ======================== Website layout ======================== */
+.ud.is-desk {
+  gap: 24px;
+}
+.ud.is-desk .ud-head {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+.ud.is-desk .ud-title {
+  font-size: 30px;
+}
+.ud.is-desk .ud-user {
+  gap: 16px;
+}
+.ud.is-desk .ud-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.ud.is-desk .ud-stat {
+  padding: 18px 20px;
+}
+.ud.is-desk .ud-stat .ds-stat-v {
+  font-size: 26px;
+}
+.ud.is-desk .ud-label {
+  padding-inline: 4px;
+}
+.ud-table-card {
+  overflow-x: auto;
+  padding: 6px 8px;
+}
+.ud-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.ud-table th {
+  padding: 12px 14px;
+  text-align: start;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-3);
+  border-bottom: 1px solid var(--line);
+}
+.ud-table td {
+  padding: 13px 14px;
+  text-align: start;
+}
+.ud-table tbody tr + tr td {
+  border-top: 1px solid var(--line);
+}
+.ud-table td.ds-ltr {
+  unicode-bidi: plaintext;
+}
+</style>
