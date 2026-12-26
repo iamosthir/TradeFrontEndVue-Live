@@ -6,6 +6,7 @@ import SearchSymbol from './partial/SearchSymbol.vue'
 import BuySellForm from './partial/BuySellForm.vue'
 import OrderHistory from './partial/OrderHistory.vue'
 import TradeDashboardSkeleton from './partial/TradeDashboardSkeleton.vue'
+import AccountStatCard from './partial/AccountStatCard.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useTradeDashboardStore } from '@/stores/tradeDashboard'
 import { useActiveOrdersLive } from '@/composables/useActiveOrdersLive'
@@ -266,6 +267,20 @@ const acctStats = computed(() => {
   return [...lead, ...cards.filter((_, i) => i !== 1)]
 })
 
+// Icon cards: a bold Phosphor icon and a colour per figure. Keyed by each
+// card's existing `icon` (the old design's PrimeIcons), so statsCards is untouched.
+const STAT_LOOK = {
+  'pi pi-chart-bar': { icon: 'ph-chart-line-up', hue: 'emerald' }, // Equity
+  'pi pi-wallet': { icon: 'ph-wallet', hue: 'blue' }, // Balance
+  'pi pi-gift': { icon: 'ph-gift', hue: 'amber' }, // Bonus
+  'pi pi-money-bill': { icon: 'ph-coins', hue: 'cyan' }, // Free Margin
+  'pi pi-chart-line': { icon: 'ph-pulse', hue: 'indigo' }, // Active P/L
+  'pi pi-check-circle': { icon: 'ph-seal-check', hue: 'teal' }, // Closed P/L
+  'pi pi-percentage': { icon: 'ph-lock-key', hue: 'rose' }, // Used Margin
+  'pi pi-shield': { icon: 'ph-gauge', hue: 'violet' }, // Margin Level
+}
+const lookOf = (stat) => STAT_LOOK[stat.icon] || { icon: 'ph-chart-bar', hue: 'blue' }
+
 // Stat card colours (statsCards keeps its own rule)
 const toneOf = (priceColor) =>
   priceColor === 'text-green-400' ? 'ds-up' : priceColor === 'text-red-400' ? 'ds-down' : ''
@@ -425,27 +440,38 @@ const kycLink = computed(() =>
           {{ t('trade.stats') }}<i class="ph ph-caret-right ds-flip-rtl"></i>
         </button>
       </div>
-      <div class="ds-rail">
-        <div class="ds-stat">
-          <div class="ds-stat-k">{{ t('trade.balance') }}</div>
-          <div class="ds-stat-v ds-ltr">{{ formatMoney(balance) }}</div>
-        </div>
-        <div class="ds-stat">
-          <div class="ds-stat-k">{{ t('trade.bonus') }}</div>
-          <div class="ds-stat-v ds-ltr">{{ formatMoney(bonusTotal) }}</div>
-        </div>
-        <div class="ds-stat">
-          <div class="ds-stat-k">{{ t('trade.profitLoss') }}</div>
-          <div class="ds-stat-v ds-ltr" :class="plClass">{{ signedMoney(totalActivePL) }}</div>
-        </div>
-        <div class="ds-stat">
-          <div class="ds-stat-k">{{ t('trade.freeMargin') }}</div>
-          <div class="ds-stat-v ds-ltr">{{ formatMoney(freeMargin) }}</div>
-        </div>
-        <div class="ds-stat">
-          <div class="ds-stat-k">{{ t('trade.usedMargin') }}</div>
-          <div class="ds-stat-v ds-ltr">{{ formatMoney(usedMargin) }}</div>
-        </div>
+      <div class="ds-rail lt-acct-rail">
+        <AccountStatCard
+          :label="t('trade.balance')"
+          :value="formatMoney(balance)"
+          icon="ph-wallet"
+          hue="blue"
+        />
+        <AccountStatCard
+          :label="t('trade.bonus')"
+          :value="formatMoney(bonusTotal)"
+          icon="ph-gift"
+          hue="amber"
+        />
+        <AccountStatCard
+          :label="t('trade.profitLoss')"
+          :value="signedMoney(totalActivePL)"
+          :tone="plClass"
+          icon="ph-pulse"
+          hue="indigo"
+        />
+        <AccountStatCard
+          :label="t('trade.freeMargin')"
+          :value="formatMoney(freeMargin)"
+          icon="ph-coins"
+          hue="cyan"
+        />
+        <AccountStatCard
+          :label="t('trade.usedMargin')"
+          :value="formatMoney(usedMargin)"
+          icon="ph-lock-key"
+          hue="rose"
+        />
       </div>
     </section>
 
@@ -500,10 +526,15 @@ const kycLink = computed(() =>
     <!-- Mobile Stats Dialog -->
     <DsSheet v-model:open="showStatsDialog" :title="t('trade.accountStats')">
       <div class="ds-grid-2 lt-stats-grid">
-        <div v-for="stat in statsCards" :key="stat.name" class="ds-stat lt-stat">
-          <div class="ds-stat-k">{{ stat.name }}</div>
-          <div class="ds-stat-v ds-ltr" :class="toneOf(stat.priceColor)">{{ stat.price }}</div>
-        </div>
+        <AccountStatCard
+          v-for="stat in statsCards"
+          :key="stat.name"
+          :label="stat.name"
+          :value="stat.price"
+          :tone="toneOf(stat.priceColor)"
+          :icon="lookOf(stat).icon"
+          :hue="lookOf(stat).hue"
+        />
       </div>
     </DsSheet>
   </div>
@@ -512,21 +543,20 @@ const kycLink = computed(() =>
   <div v-else class="lt-desk">
     <!-- Account figures: first thing on the screen, pinned under the header -->
     <div class="lt-acct-bar">
-      <section class="ds-card lt-acct" :aria-label="t('trade.accountStats')">
+      <section class="lt-acct" :aria-label="t('trade.accountStats')">
         <h2 class="sr-only">{{ t('trade.accountStats') }}</h2>
-        <dl class="lt-acct-list">
-          <div
+        <div class="lt-acct-list">
+          <AccountStatCard
             v-for="stat in acctStats"
             :key="stat.name"
-            class="lt-acct-item"
-            :class="{ 'is-lead': stat.lead }"
-          >
-            <dt>{{ stat.name }}</dt>
-            <dd>
-              <span class="ds-ltr" :class="toneOf(stat.priceColor)">{{ stat.price }}</span>
-            </dd>
-          </div>
-        </dl>
+            :label="stat.name"
+            :value="stat.price"
+            :tone="toneOf(stat.priceColor)"
+            :icon="lookOf(stat).icon"
+            :hue="lookOf(stat).hue"
+            :lead="stat.lead"
+          />
+        </div>
       </section>
     </div>
 
@@ -879,15 +909,19 @@ const kycLink = computed(() =>
 }
 .lt-stats-grid {
   gap: 10px;
+  margin: 0;
 }
-.lt-stat {
-  min-width: 0;
+.lt-acct-rail {
+  margin: 0;
+}
+.lt-acct-rail > * {
+  width: 168px;
 }
 
 /* ======================== Website layout ======================== */
 .lt-desk {
   --gutter: 14px;
-  --lt-acct-h: 90px; /* the account strip plus the gap under it */
+  --lt-acct-h: 96px; /* the account strip plus the gap under it */
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr) 344px;
   gap: 14px;
@@ -1004,59 +1038,22 @@ const kycLink = computed(() =>
   background: var(--bg);
 }
 .lt-acct {
-  padding: 12px 6px;
+  padding: 0;
 }
 .lt-acct-list {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) repeat(7, minmax(0, 1fr));
+  gap: 10px;
   margin: 0;
 }
-.lt-acct-item {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 3px;
-  min-width: 0;
-  padding: 2px 16px;
-}
-.lt-acct-item + .lt-acct-item {
-  border-inline-start: 1px solid var(--line);
-}
-.lt-acct-item dt {
-  font-size: 12px;
-  line-height: 1.25;
-  color: var(--text-3);
-  /* long labels (Arabic P/L) take a second line rather than being cut off */
-  text-wrap: balance;
-}
-.lt-acct-item dd {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.lt-acct-item.is-lead dd {
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-/* Values tick with live prices: ease colour changes instead of snapping */
-.lt-acct-item dd span {
-  transition: color var(--d-fast) ease;
-}
-@media (max-width: 1279px) {
-  .lt-acct-item {
-    padding-inline: 12px;
+/* Narrower screens: two rows of four, and the strip scrolls with the page
+   (pinned, two rows would cover too much of a short screen) */
+@media (max-width: 1199px) {
+  .lt-acct-bar {
+    position: static;
   }
-  .lt-acct-item dd {
-    font-size: 15px;
-  }
-  .lt-acct-item.is-lead dd {
-    font-size: 21px;
+  .lt-acct-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 </style>
