@@ -266,12 +266,43 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 
 ## 4. Information pages
 
-- [ ] **23. About** — `/about` → `views/AboutView.vue` · No API calls · No mockup screen
-- [ ] **24. Support** — `/support` → `views/SupportView.vue` · Data: `siteSettings` store · No mockup screen
+- [x] **23. About** — `/about` → `views/AboutView.vue` · No API calls · No mockup screen
+  - Done: in the app's style:
+    - the intro (About us, lead, body) beside the 2019 → 2020 card;
+    - then the "200+ Assets" card beside the closing text and Contact us.
+    - The two rows sit side by side on desktop and stack on phones.
+  - Checked against the previous version, on phone and desktop: the same texts and links, and Contact us does the same, which is nothing.
+  - Existing behaviour, not changed:
+    - **Placeholder copy:** the text is the template's English placeholder copy, held in the script ("Blue Corporate"), so it is not translated.
+    - **Sample table:** the assets table shows the same sample row six times.
+    - **Contact us:** the button has no action.
+- [x] **24. Support** — `/support` → `views/SupportView.vue` · Data: `siteSettings` store · No mockup screen
+  - Done: in the app's style:
+    - a header card with the logo (or an icon), the site name and description;
+    - the three statistics as stat tiles;
+    - the contact options as cards (email, website, address, live chat; two columns on desktop);
+    - the announcement as an info banner;
+    - the platform details as a key/value card;
+    - the contact line.
+  - Checked against the previous version, in en and ar, on phone and desktop, with full site settings and with only a site name:
+    - the same texts, links and logo;
+    - the same cards shown or hidden;
+    - the website card opens the same URL in a new tab.
 
-## 5. Needs your decision
+## 5. Older pages
 
-- [ ] **25. User dashboard** — `/user-dashboard` → `views/UserDashboard.vue`. An older "TraderVue Dashboard" page that no menu links to. Redesign it, or leave it as it is?
+- [x] **25. User dashboard** — `/user-dashboard` → `views/UserDashboard.vue`. An older "TraderVue Dashboard" page that no menu links to. Redesigned on request (2026-12-26).
+  - Done: in the app's style:
+    - its own header bar became the page heading (title, user name, Logout), so the page no longer shows two headers;
+    - the four stats are stat tiles;
+    - the recent trades are rows on phones (symbol, type, date · entry → exit, P&L, WIN / LOSS) and a table on desktop.
+  - Checked against the previous version:
+    - on desktop, the same texts;
+    - on phones, every value, without the table's column headings;
+    - Logout ends up in the same place.
+  - Existing behaviour, not changed:
+    - **Sample data:** everything is sample data in the page ("John Trader").
+    - **Logout does not sign out:** it only goes to /login. Since the user is still signed in, the guest-only login page sends them back to the start page.
 
 ## Not in this list
 
