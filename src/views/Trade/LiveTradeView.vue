@@ -41,6 +41,22 @@ const accountVerify = computed(() => authStore.user?.account_verify)
 const showKycAlert = computed(() => accountVerify.value !== 'Verified')
 const isUnderReview = computed(() => accountVerify.value === 'Under Review')
 
+// Total of the bonuses an admin has credited. They arrive in /financial-logs
+// (already loaded with the dashboard) as entries of type "Bonus", whether added
+// on the admin panel or synced from the CRM. Signed amounts are summed, so a
+// bonus entry booked as negative takes its amount back off.
+const bonusTotal = computed(() =>
+  (dashboardStore.financialLogs || []).reduce(
+    (sum, entry) =>
+      String(entry?.type || '')
+        .trim()
+        .toLowerCase() === 'bonus'
+        ? sum + (parseFloat(entry.amount) || 0)
+        : sum,
+    0,
+  ),
+)
+
 // Account statistics cards data with dynamic values
 const statsCards = computed(() => {
   const userData = dashboardStore.userData
@@ -65,6 +81,13 @@ const statsCards = computed(() => {
       price: `$${(Number(userData.user_balance || 0) + Number(userData.equity_adjustment || 0) + Number(activePL || 0)).toFixed(2)}`,
       gradient: 'from-yellow-500 to-orange-500',
       icon: 'pi pi-chart-bar',
+    },
+    {
+      // Bonus = every admin bonus credit (house money, not withdrawable)
+      name: t('trade.bonus'),
+      price: `$${bonusTotal.value.toFixed(2)}`,
+      gradient: 'from-primary-500 to-primary-600',
+      icon: 'pi pi-gift',
     },
     {
       name: t('trade.freeMargin'),
@@ -406,6 +429,10 @@ const kycLink = computed(() =>
         <div class="ds-stat">
           <div class="ds-stat-k">{{ t('trade.balance') }}</div>
           <div class="ds-stat-v ds-ltr">{{ formatMoney(balance) }}</div>
+        </div>
+        <div class="ds-stat">
+          <div class="ds-stat-k">{{ t('trade.bonus') }}</div>
+          <div class="ds-stat-v ds-ltr">{{ formatMoney(bonusTotal) }}</div>
         </div>
         <div class="ds-stat">
           <div class="ds-stat-k">{{ t('trade.profitLoss') }}</div>
@@ -981,7 +1008,7 @@ const kycLink = computed(() =>
 }
 .lt-acct-list {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) repeat(6, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.3fr) repeat(7, minmax(0, 1fr));
   margin: 0;
 }
 .lt-acct-item {
@@ -997,10 +1024,10 @@ const kycLink = computed(() =>
 }
 .lt-acct-item dt {
   font-size: 12px;
+  line-height: 1.25;
   color: var(--text-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* long labels (Arabic P/L) take a second line rather than being cut off */
+  text-wrap: balance;
 }
 .lt-acct-item dd {
   margin: 0;
