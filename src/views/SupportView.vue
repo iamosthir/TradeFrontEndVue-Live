@@ -3,6 +3,7 @@ import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSiteSettingsStore } from '@/stores/siteSettings'
 import { useBrandLogo } from '@/composables/useBrandLogo'
+import { useIsDesktop } from '@/composables/useBreakpoint'
 
 const { t } = useI18n()
 const siteSettingsStore = useSiteSettingsStore()
@@ -66,215 +67,359 @@ onMounted(async () => {
     await siteSettingsStore.fetchSiteSettings()
   }
 })
+
+// ---------------------------------------------------------------------------
+// Design v2 — presentation only. The settings, statistics and both click
+// handlers are the code above.
+// ---------------------------------------------------------------------------
+const isDesktop = useIsDesktop()
+// The page's PrimeIcons, in the app's icon set
+const STAT_ICONS = {
+  'pi-users': 'ph-users-three',
+  'pi-user-plus': 'ph-user-plus',
+  'pi-building': 'ph-buildings',
+}
+const websiteUrl = computed(() => settings.value?.frontend_url || settings.value?.external_link)
 </script>
 
 <template>
-  <div class="min-h-screen flex items-center justify-center p-4 auth_page_bg">
-    <div class="max-w-5xl w-full">
-      <!-- Main Card -->
-      <div
-        class="bg-surface-800/95 backdrop-blur-lg text-white rounded-2xl shadow-2xl overflow-hidden"
-      >
-        <!-- Header Section -->
-        <div class="bg-gradient-to-r from-primary-600 to-primary-600 p-8 text-center">
-          <div v-if="logoUrl" class="flex items-center justify-center mb-4">
-            <img :src="logoUrl" :alt="siteName" class="h-20 w-auto" />
+  <div class="sp ds-page" :class="{ 'is-desk': isDesktop }">
+    <!-- Header -->
+    <header class="ds-card sp-hero ds-rise" style="--i: 0">
+      <img v-if="logoUrl" :src="logoUrl" :alt="siteName" class="sp-logo" />
+      <span v-else class="sp-logo-icon"><i class="ph ph-chats-circle"></i></span>
+      <h1 class="sp-name">{{ siteName }}</h1>
+      <p v-if="siteDescription" class="sp-desc">{{ siteDescription }}</p>
+    </header>
+
+    <!-- Statistics -->
+    <section v-if="statistics.length > 0" class="sp-sec" aria-labelledby="sp-stats">
+      <h2 id="sp-stats" class="sp-title">{{ t('support.platformStatistics') }}</h2>
+      <div class="sp-stats">
+        <div
+          v-for="(stat, i) in statistics"
+          :key="stat.label"
+          class="ds-stat sp-stat ds-rise"
+          :style="{ '--i': i + 1 }"
+        >
+          <span class="sp-stat-icon"
+            ><i :class="['ph', STAT_ICONS[stat.icon] || 'ph-chart-bar']"></i
+          ></span>
+          <div class="ds-stat-v sp-stat-v">
+            <span class="ds-ltr">{{ stat.value.toLocaleString() }}</span>
           </div>
-          <div v-else class="flex items-center justify-center mb-4">
-            <i class="pi pi-comments text-6xl"></i>
-          </div>
-          <h1 class="text-4xl font-bold mb-2">{{ siteName }}</h1>
-          <p v-if="siteDescription" class="text-xl text-primary-100">{{ siteDescription }}</p>
+          <div class="ds-stat-k">{{ stat.label }}</div>
         </div>
+      </div>
+    </section>
 
-        <!-- Content Section -->
-        <div class="p-8 md:p-12">
-          <!-- Statistics Cards -->
-          <div v-if="statistics.length > 0" class="mb-10">
-            <h2 class="text-2xl font-bold mb-6 text-center">{{ $t('support.platformStatistics') }}</h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div
-                v-for="stat in statistics"
-                :key="stat.label"
-                class="p-6 bg-gradient-to-br from-primary-900/30 to-primary-900/30 border border-primary-500/30 rounded-xl text-center"
-              >
-                <i :class="['pi', stat.icon, 'text-4xl text-primary-400 mb-3']"></i>
-                <p class="text-3xl font-bold mb-2">{{ stat.value.toLocaleString() }}</p>
-                <p class="text-surface-300 text-sm">{{ stat.label }}</p>
-              </div>
-            </div>
-          </div>
+    <!-- Contact -->
+    <section class="sp-contacts">
+      <div v-if="contactEmail" class="ds-card sp-contact is-link" @click="handleEmailClick">
+        <span class="sp-contact-icon"><i class="ph ph-envelope-simple"></i></span>
+        <div class="sp-contact-main">
+          <h3>{{ t('support.emailSupport') }}</h3>
+          <p>{{ t('support.emailSupportDesc') }}</p>
+          <a :href="`mailto:${contactEmail}`" class="sp-link"
+            ><bdi>{{ contactEmail }}</bdi></a
+          >
+        </div>
+      </div>
 
-          <!-- Contact Information Grid -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
-            <!-- Email -->
-            <div
-              v-if="contactEmail"
-              class="flex items-start space-x-4 p-6 bg-surface-700/50 rounded-xl hover:bg-surface-700 transition-colors cursor-pointer"
-              @click="handleEmailClick"
-            >
-              <div class="flex-shrink-0">
-                <div class="w-12 h-12 bg-primary-600 rounded-full flex items-center justify-center">
-                  <i class="pi pi-envelope text-xl"></i>
-                </div>
-              </div>
-              <div class="flex-1">
-                <h3 class="font-semibold text-lg mb-1">{{ $t('support.emailSupport') }}</h3>
-                <p class="text-surface-300 text-sm mb-2">{{ $t('support.emailSupportDesc') }}</p>
-                <a
-                  :href="`mailto:${contactEmail}`"
-                  class="text-primary-400 hover:text-primary-300 break-all"
-                >
-                  {{ contactEmail }}
-                </a>
-              </div>
-            </div>
+      <div
+        v-if="settings?.frontend_url || settings?.external_link"
+        class="ds-card sp-contact is-link"
+        @click="handleVisitWebsite"
+      >
+        <span class="sp-contact-icon"><i class="ph ph-globe"></i></span>
+        <div class="sp-contact-main">
+          <h3>{{ t('support.visitWebsite') }}</h3>
+          <p>{{ t('support.visitWebsiteDesc') }}</p>
+          <a :href="websiteUrl" target="_blank" class="sp-link"
+            ><bdi>{{ websiteUrl }}</bdi></a
+          >
+        </div>
+      </div>
 
-            <!-- Website -->
-            <div
-              v-if="settings?.frontend_url || settings?.external_link"
-              class="flex items-start space-x-4 p-6 bg-surface-700/50 rounded-xl hover:bg-surface-700 transition-colors cursor-pointer"
-              @click="handleVisitWebsite"
-            >
-              <div class="flex-shrink-0">
-                <div class="w-12 h-12 bg-primary-600 rounded-full flex items-center justify-center">
-                  <i class="pi pi-globe text-xl"></i>
-                </div>
-              </div>
-              <div class="flex-1">
-                <h3 class="font-semibold text-lg mb-1">{{ $t('support.visitWebsite') }}</h3>
-                <p class="text-surface-300 text-sm mb-2">{{ $t('support.visitWebsiteDesc') }}</p>
-                <a
-                  :href="settings.frontend_url || settings.external_link"
-                  target="_blank"
-                  class="text-primary-400 hover:text-primary-300 break-all"
-                >
-                  {{ settings.frontend_url || settings.external_link }}
-                </a>
-              </div>
-            </div>
+      <div v-if="siteAddress" class="ds-card sp-contact">
+        <span class="sp-contact-icon"><i class="ph ph-map-pin"></i></span>
+        <div class="sp-contact-main">
+          <h3>{{ t('support.ourLocation') }}</h3>
+          <p class="sp-break" dir="auto">{{ siteAddress }}</p>
+        </div>
+      </div>
 
-            <!-- Address -->
-            <div
-              v-if="siteAddress"
-              class="flex items-start space-x-4 p-6 bg-surface-700/50 rounded-xl hover:bg-surface-700 transition-colors"
-            >
-              <div class="flex-shrink-0">
-                <div class="w-12 h-12 bg-primary-600 rounded-full flex items-center justify-center">
-                  <i class="pi pi-map-marker text-xl"></i>
-                </div>
-              </div>
-              <div class="flex-1">
-                <h3 class="font-semibold text-lg mb-1">{{ $t('support.ourLocation') }}</h3>
-                <p class="text-surface-300 text-sm break-all">{{ siteAddress }}</p>
-              </div>
-            </div>
+      <div v-if="settings?.tawk_to" class="ds-card sp-contact">
+        <span class="sp-contact-icon is-warm"><i class="ph ph-chats-teardrop"></i></span>
+        <div class="sp-contact-main">
+          <h3>{{ t('support.liveChat') }}</h3>
+          <p>{{ t('support.liveChatDesc') }}</p>
+        </div>
+      </div>
+    </section>
 
-            <!-- Live Chat (Tawk.to) -->
-            <div
-              v-if="settings?.tawk_to"
-              class="flex items-start space-x-4 p-6 bg-surface-700/50 rounded-xl hover:bg-surface-700 transition-colors"
-            >
-              <div class="flex-shrink-0">
-                <div class="w-12 h-12 bg-orange-600 rounded-full flex items-center justify-center">
-                  <i class="pi pi-comments text-xl"></i>
-                </div>
-              </div>
-              <div class="flex-1">
-                <h3 class="font-semibold text-lg mb-1">{{ $t('support.liveChat') }}</h3>
-                <p class="text-surface-300 text-sm">{{ $t('support.liveChatDesc') }}</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Announcement -->
-          <div v-if="settings?.announcement && settings?.announcement_enabled" class="mb-10">
-            <div class="p-6 bg-primary-900/20 border border-primary-500/50 rounded-xl">
-              <div class="flex items-start">
-                <i class="pi pi-info-circle text-primary-400 text-2xl mr-4 mt-1"></i>
-                <div>
-                  <h3 class="font-semibold text-lg mb-2">{{ $t('support.announcement') }}</h3>
-                  <p class="text-surface-300">{{ settings.announcement }}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Additional Platform Details -->
-          <div class="border-t border-surface-700 pt-8">
-            <h2 class="text-2xl font-bold mb-6 text-center">{{ $t('support.platformDetails') }}</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-              <div
-                v-if="settings?.currency"
-                class="flex justify-between p-4 bg-surface-700/30 rounded-lg"
-              >
-                <span class="text-surface-400">{{ $t('support.baseCurrency') }}:</span>
-                <span class="font-semibold">{{ settings.currency }}</span>
-              </div>
-              <div
-                v-if="settings?.kyc_enabled !== undefined"
-                class="flex justify-between p-4 bg-surface-700/30 rounded-lg"
-              >
-                <span class="text-surface-400">{{ $t('support.kycVerification') }}:</span>
-                <span class="font-semibold">{{
-                  settings.kyc_enabled ? $t('support.enabled') : $t('support.disabled')
-                }}</span>
-              </div>
-              <div
-                v-if="settings?.trading_enabled !== undefined"
-                class="flex justify-between p-4 bg-surface-700/30 rounded-lg"
-              >
-                <span class="text-surface-400">{{ $t('support.trading') }}:</span>
-                <span class="font-semibold">{{
-                  settings.trading_enabled ? $t('support.enabled') : $t('support.disabled')
-                }}</span>
-              </div>
-              <div
-                v-if="settings?.withdrawal_fee_value !== undefined"
-                class="flex justify-between p-4 bg-surface-700/30 rounded-lg"
-              >
-                <span class="text-surface-400">{{ $t('support.withdrawalFee') }}:</span>
-                <span class="font-semibold">
-                  {{ settings.withdrawal_fee_value }}{{ settings.withdrawal_fee_type === 'percentage' ? '%' : ` ${settings.currency}` }}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Contact Info Footer -->
-          <div v-if="contactEmail" class="mt-8 text-center text-surface-400 text-sm">
-            <p>
-              {{ $t('support.inquiriesText') }}
-              <a :href="`mailto:${contactEmail}`" class="text-primary-400 hover:text-primary-300">
-                {{ contactEmail }}
-              </a>
-            </p>
-          </div>
+    <!-- Announcement -->
+    <div
+      v-if="settings?.announcement && settings?.announcement_enabled"
+      class="ds-banner ds-info sp-announce"
+      role="status"
+    >
+      <i class="ph ph-megaphone"></i>
+      <div>
+        <div class="ds-banner-title">{{ t('support.announcement') }}</div>
+        <div class="ds-banner-text">
+          <bdi>{{ settings.announcement }}</bdi>
         </div>
       </div>
     </div>
+
+    <!-- Platform details -->
+    <section class="sp-sec" aria-labelledby="sp-details">
+      <h2 id="sp-details" class="sp-title">{{ t('support.platformDetails') }}</h2>
+      <dl class="ds-card sp-details">
+        <div v-if="settings?.currency" class="ds-kv">
+          <dt>{{ t('support.baseCurrency') }}</dt>
+          <dd>
+            <span class="ds-ltr">{{ settings.currency }}</span>
+          </dd>
+        </div>
+        <div v-if="settings?.kyc_enabled !== undefined" class="ds-kv">
+          <dt>{{ t('support.kycVerification') }}</dt>
+          <dd>
+            <span class="ds-pill ds-pill-sm" :class="settings.kyc_enabled ? 'ds-pill-up' : ''">{{
+              settings.kyc_enabled ? t('support.enabled') : t('support.disabled')
+            }}</span>
+          </dd>
+        </div>
+        <div v-if="settings?.trading_enabled !== undefined" class="ds-kv">
+          <dt>{{ t('support.trading') }}</dt>
+          <dd>
+            <span
+              class="ds-pill ds-pill-sm"
+              :class="settings.trading_enabled ? 'ds-pill-up' : ''"
+              >{{ settings.trading_enabled ? t('support.enabled') : t('support.disabled') }}</span
+            >
+          </dd>
+        </div>
+        <div v-if="settings?.withdrawal_fee_value !== undefined" class="ds-kv">
+          <dt>{{ t('support.withdrawalFee') }}</dt>
+          <dd>
+            <span class="ds-ltr"
+              >{{ settings.withdrawal_fee_value
+              }}{{
+                settings.withdrawal_fee_type === 'percentage' ? '%' : ` ${settings.currency}`
+              }}</span
+            >
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Contact line -->
+    <p v-if="contactEmail" class="sp-foot">
+      {{ t('support.inquiriesText') }}
+      <a :href="`mailto:${contactEmail}`" class="sp-link"
+        ><bdi>{{ contactEmail }}</bdi></a
+      >
+    </p>
   </div>
 </template>
 
 <style scoped>
-.auth_page_bg {
-  @apply bg-gradient-to-br from-surface-900 via-surface-800 to-surface-900;
-  background-image: url(../assets/img/bg/bg-sing-form.png);
+/* ======================== App layout ======================== */
+.sp {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-inline: var(--gutter);
+}
+.sp-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 26px 20px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% -10%, var(--accent-soft), transparent 65%), var(--bg-raised);
+}
+.sp-logo {
+  height: 56px;
+  width: auto;
+  margin-bottom: 6px;
+}
+.sp-logo-icon {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 6px;
+  border-radius: 18px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 30px;
+}
+.sp-name {
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+.sp-desc {
+  max-width: 52ch;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.sp-title {
+  margin-bottom: 12px;
+  font-size: 18px;
+  font-weight: 620;
+}
+.sp-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.sp-stat {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.sp-stat-icon {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 17px;
+}
+.sp-stat-v {
+  margin: 0;
+  font-size: 20px;
+}
+.sp-contacts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.sp-contacts:empty {
+  display: none;
+}
+.sp-contact {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+}
+.sp-contact.is-link {
+  cursor: pointer;
+  transition: transform var(--d-press) var(--ease-out);
+}
+.sp-contact.is-link:active {
+  transform: scale(0.985);
+}
+.sp-contact-icon {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 21px;
+}
+.sp-contact-icon.is-warm {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.sp-contact-main {
+  min-width: 0;
+}
+.sp-contact-main h3 {
+  font-size: 15.5px;
+  font-weight: 620;
+}
+.sp-contact-main p {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+.sp-link {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-text);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.sp-break {
+  overflow-wrap: anywhere;
+}
+.sp-details {
+  margin: 0;
+  padding: 2px 16px;
+}
+.sp-foot {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-3);
 }
 
-/* Smooth fade-in animation */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* ======================== Website layout ======================== */
+.sp.is-desk {
+  max-width: 1040px;
+  gap: 28px;
+  padding-inline: 28px;
 }
-
-.auth_page_bg > div {
-  animation: fadeIn 0.6s ease-out;
+.sp.is-desk .sp-hero {
+  padding: 40px 28px;
+}
+.sp.is-desk .sp-logo {
+  height: 72px;
+}
+.sp.is-desk .sp-name {
+  font-size: 38px;
+}
+.sp.is-desk .sp-desc {
+  font-size: 17px;
+}
+.sp.is-desk .sp-title {
+  font-size: 20px;
+}
+.sp.is-desk .sp-stats {
+  gap: 14px;
+}
+.sp.is-desk .sp-stat {
+  padding: 18px 20px;
+}
+.sp.is-desk .sp-stat-v {
+  font-size: 28px;
+}
+.sp.is-desk .sp-contacts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.sp.is-desk .sp-contact {
+  padding: 20px;
+}
+.sp.is-desk .sp-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+  padding: 4px 20px;
+}
+.sp.is-desk .sp-details .ds-kv + .ds-kv {
+  border-top: 0;
+}
+.sp.is-desk .sp-details .ds-kv:nth-child(n + 3) {
+  border-top: 1px solid var(--line);
 }
 </style>
