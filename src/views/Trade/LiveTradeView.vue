@@ -778,7 +778,7 @@ const kycLink = computed(() =>
   }
 }
 .lt-orders-card {
-  padding: 16px;
+  padding: 12px 16px 4px;
   min-width: 0;
 }
 .lt-bar {

@@ -4,11 +4,11 @@ import { useTradeDashboardStore } from '@/stores/tradeDashboard'
 import { useAuthStore } from '@/stores/auth'
 import { useI18n } from 'vue-i18n'
 import { useToast } from 'primevue/usetoast'
-import moment from 'moment'
 import { fetchMultipleUSDRates } from '@/utils/currencyConverter'
 import { refreshUserData } from '@/utils/initiateTradeDashboard'
 import InputNumber from 'primevue/inputnumber'
 import DsSheet from '@/components/v2/DsSheet.vue'
+import { formatPrice } from '@/utils/priceFormat'
 
 const tradeDashboard = useTradeDashboardStore()
 const authStore = useAuthStore()
@@ -143,25 +143,6 @@ onUnmounted(() => {
     pollingInterval = null
   }
 })
-
-const formatDate = (dateString) => {
-  if (!dateString) return '-'
-  return moment(dateString).format('D MMM YY, HH:mm')
-}
-
-// Design v2: same mapping, design-system pill colours
-const getStatusClass = (status) => {
-  switch (status) {
-    case 'open':
-      return 'ds-pill-up'
-    case 'pending':
-      return 'ds-pill-warn'
-    case 'closed':
-      return ''
-    default:
-      return ''
-  }
-}
 
 // Design v2: same rule, design-system up/down colours
 const getPLClass = (pl) => {
@@ -468,8 +449,43 @@ const handleCloseOrder = async () => {
 // ---------------------------------------------------------------------------
 // Design v2 — presentation only. The requests above are unchanged.
 // ---------------------------------------------------------------------------
-const STATUS_KEYS = { open: 'common.open', pending: 'common.pending', closed: 'common.closed' }
-const statusLabel = (status) => (STATUS_KEYS[status] ? t(STATUS_KEYS[status]) : status)
+// Prices at pip precision, lots without float noise, P/L signed (as on Orders)
+const qty = (v) => (parseFloat(v) || 0).toLocaleString(undefined, { maximumFractionDigits: 8 })
+const signedPL = (pl) => {
+  const plValue = parseFloat(pl) || 0
+  const formatted = Math.abs(plValue).toFixed(2)
+  if (plValue > 0) return '+$' + formatted
+  if (plValue < 0) return '-$' + formatted
+  return '$' + formatted
+}
+// Symbol icons from the symbol list (falls back to a letter mark)
+const failedIcons = ref({})
+const iconFor = (order) => {
+  const symbols = tradeDashboard.symbolList?.symbols || []
+  const match = symbols.find(
+    (s) => s.base_curr === order.base_c && (s.quote_curr || '') === (order.quote_c || ''),
+  )
+  return failedIcons.value[order.id] ? '' : match?.pair_icon || ''
+}
+// TP / SL chooser: closes, then opens the existing edit sheet
+const showTpSlSheet = ref(false)
+const tpSlOrder = ref(null)
+let tpSlNext = null
+const openTpSl = (order) => {
+  tpSlOrder.value = order
+  tpSlNext = null
+  showTpSlSheet.value = true
+}
+const pickTpSl = (kind) => {
+  tpSlNext = kind
+  showTpSlSheet.value = false
+}
+const onTpSlClosed = () => {
+  const order = tpSlOrder.value
+  if (order && tpSlNext === 'tp') openEditTP(order)
+  else if (order && tpSlNext === 'sl') openEditSL(order)
+  tpSlNext = null
+}
 const stepperPT = {
   root: { class: 'ds-num' },
   incrementButton: { class: 'ds-num-btn' },
@@ -483,120 +499,91 @@ const stepperPT = {
       <table class="ds-table ds-compact">
         <thead>
           <tr>
-            <th>{{ $t('trade.symbol') }} / {{ $t('trade.type') }} · {{ $t('trade.openDate') }}</th>
-            <th>{{ $t('trade.lotsUnit') }}</th>
+            <th>{{ $t('trade.symbol') }}</th>
+            <th class="oh-opt-type">{{ $t('trade.type') }}</th>
+            <th class="ds-num">{{ $t('trade.lots') }}</th>
             <th class="ds-num">{{ $t('trade.openPrice') }}</th>
             <th class="ds-num">{{ $t('trade.currentPrice') }}</th>
             <th class="ds-num">{{ $t('trade.profitLoss') }}</th>
-            <th class="ds-num">{{ $t('trade.closePrice') }}</th>
-            <th>{{ $t('trade.tpSl') }}</th>
-            <th>{{ $t('common.status') }}</th>
-            <th class="ds-act ds-sticky-end">{{ $t('common.action') }}</th>
+            <th class="ds-act">
+              <span class="sr-only">{{ $t('common.action') }}</span>
+            </th>
           </tr>
         </thead>
         <TransitionGroup tag="tbody" name="ds-row">
           <tr v-for="order in enhancedOrders" :key="order.id">
-            <!-- Symbol / Type -->
+            <!-- Symbol -->
             <td>
-              <span class="ao-sym">
-                <span class="ds-side-tag" :class="order.type === 'buy' ? 'ds-buy' : 'ds-sell'">{{
-                  order.type === 'buy' ? $t('trade.buy') : $t('trade.sell')
-                }}</span>
+              <span class="ds-sym-cell">
+                <span class="ds-sym ds-sm">
+                  <img
+                    v-if="iconFor(order)"
+                    :src="iconFor(order)"
+                    alt=""
+                    @error="failedIcons[order.id] = true"
+                  />
+                  <span v-else class="ds-mono-mark">{{ (order.base_c || '?').slice(0, 3) }}</span>
+                </span>
                 <span>
                   <b class="ds-ltr"
                     >{{ order.base_c }}{{ order.quote_c ? '/' + order.quote_c : '' }}</b
                   >
-                  <span class="ds-cell-sub"
-                    ><span class="ds-ltr">#{{ order.id }}</span> ·
-                    {{ formatDate(order.start_trade_at) }}</span
+                  <small class="ao-sub"
+                    ><span class="ds-ltr">#{{ order.id }}</span
+                    ><span
+                      class="ao-inline-side"
+                      :class="order.type === 'buy' ? 'ds-up' : 'ds-down'"
+                      >{{ order.type === 'buy' ? $t('trade.buy') : $t('trade.sell') }}</span
+                    ></small
                   >
                 </span>
               </span>
             </td>
 
-            <!-- Lots/Unit -->
-            <td>
-              <span class="ds-ltr">{{ parseFloat(order.base_amount) }}</span> {{ $t('trade.lots') }}
-              <span class="ds-cell-sub"
-                ><span class="ds-ltr">({{ order.number_of_unit * order.base_amount }})</span>
-                {{ $t('trade.units') }}</span
-              >
+            <!-- Type -->
+            <td class="oh-opt-type">
+              <span class="ds-side-tag" :class="order.type === 'buy' ? 'ds-buy' : 'ds-sell'">{{
+                order.type === 'buy' ? $t('trade.buy') : $t('trade.sell')
+              }}</span>
             </td>
 
+            <!-- Lots -->
+            <td class="ds-num ds-ltr">{{ qty(order.base_amount) }}</td>
+
             <!-- Open Price -->
-            <td class="ds-num ds-ltr">
-              ${{
-                order.openPriceUnit.toLocaleString(undefined, {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })
-              }}
-            </td>
+            <td class="ds-num ds-ltr">{{ formatPrice(order.openPriceUnit) }}</td>
 
             <!-- Current Price -->
             <td class="ds-num ds-ltr" :class="order.currentPrice > 0 ? '' : 'ds-t-3'">
-              {{
-                order.currentPrice > 0
-                  ? `$${order.currentPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-                  : 'N/A'
-              }}
+              {{ order.currentPrice > 0 ? formatPrice(order.currentPrice) : '-' }}
             </td>
 
             <!-- P/L -->
             <td class="ds-num ds-ltr ao-pl" :class="getPLClass(order.calculatedPL)">
-              ${{ order.calculatedPL.toFixed(2) }}
+              {{ signedPL(order.calculatedPL) }}
             </td>
 
-            <!-- Close Price -->
-            <td class="ds-num ds-ltr">
-              ${{
-                order.closePriceUnit.toLocaleString(undefined, {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })
-              }}
-            </td>
-
-            <!-- TP/SL (tap to edit) -->
-            <td>
-              <span class="ao-tpsl">
+            <!-- Actions: TP/SL, Close -->
+            <td class="ds-act">
+              <span class="ao-acts">
                 <button
                   type="button"
-                  class="ao-edit ds-up"
-                  :aria-label="$t('trade.editTakeProfit')"
-                  @click="openEditTP(order)"
+                  class="ds-icon-btn ds-sm ao-tpsl-btn"
+                  :class="{ 'has-value': order.profit_rate || order.loss_rate }"
+                  :aria-label="$t('trade.tpSl')"
+                  :title="$t('trade.tpSl')"
+                  @click="openTpSl(order)"
                 >
-                  <span class="ds-ltr">{{ order.profit_rate || '-' }}</span>
-                  <i class="ph ph-pencil-simple"></i>
+                  <i class="ph ph-sliders-horizontal"></i>
                 </button>
                 <button
                   type="button"
-                  class="ao-edit ds-down"
-                  :aria-label="$t('trade.editStopLoss')"
-                  @click="openEditSL(order)"
+                  class="ds-btn ds-btn-secondary ds-btn-sm"
+                  @click="openCloseOrder(order)"
                 >
-                  <span class="ds-ltr">{{ order.loss_rate || '-' }}</span>
-                  <i class="ph ph-pencil-simple"></i>
+                  {{ $t('common.close') }}
                 </button>
               </span>
-            </td>
-
-            <!-- Status -->
-            <td>
-              <span class="ds-pill ds-pill-sm" :class="getStatusClass(order.status)">{{
-                statusLabel(order.status)
-              }}</span>
-            </td>
-
-            <!-- Action - Close Button -->
-            <td class="ds-act ds-sticky-end">
-              <button
-                type="button"
-                class="ds-btn ds-btn-danger-soft ds-btn-sm"
-                @click="openCloseOrder(order)"
-              >
-                {{ $t('common.close') }}
-              </button>
             </td>
           </tr>
         </TransitionGroup>
@@ -608,13 +595,31 @@ const stepperPT = {
       </div>
     </div>
 
-    <!-- Total Active P/L Display -->
-    <div v-if="enhancedOrders.length > 0" class="ao-total">
-      <span>{{ $t('trade.totalActivePL') }}</span>
-      <span class="ao-total-v ds-ltr" :class="getPLClass(tradeDashboard.totalActivePL)">
-        ${{ tradeDashboard.totalActivePL.toFixed(2) }}
-      </span>
-    </div>
+    <!-- TP / SL: pick which one to edit (opens the same edit sheets as before) -->
+    <DsSheet v-model:open="showTpSlSheet" :title="t('trade.tpSl')" @closed="onTpSlClosed">
+      <div v-if="tpSlOrder" class="ds-group ao-tpsl-group">
+        <button type="button" class="ds-row ds-press-row" @click="pickTpSl('tp')">
+          <span class="ds-row-icon ao-tp-icon"><i class="ph ph-trend-up"></i></span>
+          <span class="ds-row-main">
+            <span class="ds-row-title">{{ $t('trade.takeProfit') }}</span>
+          </span>
+          <span class="ds-row-trail">
+            <span class="ds-ltr">{{ tpSlOrder.profit_rate || '-' }}</span>
+            <i class="ph ph-pencil-simple ds-row-chev"></i>
+          </span>
+        </button>
+        <button type="button" class="ds-row ds-press-row" @click="pickTpSl('sl')">
+          <span class="ds-row-icon ao-sl-icon"><i class="ph ph-trend-down"></i></span>
+          <span class="ds-row-main">
+            <span class="ds-row-title">{{ $t('trade.stopLoss') }}</span>
+          </span>
+          <span class="ds-row-trail">
+            <span class="ds-ltr">{{ tpSlOrder.loss_rate || '-' }}</span>
+            <i class="ph ph-pencil-simple ds-row-chev"></i>
+          </span>
+        </button>
+      </div>
+    </DsSheet>
 
     <!-- Edit Take Profit Dialog -->
     <DsSheet v-model:open="showEditTPDialog" :title="t('trade.editTakeProfit')">
@@ -752,68 +757,41 @@ const stepperPT = {
 </template>
 
 <style scoped>
-.ao-sym {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.ao-sym b {
-  font-weight: 600;
-}
 .ao-pl {
   font-weight: 650;
 }
-.ao-tpsl {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+/* Buy / Sell under the symbol: shown only when the Type column is hidden */
+.ao-inline-side {
+  display: none;
+  font-weight: 600;
 }
-.ao-edit {
+.ao-acts {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 1px 6px;
-  margin-inline-start: -6px;
-  border-radius: 8px;
-  font-size: 13px;
-  transition: background-color var(--d-fast) ease;
+  gap: 6px;
 }
-.ao-edit i {
-  font-size: 12px;
+.ao-tpsl-btn {
   color: var(--text-3);
-  opacity: 0;
-  transition: opacity var(--d-fast) ease;
 }
-.ao-edit:hover,
-.ao-edit:focus-visible {
+.ao-tpsl-btn.has-value {
+  color: var(--accent-text);
+}
+.ao-tpsl-btn:hover,
+.ao-tpsl-btn:focus-visible {
+  color: var(--text);
   background: var(--fill);
 }
-.ao-edit:hover i,
-.ao-edit:focus-visible i {
-  opacity: 1;
+.ao-tpsl-group {
+  --gutter: 0px;
+  box-shadow: none;
 }
-@media (hover: none) {
-  .ao-edit i {
-    opacity: 1;
-  }
+.ao-tp-icon {
+  background: var(--up-soft);
+  color: var(--up);
 }
-.ao-total {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 12px;
-  padding: 12px 16px;
-  border-radius: var(--r-tile);
-  background: var(--fill);
-  font-size: 14px;
-  font-weight: 550;
-  color: var(--text-2);
-}
-.ao-total-v {
-  font-size: 18px;
-  font-weight: 700;
+.ao-sl-icon {
+  background: var(--down-soft);
+  color: var(--down);
 }
 .ao-close {
   display: flex;

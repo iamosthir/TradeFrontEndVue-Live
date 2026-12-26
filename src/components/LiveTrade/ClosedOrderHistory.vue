@@ -1,8 +1,8 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useTradeDashboardStore } from '@/stores/tradeDashboard'
 import moment from 'moment'
-import { useI18n } from 'vue-i18n'
+import { formatPrice } from '@/utils/priceFormat'
 
 const tradeDashboard = useTradeDashboardStore()
 
@@ -11,20 +11,6 @@ const closedOrders = computed(() => tradeDashboard.closedOrders)
 const formatDate = (dateString) => {
   if (!dateString) return '-'
   return moment(dateString).format('D MMM YY, HH:mm')
-}
-
-// Design v2: same mapping, design-system pill colours
-const getStatusClass = (status) => {
-  switch (status) {
-    case 'open':
-      return 'ds-pill-up'
-    case 'pending':
-      return 'ds-pill-warn'
-    case 'closed':
-      return ''
-    default:
-      return ''
-  }
 }
 
 // Design v2: same rule, design-system up/down colours
@@ -43,10 +29,23 @@ const perUnitPrice = (value, order) => {
   return base > 0 ? total / base : total
 }
 
-// Design v2 — presentation only
-const { t } = useI18n()
-const STATUS_KEYS = { open: 'common.open', pending: 'common.pending', closed: 'common.closed' }
-const statusLabel = (status) => (STATUS_KEYS[status] ? t(STATUS_KEYS[status]) : status)
+// Design v2 — presentation only: prices at pip precision, signed P/L, icons
+const qty = (v) => (parseFloat(v) || 0).toLocaleString(undefined, { maximumFractionDigits: 5 })
+const signedPL = (pl) => {
+  const plValue = parseFloat(pl) || 0
+  const formatted = Math.abs(plValue).toFixed(2)
+  if (plValue > 0) return '+$' + formatted
+  if (plValue < 0) return '-$' + formatted
+  return '$' + formatted
+}
+const failedIcons = ref({})
+const iconFor = (order) => {
+  const symbols = tradeDashboard.symbolList?.symbols || []
+  const match = symbols.find(
+    (s) => s.base_curr === order.base_c && (s.quote_curr || '') === (order.quote_c || ''),
+  )
+  return failedIcons.value[order.id] ? '' : match?.pair_icon || ''
+}
 </script>
 
 <template>
@@ -54,76 +53,58 @@ const statusLabel = (status) => (STATUS_KEYS[status] ? t(STATUS_KEYS[status]) : 
     <table class="ds-table ds-compact">
       <thead>
         <tr>
-          <th>{{ $t('trade.symbol') }} / {{ $t('trade.type') }} · {{ $t('trade.openDate') }}</th>
-          <th>{{ $t('trade.lotsUnit') }}</th>
+          <th>{{ $t('trade.symbol') }}</th>
+          <th>{{ $t('trade.type') }}</th>
+          <th class="ds-num">{{ $t('trade.lots') }}</th>
           <th class="ds-num">{{ $t('trade.openPrice') }}</th>
-          <th class="ds-num">{{ $t('trade.profitLoss') }}</th>
           <th class="ds-num">{{ $t('trade.closePrice') }}</th>
-          <th>{{ $t('trade.tpSl') }}</th>
-          <th>{{ $t('common.status') }}</th>
+          <th class="oh-opt">{{ $t('trade.openDate') }}</th>
+          <th class="ds-num">{{ $t('trade.profitLoss') }}</th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="order in closedOrders" :key="order.id">
-          <!-- Symbol / Type -->
+          <!-- Symbol -->
           <td>
-            <span class="oh-sym">
-              <span class="ds-side-tag" :class="order.type === 'buy' ? 'ds-buy' : 'ds-sell'">{{
-                order.type === 'buy' ? $t('trade.buy') : $t('trade.sell')
-              }}</span>
+            <span class="ds-sym-cell">
+              <span class="ds-sym ds-sm">
+                <img
+                  v-if="iconFor(order)"
+                  :src="iconFor(order)"
+                  alt=""
+                  @error="failedIcons[order.id] = true"
+                />
+                <span v-else class="ds-mono-mark">{{ (order.base_c || '?').slice(0, 3) }}</span>
+              </span>
               <span>
                 <b class="ds-ltr"
                   >{{ order.base_c }}{{ order.quote_c ? '/' + order.quote_c : '' }}</b
                 >
-                <span class="ds-cell-sub"
-                  ><span class="ds-ltr">#{{ order.id }}</span> ·
-                  {{ formatDate(order.start_trade_at) }}</span
-                >
+                <small class="ds-ltr">#{{ order.id }}</small>
               </span>
             </span>
           </td>
 
-          <!-- Lots/Unit -->
-          <td class="ds-ltr">
-            {{ parseFloat(order.amount).toFixed(5) }} / {{ order.number_of_unit }}
+          <!-- Type -->
+          <td>
+            <span class="ds-side-tag" :class="order.type === 'buy' ? 'ds-buy' : 'ds-sell'">{{
+              order.type === 'buy' ? $t('trade.buy') : $t('trade.sell')
+            }}</span>
           </td>
 
-          <!-- Open Price -->
-          <td class="ds-num ds-ltr">
-            ${{
-              perUnitPrice(order.buying_price, order).toLocaleString(undefined, {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })
-            }}
-          </td>
+          <!-- Lots -->
+          <td class="ds-num ds-ltr">{{ qty(order.amount) }}</td>
+
+          <!-- Open / Close Price -->
+          <td class="ds-num ds-ltr">{{ formatPrice(perUnitPrice(order.buying_price, order)) }}</td>
+          <td class="ds-num ds-ltr">{{ formatPrice(perUnitPrice(order.closed_amount, order)) }}</td>
+
+          <!-- Open date -->
+          <td class="ds-t-2 oh-opt">{{ formatDate(order.start_trade_at) }}</td>
 
           <!-- P/L -->
           <td class="ds-num ds-ltr oh-pl" :class="getPLClass(order.p_l)">
-            ${{ parseFloat(order.p_l).toFixed(2) }}
-          </td>
-
-          <!-- Close Price -->
-          <td class="ds-num ds-ltr">
-            ${{
-              perUnitPrice(order.closed_amount, order).toLocaleString(undefined, {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })
-            }}
-          </td>
-
-          <!-- TP/SL -->
-          <td>
-            <span class="ds-up ds-ltr oh-tp">{{ order.tp || '-' }}</span>
-            <span class="ds-down ds-ltr oh-tp">{{ order.sl || '-' }}</span>
-          </td>
-
-          <!-- Status -->
-          <td>
-            <span class="ds-pill ds-pill-sm" :class="getStatusClass(order.status)">{{
-              statusLabel(order.status)
-            }}</span>
+            {{ signedPL(order.p_l) }}
           </td>
         </tr>
       </tbody>
@@ -137,19 +118,7 @@ const statusLabel = (status) => (STATUS_KEYS[status] ? t(STATUS_KEYS[status]) : 
 </template>
 
 <style scoped>
-.oh-sym {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.oh-sym b {
-  font-weight: 600;
-}
 .oh-pl {
   font-weight: 650;
-}
-.oh-tp {
-  display: block;
-  font-size: 13px;
 }
 </style>
