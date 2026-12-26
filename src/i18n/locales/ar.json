@@ -339,7 +339,8 @@
     "uploadFailed": "فشل التحميل",
     "unknownError": "حدث خطأ غير معروف",
     "error": "خطأ",
-    "errorUploading": "خطأ في تحميل المستندات. يرجى المحاولة مرة أخرى."
+    "errorUploading": "خطأ في تحميل المستندات. يرجى المحاولة مرة أخرى.",
+    "statusNotVerified": "غير موثّق"
   },
   "userPayment": {
     "title": "خيارات السحب",

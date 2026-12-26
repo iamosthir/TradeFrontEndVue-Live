@@ -175,7 +175,8 @@
     "uploadFailed": "Échec du téléversement",
     "unknownError": "Une erreur inconnue s'est produite",
     "error": "Erreur",
-    "errorUploading": "Erreur lors du téléversement des documents. Veuillez réessayer."
+    "errorUploading": "Erreur lors du téléversement des documents. Veuillez réessayer.",
+    "statusNotVerified": "Non vérifié"
   },
   "userPayment": {
     "title": "Options de retrait",

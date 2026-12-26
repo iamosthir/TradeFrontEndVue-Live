@@ -175,7 +175,8 @@
     "uploadFailed": "Upload fehlgeschlagen",
     "unknownError": "Unbekannter Fehler aufgetreten",
     "error": "Fehler",
-    "errorUploading": "Fehler beim Hochladen der Dokumente. Bitte versuchen Sie es erneut."
+    "errorUploading": "Fehler beim Hochladen der Dokumente. Bitte versuchen Sie es erneut.",
+    "statusNotVerified": "Nicht verifiziert"
   },
   "userPayment": {
     "title": "Auszahlungsoptionen",

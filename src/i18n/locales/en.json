@@ -339,7 +339,8 @@
     "uploadFailed": "Upload Failed",
     "unknownError": "Unknown error occurred",
     "error": "Error",
-    "errorUploading": "Error uploading documents. Please try again."
+    "errorUploading": "Error uploading documents. Please try again.",
+    "statusNotVerified": "Not Verified"
   },
   "userPayment": {
     "title": "Withdrawal Options",

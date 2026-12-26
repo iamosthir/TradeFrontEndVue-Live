@@ -1510,3 +1510,128 @@ html:not(.dark) .ds-skel::after {
   background: var(--up-soft);
   color: var(--up);
 }
+
+/* ---- Upload row: one document to upload, with PrimeVue FileUpload (basic) ----
+   <div class="ds-upload-list">
+     <div class="ds-card ds-upload" :class="{ 'has-file': …, 'is-invalid': …, 'is-inline': isDesktop }">
+       <span class="ds-upload-icon"><i class="ph …"></i></span>
+       <span class="ds-upload-main">
+         <span class="ds-upload-title">…</span><span class="ds-upload-sub">…</span>
+       </span>
+       <FileUpload mode="basic" …><template #filelabel><span></span></template></FileUpload>
+       <p class="ds-field-error ds-upload-error">…</p>
+     </div>
+   </div>
+   The FileUpload root takes no box (its own class prop goes to its button), so
+   its button joins the row and its messages go below. Phones: the button sits
+   under the text; is-inline: at the end of the row. Selectors are as specific
+   as the scoped rules they replace, so they win over the card's and
+   PrimeVue's own rules the same way, whatever order the styles load in. */
+.ds-upload-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ds-card.ds-upload {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+  padding: 14px;
+  border: 1.5px dashed var(--line-strong);
+  box-shadow: none;
+  transition:
+    border-color var(--d-fast) ease,
+    background-color var(--d-fast) ease;
+}
+.ds-card.ds-upload.has-file {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--up) 45%, transparent);
+}
+.ds-card.ds-upload.is-invalid {
+  border-color: var(--down);
+}
+.ds-upload .ds-upload-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--text-2);
+  font-size: 21px;
+}
+.ds-upload.has-file .ds-upload-icon {
+  background: var(--up-soft);
+  color: var(--up);
+}
+.ds-upload .ds-upload-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ds-upload .ds-upload-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.ds-upload .ds-upload-sub {
+  font-size: 12.5px;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+.ds-card.ds-upload .p-fileupload-basic {
+  display: contents;
+}
+.ds-card.ds-upload .p-fileupload-basic-content {
+  display: flex;
+  grid-column: 2;
+  margin-top: 6px;
+}
+.ds-card.ds-upload.is-inline {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.ds-card.ds-upload.is-inline .p-fileupload-basic-content {
+  grid-column: auto;
+  margin-top: 0;
+}
+.ds-upload .p-fileupload-basic-content .p-button.p-fileupload-choose-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: none;
+}
+.ds-upload .p-fileupload-basic-content .p-button.p-fileupload-choose-button:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent-text);
+}
+.ds-upload .p-fileupload-basic-content .p-fileupload-choose-button .p-button-label {
+  font-weight: 600;
+}
+.ds-card.ds-upload .p-fileupload-basic-content input[type='file'] {
+  display: none;
+}
+.ds-card.ds-upload .p-message {
+  grid-column: 1 / -1;
+  order: 10;
+  margin: 8px 0 0;
+  border-radius: 12px;
+}
+.ds-card.ds-upload .p-message .p-message-text {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.ds-upload .ds-upload-error {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+}

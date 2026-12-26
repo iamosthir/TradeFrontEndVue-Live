@@ -770,22 +770,23 @@ const documents = computed(() => [
               <p class="kyc-desc">{{ t('userKYC.documentUploadDesc') }}</p>
             </div>
 
-            <div class="kyc-docs">
+            <div class="ds-upload-list">
               <div
                 v-for="doc in documents"
                 :key="doc.field"
-                class="ds-card kyc-doc"
+                class="ds-card ds-upload"
                 :class="{
                   'has-file': kycData[doc.field],
                   'is-invalid': getValidationError(doc.error),
+                  'is-inline': isDesktop,
                 }"
               >
-                <span class="kyc-doc-icon">
+                <span class="ds-upload-icon">
                   <i :class="['ph', kycData[doc.field] ? 'ph-check' : doc.icon]"></i>
                 </span>
-                <span class="kyc-doc-main">
-                  <span class="kyc-doc-title">{{ doc.title }}</span>
-                  <span class="kyc-doc-sub">
+                <span class="ds-upload-main">
+                  <span class="ds-upload-title">{{ doc.title }}</span>
+                  <span class="ds-upload-sub">
                     <template v-if="kycData[doc.field]"
                       >{{ t('userKYC.fileUploaded') }}:
                       <bdi>{{ kycData[doc.field].name }}</bdi></template
@@ -803,7 +804,7 @@ const documents = computed(() => [
                 >
                   <template #filelabel><span></span></template>
                 </FileUpload>
-                <p v-if="getValidationError(doc.error)" class="ds-field-error kyc-doc-error">
+                <p v-if="getValidationError(doc.error)" class="ds-field-error ds-upload-error">
                   <i class="ph ph-warning-circle"></i>{{ getValidationError(doc.error) }}
                 </p>
               </div>
@@ -1052,119 +1053,6 @@ const documents = computed(() => [
 }
 [dir='rtl'] .kyc-dob .ds-input {
   text-align: right;
-}
-
-/* Documents */
-.kyc-docs {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.kyc-doc {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 4px 12px;
-  padding: 14px;
-  border: 1.5px dashed var(--line-strong);
-  box-shadow: none;
-  transition:
-    border-color var(--d-fast) ease,
-    background-color var(--d-fast) ease;
-}
-.kyc-doc.has-file {
-  border-style: solid;
-  border-color: color-mix(in srgb, var(--up) 45%, transparent);
-}
-.kyc-doc.is-invalid {
-  border-color: var(--down);
-}
-.kyc-doc-icon {
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  background: var(--fill);
-  color: var(--text-2);
-  font-size: 21px;
-}
-.kyc-doc.has-file .kyc-doc-icon {
-  background: var(--up-soft);
-  color: var(--up);
-}
-.kyc-doc-main {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.kyc-doc-title {
-  font-size: 15px;
-  font-weight: 600;
-}
-.kyc-doc-sub {
-  font-size: 12.5px;
-  color: var(--text-3);
-  overflow-wrap: anywhere;
-}
-/* PrimeVue FileUpload (basic): its button joins the row, its messages go below.
-   (FileUpload's own class prop goes to its button, so the root is matched here.) */
-.kyc-doc :deep(.p-fileupload-basic) {
-  display: contents;
-}
-/* phones: the button sits under the text; website: at the end of the row */
-.kyc-doc :deep(.p-fileupload-basic-content) {
-  display: flex;
-  grid-column: 2;
-  margin-top: 6px;
-}
-.kyc.is-desk .kyc-doc {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-}
-.kyc.is-desk .kyc-doc :deep(.p-fileupload-basic-content) {
-  grid-column: auto;
-  margin-top: 0;
-}
-.kyc-doc :deep(.p-button.p-fileupload-choose-button) {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  font: inherit;
-  font-size: 13.5px;
-  font-weight: 600;
-  box-shadow: none;
-}
-.kyc-doc :deep(.p-button.p-fileupload-choose-button:not(:disabled):hover) {
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
-  color: var(--accent-text);
-}
-.kyc-doc :deep(.p-fileupload-choose-button .p-button-label) {
-  font-weight: 600;
-}
-.kyc-doc :deep(.p-message) {
-  grid-column: 1 / -1;
-  order: 10;
-  margin: 8px 0 0;
-  border-radius: 12px;
-}
-.kyc-doc :deep(.p-message .p-message-text) {
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.4;
-}
-.kyc-doc :deep(.p-fileupload-basic-content input[type='file']) {
-  display: none;
-}
-.kyc-doc-error {
-  grid-column: 1 / -1;
-  margin-top: 6px;
 }
 
 /* Review */

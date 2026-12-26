@@ -1,11 +1,10 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import FileUpload from 'primevue/fileupload'
-import Button from 'primevue/button'
-import Tag from 'primevue/tag'
 import { useToast } from 'primevue/usetoast'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
+import { useIsDesktop } from '@/composables/useBreakpoint'
 
 const { t } = useI18n()
 const authStore = useAuthStore()
@@ -110,129 +109,135 @@ const submitKYC = async () => {
     loading.value = false
   }
 }
+
+// ---------------------------------------------------------------------------
+// Design v2 — presentation only. Same look as the KYC page; what is enabled,
+// checked and sent is decided above, as before.
+// ---------------------------------------------------------------------------
+const isDesktop = useIsDesktop()
+
+const STATUS_PILL = {
+  danger: 'ds-pill-down',
+  warning: 'ds-pill-warn',
+  success: 'ds-pill-up',
+  info: '',
+}
+const statusPill = computed(() => STATUS_PILL[getStatusSeverity(verificationStatus.value)] ?? '')
+// The stored value in the user's language (the API writes e.g. "Under review")
+const statusLabel = computed(() => {
+  const value = verificationStatus.value
+  const key = {
+    verified: 'home.verified',
+    'under review': 'home.underReview',
+    'not verified': 'userFastKYC.statusNotVerified',
+    rejected: 'userKYC.statusRejected',
+  }[String(value || '').toLowerCase()]
+  return key ? t(key) : value
+})
+const isLocked = computed(
+  () => verificationStatus.value === 'Under Review' || verificationStatus.value === 'Verified',
+)
+
+const documents = computed(() => [
+  {
+    field: 'photo_id',
+    title: t('userFastKYC.photoId'),
+    desc: t('userFastKYC.photoIdDesc'),
+    icon: 'ph-identification-card',
+  },
+  {
+    field: 'proof_of_address',
+    title: t('userFastKYC.proofOfAddress'),
+    desc: t('userFastKYC.proofOfAddressDesc'),
+    icon: 'ph-file-text',
+  },
+])
 </script>
 
 <template>
-  <div class="w-full">
-    <div class="flex justify-between items-center mb-8">
-      <h1 class="text-3xl font-bold">{{ $t('userFastKYC.title') }}</h1>
-      <Tag :severity="getStatusSeverity(verificationStatus)" :value="verificationStatus" />
-    </div>
+  <div class="fk" :class="{ 'is-desk': isDesktop }">
+    <header class="fk-head">
+      <h1 v-if="isDesktop" class="ds-h1">{{ $t('userFastKYC.title') }}</h1>
+      <span class="ds-pill" :class="statusPill">{{ statusLabel }}</span>
+    </header>
 
-    <!-- Status Info -->
-    <div
-      v-if="verificationStatus === 'Under Review'"
-      class="mb-8 p-6 bg-surface-700/50 rounded-lg border-l-4 border-yellow-500"
-    >
-      <div class="flex items-start">
-        <i class="pi pi-clock text-3xl mr-4 text-yellow-400"></i>
-        <div>
-          <h3 class="text-xl font-semibold mb-2">{{ $t('userFastKYC.verificationInProgress') }}</h3>
-          <p class="text-surface-400">
-            {{ $t('userFastKYC.reviewingDocuments') }}
-          </p>
-        </div>
+    <!-- Status -->
+    <div v-if="verificationStatus === 'Under Review'" class="ds-banner" role="status">
+      <i class="ph ph-hourglass-medium"></i>
+      <div>
+        <div class="ds-banner-title">{{ $t('userFastKYC.verificationInProgress') }}</div>
+        <div class="ds-banner-text">{{ $t('userFastKYC.reviewingDocuments') }}</div>
+      </div>
+    </div>
+    <div v-if="verificationStatus === 'Verified'" class="ds-banner ds-info" role="status">
+      <i class="ph-fill ph-seal-check"></i>
+      <div>
+        <div class="ds-banner-title">{{ $t('userFastKYC.identityVerified') }}</div>
+        <div class="ds-banner-text">{{ $t('userFastKYC.verifiedSuccess') }}</div>
       </div>
     </div>
 
-    <div
-      v-if="verificationStatus === 'Verified'"
-      class="mb-8 p-6 bg-surface-700/50 rounded-lg border-l-4 border-primary-500"
-    >
-      <div class="flex items-start">
-        <i class="pi pi-check-circle text-3xl mr-4 text-green-400"></i>
-        <div>
-          <h3 class="text-xl font-semibold mb-2">{{ $t('userFastKYC.identityVerified') }}</h3>
-          <p class="text-surface-400">
-            {{ $t('userFastKYC.verifiedSuccess') }}
-          </p>
-        </div>
+    <!-- Upload -->
+    <section class="fk-card">
+      <div class="fk-intro">
+        <h2 class="ds-section-title">{{ $t('userFastKYC.uploadDocuments') }}</h2>
+        <p class="fk-desc">{{ $t('userFastKYC.uploadDocumentsDesc') }}</p>
       </div>
-    </div>
 
-    <!-- Fast KYC Form -->
-    <div class="p-6 bg-surface-700/50 rounded-lg">
-      <h2 class="text-xl font-semibold mb-1">{{ $t('userFastKYC.uploadDocuments') }}</h2>
-      <p class="text-surface-400 text-sm mb-6">
-        {{ $t('userFastKYC.uploadDocumentsDesc') }}
-      </p>
-
-      <div class="space-y-6">
-        <!-- Photo ID -->
-        <div>
-          <h3 class="text-lg font-medium mb-2 flex items-center">
-            <i class="pi pi-id-card mr-2 text-primary-400"></i>
-            {{ $t('userFastKYC.photoId') }}
-          </h3>
-          <p class="text-sm text-surface-400 mb-3">
-            {{ $t('userFastKYC.photoIdDesc') }}
-          </p>
+      <div class="ds-upload-list">
+        <div
+          v-for="doc in documents"
+          :key="doc.field"
+          class="ds-card ds-upload"
+          :class="{ 'has-file': uploadedFiles[doc.field], 'is-inline': isDesktop }"
+        >
+          <span class="ds-upload-icon">
+            <i :class="['ph', uploadedFiles[doc.field] ? 'ph-check' : doc.icon]"></i>
+          </span>
+          <span class="ds-upload-main">
+            <span class="ds-upload-title">{{ doc.title }}</span>
+            <span class="ds-upload-sub">
+              <template v-if="uploadedFiles[doc.field]"
+                >{{ $t('userFastKYC.fileSelected') }}:
+                <bdi>{{ uploadedFiles[doc.field].name }}</bdi></template
+              >
+              <template v-else>{{ doc.desc }}</template>
+            </span>
+          </span>
           <FileUpload
             mode="basic"
             accept="image/*,application/pdf"
             :maxFileSize="5000000"
-            @select="(e) => onFileSelect(e, 'photo_id')"
-            :chooseLabel="$t('userFastKYC.chooseFile')"
-            class="w-full"
-            :disabled="verificationStatus === 'Under Review' || verificationStatus === 'Verified'"
-            :pt="{
-              chooseButton: { class: 'bg-primary-600 hover:bg-primary-700 text-on-primary w-full' },
-            }"
-          />
-          <p v-if="uploadedFiles.photo_id" class="text-sm text-green-400 mt-2">
-            <i class="pi pi-check mr-1"></i>
-            {{ $t('userFastKYC.fileSelected') }}: {{ uploadedFiles.photo_id.name }}
-          </p>
+            :chooseLabel="
+              uploadedFiles[doc.field] ? $t('common.edit') : $t('userFastKYC.chooseFile')
+            "
+            choose-icon="ph ph-upload-simple"
+            :disabled="isLocked"
+            @select="(e) => onFileSelect(e, doc.field)"
+          >
+            <template #filelabel><span></span></template>
+          </FileUpload>
         </div>
+      </div>
 
-        <!-- Proof of Address -->
+      <div class="ds-banner ds-info">
+        <i class="ph ph-info"></i>
         <div>
-          <h3 class="text-lg font-medium mb-2 flex items-center">
-            <i class="pi pi-home mr-2 text-green-400"></i>
-            {{ $t('userFastKYC.proofOfAddress') }}
-          </h3>
-          <p class="text-sm text-surface-400 mb-3">
-            {{ $t('userFastKYC.proofOfAddressDesc') }}
-          </p>
-          <FileUpload
-            mode="basic"
-            accept="image/*,application/pdf"
-            :maxFileSize="5000000"
-            @select="(e) => onFileSelect(e, 'proof_of_address')"
-            :chooseLabel="$t('userFastKYC.chooseFile')"
-            class="w-full"
-            :disabled="verificationStatus === 'Under Review' || verificationStatus === 'Verified'"
-            :pt="{
-              chooseButton: { class: 'bg-primary-600 hover:bg-primary-700 text-on-primary w-full' },
-            }"
-          />
-          <p v-if="uploadedFiles.proof_of_address" class="text-sm text-green-400 mt-2">
-            <i class="pi pi-check mr-1"></i>
-            {{ $t('userFastKYC.fileSelected') }}: {{ uploadedFiles.proof_of_address.name }}
-          </p>
+          <div class="ds-banner-title">{{ $t('userFastKYC.importantInfo') }}</div>
+          <ul class="fk-info">
+            <li>{{ $t('userFastKYC.info1') }}</li>
+            <li>{{ $t('userFastKYC.info2') }}</li>
+            <li>{{ $t('userFastKYC.info3') }}</li>
+            <li>{{ $t('userFastKYC.info4') }}</li>
+          </ul>
         </div>
+      </div>
 
-        <!-- Info Box -->
-        <div class="p-4 bg-primary-900/20 border border-primary-500/50 rounded">
-          <div class="flex items-start">
-            <i class="pi pi-info-circle text-primary-400 mr-3 mt-1"></i>
-            <div class="text-sm text-surface-300">
-              <p class="font-medium mb-1">{{ $t('userFastKYC.importantInfo') }}</p>
-              <ul class="list-disc list-inside space-y-1 text-surface-400">
-                <li>{{ $t('userFastKYC.info1') }}</li>
-                <li>{{ $t('userFastKYC.info2') }}</li>
-                <li>{{ $t('userFastKYC.info3') }}</li>
-                <li>{{ $t('userFastKYC.info4') }}</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <!-- Submit Button -->
-        <Button
-          :label="$t('userFastKYC.submitButton')"
-          @click="submitKYC"
-          :loading="loading"
+      <div class="fk-actions">
+        <button
+          type="button"
+          class="ds-btn ds-btn-primary ds-btn-lg fk-submit"
+          :class="{ 'is-loading': loading }"
           :disabled="
             !uploadedFiles.photo_id ||
             !uploadedFiles.proof_of_address ||
@@ -240,16 +245,78 @@ const submitKYC = async () => {
             verificationStatus === 'Under Review' ||
             verificationStatus === 'Verified'
           "
-          class="w-full bg-primary-600 hover:bg-primary-700 text-on-primary font-semibold"
-          icon="pi pi-check"
-        />
+          @click="submitKYC"
+        >
+          <i class="ph ph-check"></i>
+          <span class="ds-btn-label">{{ $t('userFastKYC.submitButton') }}</span>
+        </button>
       </div>
-    </div>
+    </section>
   </div>
 </template>
 
 <style scoped>
-:deep(.p-fileupload-choose) {
+/* ======================== App layout ======================== */
+.fk {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 8px var(--gutter) 0;
+}
+.fk-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fk-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.fk-intro .ds-section-title {
+  margin: 0;
+}
+.fk-desc {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.fk-info {
+  margin: 6px 0 0;
+  padding-inline-start: 18px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.fk-info li + li {
+  margin-top: 4px;
+}
+.fk-submit {
   width: 100%;
+}
+
+/* ======================== Website layout ======================== */
+.fk.is-desk {
+  padding: 0;
+}
+.fk.is-desk .fk-head {
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.fk.is-desk .fk-card {
+  padding: 24px 26px;
+  border-radius: var(--r-card);
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+html:not(.dark) .fk.is-desk .fk-card {
+  border-color: rgb(16 20 28 / 0.05);
+}
+.fk.is-desk .fk-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.fk.is-desk .fk-submit {
+  width: auto;
 }
 </style>

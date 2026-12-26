@@ -144,11 +144,12 @@ const sheetAccountGroups = computed(() => [
     ],
   },
 ])
-// Same rule as Home's verification pill
+// Verification pill. Case is ignored: the API stores "Under review", while the
+// app writes "Under Review" after a Fast KYC upload.
 const kycStatus = computed(() => {
-  const verify = authStore.user?.account_verify
-  if (verify === 'Verified') return { cls: 'ds-pill-up', text: t('home.verified') }
-  if (verify === 'Under Review') return { cls: 'ds-pill-warn', text: t('home.underReview') }
+  const verify = String(authStore.user?.account_verify || '').toLowerCase()
+  if (verify === 'verified') return { cls: 'ds-pill-up', text: t('home.verified') }
+  if (verify === 'under review') return { cls: 'ds-pill-warn', text: t('home.underReview') }
   return { cls: 'ds-pill-accent', text: t('home.verifyNow') }
 })
 
