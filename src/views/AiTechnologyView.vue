@@ -9,6 +9,7 @@ import InputNumber from 'primevue/inputnumber'
 import DsSheet from '@/components/v2/DsSheet.vue'
 import DsSeg from '@/components/v2/DsSeg.vue'
 import { useIsDesktop } from '@/composables/useBreakpoint'
+import { usePlansStore } from '@/stores/plans'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -95,14 +96,25 @@ const applyProgram = (program) => {
   }
 }
 
+// Programs and applications from the last visit show at once; the requests
+// below still run every time and replace them (see stores/plans.js).
+const plansStore = usePlansStore()
+
+// Keep the program the user picked if it is still offered, otherwise the first
+const selectProgram = () => {
+  if (!programs.value.length) return
+  const current = programs.value.find((p) => p.id === selectedProgramId.value)
+  const program = current || programs.value[0]
+  selectedProgramId.value = program.id
+  applyProgram(program)
+}
+
 const fetchPrograms = async () => {
   try {
     const resp = await window.API.post('/get-ai-programs', {})
     programs.value = Array.isArray(resp.data) ? resp.data : []
-    if (programs.value.length) {
-      selectedProgramId.value = programs.value[0].id
-      applyProgram(programs.value[0])
-    }
+    plansStore.aiPrograms = programs.value
+    selectProgram()
   } catch (e) {
     console.error('Failed to load AI programs:', e)
   } finally {
@@ -111,6 +123,13 @@ const fetchPrograms = async () => {
 }
 
 onMounted(() => {
+  if (plansStore.aiPrograms) {
+    programs.value = plansStore.aiPrograms
+    selectProgram()
+    programsLoaded.value = true
+  }
+  const keptSubscriptions = plansStore.getSubscriptions(authStore.user?.id)
+  if (authStore.isLoggedIn && keptSubscriptions) mySubscriptions.value = keptSubscriptions
   fetchPrograms()
   fetchMySubscriptions()
 })
@@ -127,6 +146,7 @@ const fetchMySubscriptions = async () => {
     const resp = await window.API.post('/my-plan-subscriptions', {})
     const rows = resp.data?.data
     mySubscriptions.value = Array.isArray(rows) ? rows : []
+    plansStore.setSubscriptions(authStore.user?.id, mySubscriptions.value)
   } catch (e) {
     console.error('Failed to load plan subscriptions:', e)
   }

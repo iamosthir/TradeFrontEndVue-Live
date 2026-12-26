@@ -2,6 +2,8 @@
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSiteSettingsStore } from '@/stores/siteSettings'
+import { useAuthStore } from '@/stores/auth'
+import { usePlansStore } from '@/stores/plans'
 import { useIsDesktop } from '@/composables/useBreakpoint'
 
 const { t } = useI18n()
@@ -15,9 +17,17 @@ const siteSettings = useSiteSettingsStore()
 //      daily instead of in payout rows (/my-plan-subscriptions).
 // Both are "my AI plans" to the client, so we load both and normalise them into
 // one shape for the cards below.
-const rawInvestments = ref([])
-const rawSubscriptions = ref([])
-const loading = ref(true)
+// Plans from the last visit show at once; fetchPlans still runs every time and
+// replaces them (see stores/plans.js).
+const authStore = useAuthStore()
+const plansStore = usePlansStore()
+const keptInvestments = plansStore.getAiInvestments(authStore.user?.id)
+const keptSubscriptions = plansStore.getSubscriptions(authStore.user?.id)
+const hasKept = !!(keptInvestments && keptSubscriptions)
+
+const rawInvestments = ref(hasKept ? keptInvestments : [])
+const rawSubscriptions = ref(hasKept ? keptSubscriptions : [])
+const loading = ref(!hasKept)
 const loadError = ref(false)
 
 const normalizeInvestment = (inv) => ({
@@ -110,7 +120,9 @@ const formatDate = (iso, withTime = false) => {
 }
 
 const fetchPlans = async () => {
-  loading.value = true
+  // The skeleton only shows when there is nothing on screen yet
+  const showing = !loadError.value && !loading.value
+  loading.value = !showing
   loadError.value = false
   try {
     const [invResp, subResp] = await Promise.all([
@@ -119,9 +131,12 @@ const fetchPlans = async () => {
     ])
     rawInvestments.value = Array.isArray(invResp.data?.data) ? invResp.data.data : []
     rawSubscriptions.value = Array.isArray(subResp.data?.data) ? subResp.data.data : []
+    plansStore.setAiInvestments(authStore.user?.id, rawInvestments.value)
+    plansStore.setSubscriptions(authStore.user?.id, rawSubscriptions.value)
   } catch (e) {
     console.error('Failed to load AI plans:', e)
-    loadError.value = true
+    // Plans already on screen stay there; the error shows when there are none
+    if (!showing) loadError.value = true
   } finally {
     loading.value = false
   }

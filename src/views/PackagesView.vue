@@ -8,11 +8,16 @@ import { useAuthStore } from '@/stores/auth'
 import DsSheet from '@/components/v2/DsSheet.vue'
 import DsSeg from '@/components/v2/DsSeg.vue'
 import { useIsDesktop } from '@/composables/useBreakpoint'
+import { usePlansStore } from '@/stores/plans'
 
 const router = useRouter()
 const toast = useToast()
 const authStore = useAuthStore()
 const { t, locale } = useI18n()
+
+// Packages and applications from the last visit show at once; the requests
+// below still run every time and replace them (see stores/plans.js).
+const plansStore = usePlansStore()
 
 const packages = ref([])
 const loading = ref(false)
@@ -30,6 +35,7 @@ const fetchMySubscriptions = async () => {
     const resp = await window.API.post('/my-plan-subscriptions', {})
     const rows = resp.data?.data
     mySubscriptions.value = Array.isArray(rows) ? rows : []
+    plansStore.setSubscriptions(authStore.user?.id, mySubscriptions.value)
   } catch (error) {
     console.error('Error fetching plan subscriptions:', error)
   }
@@ -46,13 +52,15 @@ const subscriptionFor = (pkg) => {
 
 // Fetch packages from API
 const fetchPackages = async () => {
-  loading.value = true
+  // The skeleton only shows when there is nothing from a previous visit
+  loading.value = !plansStore.packages
   try {
     const resp = await window.API.post('/get-package-list', {})
     const data = resp.data
 
     if (Array.isArray(data)) {
       packages.value = data
+      plansStore.packages = data
     } else {
       toast.add({
         severity: 'error',
@@ -259,6 +267,9 @@ const getPackageFeatures = (pkg) => {
 }
 
 onMounted(() => {
+  if (plansStore.packages) packages.value = plansStore.packages
+  const keptSubscriptions = plansStore.getSubscriptions(authStore.user?.id)
+  if (authStore.isLoggedIn && keptSubscriptions) mySubscriptions.value = keptSubscriptions
   fetchPackages()
   fetchMySubscriptions()
 })

@@ -1,6 +1,7 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import { useTradeDashboardStore } from './tradeDashboard'
+import { usePlansStore } from './plans'
 import { closeSymbolPriceWebSocket } from '@/utils/symbolPriceWebSocket'
 import { closeOrderEventsEcho } from '@/utils/orderEventsEcho'
 import API from '@/ClientApi'
@@ -83,6 +84,9 @@ export const useAuthStore = defineStore('auth', () => {
     // Reset trade dashboard store on logout
     const tradeDashboardStore = useTradeDashboardStore()
     tradeDashboardStore.resetStore()
+
+    // Forget the kept plan lists (the user's applications and AI plans)
+    usePlansStore().clear()
 
     console.log('Auth cleared and trade dashboard reset')
   }
