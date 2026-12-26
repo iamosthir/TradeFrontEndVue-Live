@@ -203,7 +203,28 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
   - Translated: the page was English only. It now has a `userNotifications` section in en, ar, fr and de.
   - Script: Prettier put brackets around two arrow-function parameters (`category =>` became `(category) =>`). The code is the same.
   - Existing behaviour, not changed: the preferences are not saved anywhere (Save only writes them to the console) and reset on reload, and the page is not in the account menu.
-- [ ] **20. Currency preferences** — `/user/currency-preferences` → `views/user/UserCurrencyPreferences.vue` · No API calls · No mockup screen
+- [x] **20. Currency preferences** — `/user/currency-preferences` → `views/user/UserCurrencyPreferences.vue` · No API calls · No mockup screen
+  - Done: in the app's settings style (no mockup screen):
+    - Reset to Defaults at the top;
+    - four sections (currency, timezone, date format, number format), each with an icon, title and description;
+    - the currency and timezone dropdowns, still PrimeVue's, now styled as on the KYC page (the timezone one keeps its search);
+    - the sample amount as a preview tile;
+    - the date and number formats as radio rows built on real radio inputs, so the arrow keys still work;
+    - Save Preferences.
+    - On desktop each section is a card, and the currency field and its preview sit side by side.
+  - Checked against the previous version, on phone and desktop:
+    - the same starting values and English texts;
+    - choosing Euro updates the field and the preview the same way;
+    - searching the timezone list for Dubai sets it the same way;
+    - the date and number formats are chosen the same way, by click and with the arrow keys;
+    - Save logs the same preferences;
+    - Reset to Defaults restores the same values;
+    - no API calls.
+  - Translated: the page was English only. It now has a `userCurrency` section in en, ar, fr and de. The format names (Comma, Period, Space) are translated and the samples are kept. The currency and timezone names stay as listed in the page.
+  - Existing behaviour, not changed:
+    - **Not saved:** the preferences are not saved anywhere (Save only writes them to the console) and reset on reload.
+    - **Default timezone:** "(UTC-05:00) Eastern Time" does not match the list's "(UTC-05:00) Eastern Time (US & Canada)", so the field starts on "Select Timezone".
+    - **No menu link:** the page is not in the account menu.
 - [ ] **21. API management** — `/user/api-management` → `views/user/UserAPIManagement.vue` · No API calls · No mockup screen
 - [ ] **22. Sub trade** — `/user/subtrade` → `views/SubTradeView.vue` · Uses sample data in the file (no API yet) · No mockup screen
 

@@ -682,6 +682,30 @@
       }
     }
   },
+  "userCurrency": {
+    "title": "Préférences de devise et régionales",
+    "reset": "Rétablir les valeurs par défaut",
+    "save": "Enregistrer les préférences",
+    "currencyTitle": "Paramètres de devise",
+    "currencyDesc": "Choisissez la devise utilisée pour afficher les prix et les soldes du compte.",
+    "baseCurrency": "Devise de base",
+    "selectCurrency": "Sélectionner une devise",
+    "sampleAmount": "Montant d’exemple :",
+    "timezoneTitle": "Fuseau horaire",
+    "timezoneDesc": "Définissez votre fuseau horaire pour un affichage exact des heures sur la plateforme.",
+    "timezone": "Fuseau horaire",
+    "selectTimezone": "Sélectionner un fuseau horaire",
+    "dateTitle": "Format de date",
+    "dateDesc": "Choisissez comment les dates sont affichées sur la plateforme.",
+    "example": "Exemple :",
+    "numberTitle": "Format des nombres",
+    "numberDesc": "Choisissez comment les nombres et les décimales sont affichés.",
+    "numberFormats": {
+      "comma": "Virgule",
+      "period": "Point",
+      "space": "Espace"
+    }
+  },
   "auth": {
     "loginTitle": "Connectez-vous à votre compte",
     "loginSubtitle": "Bon retour ! Veuillez entrer vos informations",

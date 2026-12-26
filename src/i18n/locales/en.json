@@ -846,6 +846,30 @@
       }
     }
   },
+  "userCurrency": {
+    "title": "Currency & Regional Preferences",
+    "reset": "Reset to Defaults",
+    "save": "Save Preferences",
+    "currencyTitle": "Currency Settings",
+    "currencyDesc": "Choose your preferred currency for displaying prices and account balances.",
+    "baseCurrency": "Base Currency",
+    "selectCurrency": "Select Currency",
+    "sampleAmount": "Sample Amount:",
+    "timezoneTitle": "Timezone Settings",
+    "timezoneDesc": "Set your local timezone for accurate time displays throughout the platform.",
+    "timezone": "Timezone",
+    "selectTimezone": "Select Timezone",
+    "dateTitle": "Date Format",
+    "dateDesc": "Choose how dates should be displayed across the platform.",
+    "example": "Example:",
+    "numberTitle": "Number Format",
+    "numberDesc": "Choose how numbers and decimal points should be displayed.",
+    "numberFormats": {
+      "comma": "Comma",
+      "period": "Period",
+      "space": "Space"
+    }
+  },
   "auth": {
     "loginTitle": "Login to your account",
     "loginSubtitle": "Welcome back! Please enter your details",

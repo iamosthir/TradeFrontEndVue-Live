@@ -682,6 +682,30 @@
       }
     }
   },
+  "userCurrency": {
+    "title": "Währungs- und Regionaleinstellungen",
+    "reset": "Auf Standard zurücksetzen",
+    "save": "Einstellungen speichern",
+    "currencyTitle": "Währung",
+    "currencyDesc": "Wählen Sie die Währung, in der Preise und Kontostände angezeigt werden.",
+    "baseCurrency": "Basiswährung",
+    "selectCurrency": "Währung auswählen",
+    "sampleAmount": "Beispielbetrag:",
+    "timezoneTitle": "Zeitzone",
+    "timezoneDesc": "Legen Sie Ihre Zeitzone fest, damit Zeiten auf der Plattform korrekt angezeigt werden.",
+    "timezone": "Zeitzone",
+    "selectTimezone": "Zeitzone auswählen",
+    "dateTitle": "Datumsformat",
+    "dateDesc": "Wählen Sie, wie Datumsangaben auf der Plattform angezeigt werden.",
+    "example": "Beispiel:",
+    "numberTitle": "Zahlenformat",
+    "numberDesc": "Wählen Sie, wie Zahlen und Dezimaltrennzeichen angezeigt werden.",
+    "numberFormats": {
+      "comma": "Komma",
+      "period": "Punkt",
+      "space": "Leerzeichen"
+    }
+  },
   "auth": {
     "loginTitle": "Melden Sie sich bei Ihrem Konto an",
     "loginSubtitle": "Willkommen zurück! Bitte geben Sie Ihre Daten ein",
