@@ -1,13 +1,11 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from 'primevue/usetoast'
-import Button from 'primevue/button'
 import Image from 'primevue/image'
-import Dialog from 'primevue/dialog'
-import ProgressSpinner from 'primevue/progressspinner'
-import Message from 'primevue/message'
 import ClientApi from '@/ClientApi'
+import DsSheet from '@/components/v2/DsSheet.vue'
+import { useIsDesktop } from '@/composables/useBreakpoint'
 
 const { t } = useI18n()
 const toast = useToast()
@@ -135,212 +133,377 @@ const isDocumentAvailable = (documentType) => {
   return !!documents.value[documentType.key]
 }
 
-// Get document color class
-const getDocumentColorClass = (color) => {
-  const colorClasses = {
-    blue: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-    green: 'bg-green-500/20 text-green-400 border-green-500/30',
-    purple: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
-  }
-  return colorClasses[color] || 'bg-surface-500/20 text-surface-400 border-surface-500/30'
-}
-
 // Fetch data on component mount
 onMounted(() => {
   fetchVerificationDocuments()
 })
+
+// ---------------------------------------------------------------------------
+// Design v2 — presentation only. Fetching, preview and "open in new tab" are
+// the functions above.
+// ---------------------------------------------------------------------------
+const isDesktop = useIsDesktop()
+
+const ICONS = {
+  id_document_path: 'ph-identification-card',
+  proof_of_address_path: 'ph-file-text',
+  selfie_path: 'ph-camera',
+}
+const hasAnyDocument = computed(() => Object.values(documents.value || {}).some((doc) => doc))
+
+// PDFs (ID and proof of address may be PDFs) get a file tile, not a broken image
+const isPdf = (url) => /\.pdf($|[?#])/i.test(String(url || ''))
+const fileName = (url) => {
+  try {
+    return decodeURIComponent(new URL(url, window.location.href).pathname.split('/').pop())
+  } catch {
+    return String(url || '')
+      .split('/')
+      .pop()
+  }
+}
+const failedImages = ref({})
+const imageFailed = (url) => !!failedImages.value[url]
+const markFailed = (url) => {
+  failedImages.value = { ...failedImages.value, [url]: true }
+}
+
+// The preview keeps its content while the sheet closes
+const shownDocument = ref(null)
+watch(selectedDocument, (doc) => {
+  if (doc) shownDocument.value = doc
+})
 </script>
 
 <template>
-  <div class="w-full">
-    <!-- Header -->
-    <div class="flex justify-between items-center mb-8">
-      <div>
-        <h1 class="text-3xl font-bold">{{ t('verificationDocuments.title') }}</h1>
-        <p class="text-surface-400 mt-2">{{ t('verificationDocuments.description') }}</p>
-      </div>
-
-      <!-- Refresh Button -->
-      <Button
-        :label="t('common.refresh')"
-        icon="pi pi-refresh"
+  <div class="vd" :class="{ 'is-desk': isDesktop }">
+    <!-- App top bar: refresh -->
+    <Teleport v-if="!isDesktop" defer to="#ds-topbar-actions">
+      <button
+        type="button"
+        class="ds-icon-btn"
+        :aria-label="t('common.refresh')"
+        :disabled="loading"
         @click="fetchVerificationDocuments"
-        :loading="loading"
-        class="bg-surface-700 hover:bg-surface-600 text-white"
-      />
-    </div>
+      >
+        <i class="ph ph-arrow-clockwise" :class="{ 'vd-spin': loading }"></i>
+      </button>
+    </Teleport>
 
-    <!-- Loading State -->
-    <div v-if="loading" class="flex justify-center items-center py-20">
-      <ProgressSpinner
-        strokeWidth="4"
-        class="w-12 h-12"
-        :aria-label="t('verificationDocuments.loading')"
-      />
-      <span class="ml-3 text-surface-400">{{ t('verificationDocuments.loading') }}</span>
-    </div>
+    <header class="vd-head">
+      <div>
+        <h1 v-if="isDesktop" class="ds-h1">{{ t('verificationDocuments.title') }}</h1>
+        <p class="vd-desc">{{ t('verificationDocuments.description') }}</p>
+      </div>
+      <button
+        v-if="isDesktop"
+        type="button"
+        class="ds-btn ds-btn-secondary ds-btn-sm"
+        :disabled="loading"
+        @click="fetchVerificationDocuments"
+      >
+        <i class="ph ph-arrow-clockwise" :class="{ 'vd-spin': loading }"></i>
+        <span class="ds-btn-label">{{ t('common.refresh') }}</span>
+      </button>
+    </header>
 
-    <!-- Error State -->
-    <div v-else-if="error" class="mb-6">
-      <Message severity="error" :closable="false">
-        <div class="flex items-center gap-2">
-          <i class="pi pi-exclamation-triangle text-lg"></i>
-          <span>{{ error }}</span>
+    <!-- Loading -->
+    <div v-if="loading" class="vd-grid" :aria-label="t('verificationDocuments.loading')">
+      <div v-for="n in 3" :key="n" class="ds-card vd-card" aria-hidden="true">
+        <div class="vd-card-head">
+          <span class="ds-skel" style="width: 36px; height: 36px; border-radius: 10px"></span>
+          <span class="ds-skel" style="width: 110px; height: 14px"></span>
         </div>
-      </Message>
+        <div class="ds-skel vd-thumb"></div>
+        <div class="ds-skel" style="height: 36px; border-radius: 999px"></div>
+      </div>
     </div>
 
-    <!-- Documents Grid -->
-    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <div
+    <!-- Error -->
+    <div v-else-if="error" class="ds-banner ds-danger" role="alert">
+      <i class="ph ph-warning-circle"></i>
+      <div class="ds-banner-text">{{ error }}</div>
+    </div>
+
+    <!-- Nothing submitted yet -->
+    <div v-else-if="!hasAnyDocument" class="ds-card ds-empty vd-empty">
+      <div class="ds-empty-icon"><i class="ph ph-folder-open"></i></div>
+      <div class="ds-empty-title">{{ t('verificationDocuments.noDocuments') }}</div>
+      <p class="ds-empty-text">{{ t('verificationDocuments.noSubmitted') }}</p>
+      <RouterLink :to="{ name: 'user.kyc' }" class="ds-btn ds-btn-primary ds-btn-sm">
+        <i class="ph ph-shield-check"></i>
+        <span class="ds-btn-label">{{ t('home.verifyNow') }}</span>
+      </RouterLink>
+    </div>
+
+    <!-- Documents -->
+    <div v-else class="vd-grid">
+      <article
         v-for="docType in documentTypes"
         :key="docType.key"
-        class="bg-surface-700/50 rounded-lg border border-surface-600/50 overflow-hidden transition-all duration-300 hover:shadow-lg hover:border-surface-500"
+        class="ds-card vd-card"
+        :class="{ 'is-missing': !isDocumentAvailable(docType) }"
       >
-        <!-- Document Card Header -->
-        <div class="p-4 border-b border-surface-600/50" :class="getDocumentColorClass(docType.color)">
-          <div class="flex items-center gap-3">
-            <i :class="['pi', docType.icon, 'text-2xl']"></i>
-            <h3 class="font-semibold text-lg">{{ docType.label }}</h3>
-          </div>
+        <div class="vd-card-head">
+          <span class="vd-icon"><i :class="['ph', ICONS[docType.key]]"></i></span>
+          <h3 class="vd-title">{{ docType.label }}</h3>
+          <i v-if="isDocumentAvailable(docType)" class="ph-fill ph-check-circle vd-ok"></i>
         </div>
 
-        <!-- Document Content -->
-        <div class="p-4">
-          <div v-if="isDocumentAvailable(docType)" class="space-y-4">
-            <!-- Document Thumbnail -->
-            <div class="relative aspect-video bg-surface-800 rounded-lg overflow-hidden">
-              <Image
-                v-if="getDocumentThumbnail(docType)"
-                :src="getDocumentThumbnail(docType)"
-                :alt="docType.label"
-                class="w-full h-full object-contain"
-                preview
-              />
-              <div v-else class="w-full h-full flex items-center justify-center text-surface-500">
-                <i class="pi pi-file text-4xl"></i>
-              </div>
+        <template v-if="isDocumentAvailable(docType)">
+          <div class="vd-thumb">
+            <div v-if="isPdf(getDocumentThumbnail(docType))" class="vd-file">
+              <i class="ph ph-file-pdf"></i>
+              <span dir="auto">{{ fileName(getDocumentThumbnail(docType)) }}</span>
             </div>
-
-            <!-- Action Buttons -->
-            <div class="flex gap-2">
-              <!-- Preview Button -->
-              <Button
-                :label="t('verificationDocuments.viewDocument')"
-                icon="pi pi-eye"
-                @click="openDocumentPreview(docType)"
-                class="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
-                size="small"
-              />
-
-              <!-- Open in New Tab Button -->
-              <Button
-                :label="t('verificationDocuments.openInNewTab')"
-                icon="pi pi-external-link"
-                @click="openDocumentInNewTab(docType)"
-                class="flex-1 bg-surface-600 hover:bg-surface-700 text-white"
-                size="small"
-              />
+            <div v-else-if="imageFailed(getDocumentThumbnail(docType))" class="vd-file">
+              <i class="ph ph-image-broken"></i>
+              <span>{{ t('verificationDocuments.failedToLoadDocument') }}</span>
             </div>
+            <Image
+              v-else
+              :src="getDocumentThumbnail(docType)"
+              :alt="docType.label"
+              class="vd-image"
+              preview
+              @error="markFailed(getDocumentThumbnail(docType))"
+            />
           </div>
-
-          <!-- No Document State -->
-          <div v-else class="text-center py-8 text-surface-500">
-            <i class="pi pi-file-times text-4xl mb-3"></i>
-            <p class="text-sm">{{ t('verificationDocuments.documentNotAvailable') }}</p>
+          <div class="vd-actions">
+            <button
+              type="button"
+              class="ds-btn ds-btn-tint ds-btn-sm"
+              @click="openDocumentPreview(docType)"
+            >
+              <i class="ph ph-eye"></i>
+              <span class="ds-btn-label">{{ t('verificationDocuments.viewDocument') }}</span>
+            </button>
+            <button
+              type="button"
+              class="ds-btn ds-btn-secondary ds-btn-sm"
+              @click="openDocumentInNewTab(docType)"
+            >
+              <i class="ph ph-arrow-square-out"></i>
+              <span class="ds-btn-label">{{ t('verificationDocuments.openInNewTab') }}</span>
+            </button>
           </div>
+        </template>
+        <div v-else class="vd-none">
+          <i class="ph ph-file-x"></i>
+          <span>{{ t('verificationDocuments.documentNotAvailable') }}</span>
         </div>
-      </div>
+      </article>
     </div>
 
-    <!-- No Documents State -->
-    <div
-      v-if="!loading && !error && !Object.values(documents).some((doc) => doc)"
-      class="text-center py-20"
-    >
-      <i class="pi pi-folder-open text-6xl text-surface-500 mb-4"></i>
-      <h3 class="text-xl font-semibold text-surface-400 mb-2">
-        {{ t('verificationDocuments.noDocuments') }}
-      </h3>
-      <p class="text-surface-500">{{ t('verificationDocuments.noSubmitted') }}</p>
-    </div>
-
-    <!-- Document Preview Modal -->
-    <Dialog
-      v-model:visible="showPreviewModal"
-      :header="
-        selectedDocument
-          ? `${t('verificationDocuments.documentPreview')} - ${selectedDocument.type.label}`
+    <!-- Preview -->
+    <DsSheet
+      :open="showPreviewModal"
+      :title="
+        shownDocument
+          ? `${t('verificationDocuments.documentPreview')} - ${shownDocument.type.label}`
           : ''
       "
-      :modal="true"
-      :closable="true"
-      :dismissableMask="true"
-      :style="{ width: '90vw', maxWidth: '800px' }"
-      @hide="closePreviewModal"
+      @update:open="(value) => !value && closePreviewModal()"
     >
-      <div v-if="selectedDocument" class="space-y-4">
-        <!-- Document Preview -->
-        <div class="bg-surface-800 rounded-lg p-4">
-          <Image
-            v-if="selectedDocument.url"
-            :src="selectedDocument.url"
-            :alt="selectedDocument.type.label"
-            class="w-full max-h-[60vh] object-contain"
-            preview
-          />
-          <div v-else class="text-center py-8 text-surface-500">
-            <i class="pi pi-exclamation-triangle text-4xl mb-3"></i>
-            <p>{{ t('verificationDocuments.failedToLoadDocument') }}</p>
-          </div>
+      <div v-if="shownDocument" class="vd-preview">
+        <div v-if="!shownDocument.url" class="vd-file">
+          <i class="ph ph-warning"></i>
+          <span>{{ t('verificationDocuments.failedToLoadDocument') }}</span>
         </div>
-
-        <!-- Modal Actions -->
-        <div class="flex justify-end gap-2 pt-4 border-t border-surface-700">
-          <Button
-            :label="t('verificationDocuments.openInNewTab')"
-            icon="pi pi-external-link"
-            @click="openDocumentInNewTab(selectedDocument.type)"
-            class="bg-surface-600 hover:bg-surface-700 text-white"
-          />
-          <Button
-            :label="t('verificationDocuments.close')"
-            icon="pi pi-times"
-            @click="closePreviewModal"
-            class="bg-blue-600 hover:bg-blue-700 text-white"
-            autofocus
-          />
+        <div v-else-if="isPdf(shownDocument.url)" class="vd-file">
+          <i class="ph ph-file-pdf"></i>
+          <span dir="auto">{{ fileName(shownDocument.url) }}</span>
         </div>
+        <div v-else-if="imageFailed(shownDocument.url)" class="vd-file">
+          <i class="ph ph-image-broken"></i>
+          <span>{{ t('verificationDocuments.failedToLoadDocument') }}</span>
+        </div>
+        <Image
+          v-else
+          :src="shownDocument.url"
+          :alt="shownDocument.type.label"
+          class="vd-image"
+          preview
+          @error="markFailed(shownDocument.url)"
+        />
       </div>
-    </Dialog>
+      <template #foot>
+        <div class="ds-grid-2">
+          <button
+            type="button"
+            class="ds-btn ds-btn-secondary ds-btn-lg"
+            :disabled="!shownDocument"
+            @click="openDocumentInNewTab(shownDocument.type)"
+          >
+            <i class="ph ph-arrow-square-out"></i>
+            <span class="ds-btn-label">{{ t('verificationDocuments.openInNewTab') }}</span>
+          </button>
+          <button type="button" class="ds-btn ds-btn-primary ds-btn-lg" @click="closePreviewModal">
+            {{ t('verificationDocuments.close') }}
+          </button>
+        </div>
+      </template>
+    </DsSheet>
   </div>
 </template>
 
 <style scoped>
-:deep(.p-image) {
+/* ======================== App layout ======================== */
+.vd {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px var(--gutter) 0;
+}
+.vd-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.vd-desc {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.vd-spin {
+  animation: ds-spin 800ms linear infinite;
+}
+.vd-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.vd-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+.vd-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.vd-icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 19px;
+}
+.vd-card.is-missing .vd-icon {
+  background: var(--fill);
+  color: var(--text-3);
+}
+.vd-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.vd-ok {
+  font-size: 18px;
+  color: var(--up);
+}
+.vd-thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--r-tile);
+  background: var(--fill);
+}
+.vd-thumb :deep(.p-image),
+.vd-preview :deep(.p-image) {
+  display: block;
   width: 100%;
   height: 100%;
 }
-
-:deep(.p-image-preview) {
-  z-index: 9999;
+.vd-thumb :deep(.p-image img) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.vd-file {
+  height: 100%;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.vd-file i {
+  font-size: 36px;
+  color: var(--text-3);
+}
+.vd-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.vd-none {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 22px 12px;
+  border-radius: var(--r-tile);
+  background: var(--fill);
+  font-size: 13px;
+  color: var(--text-3);
+}
+.vd-none i {
+  font-size: 30px;
+}
+.vd-empty .ds-btn {
+  margin-top: 16px;
 }
 
-:deep(.p-dialog) {
-  background-color: #1f2937;
-  color: white;
+/* Preview sheet */
+.vd-preview {
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  border-radius: var(--r-tile);
+  background: var(--fill);
+  overflow: hidden;
+}
+.vd-preview :deep(.p-image img) {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
 }
 
-:deep(.p-dialog-header) {
-  background-color: #374151;
-  border-bottom: 1px solid #4b5563;
+/* ======================== Website layout ======================== */
+.vd.is-desk {
+  padding: 0;
+  gap: 20px;
 }
-
-:deep(.p-dialog-content) {
-  background-color: #1f2937;
+.vd.is-desk .vd-desc {
+  margin-top: 4px;
+  font-size: 14px;
 }
-
-:deep(.p-progress-spinner-circle) {
-  stroke: #3b82f6;
+.vd.is-desk .vd-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+/* narrower cards: the two buttons stack */
+.vd.is-desk .vd-actions {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 1279px) {
+  .vd.is-desk .vd-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 </style>

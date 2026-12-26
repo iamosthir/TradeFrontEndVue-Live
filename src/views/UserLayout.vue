@@ -107,7 +107,13 @@ const navIcon = (item) => NAV_ICONS[item.to.name] || 'ph-circle'
 // Account pages that already use the new design render on the page itself.
 // The others keep a surface panel (their old colours need it) until their
 // own redesign step adds them here.
-const REDESIGNED_PAGES = new Set(['user.settings', 'user.security', 'user.kyc', 'user.fast-kyc'])
+const REDESIGNED_PAGES = new Set([
+  'user.settings',
+  'user.security',
+  'user.kyc',
+  'user.fast-kyc',
+  'user.verification-documents',
+])
 const usesPanel = computed(() => !REDESIGNED_PAGES.has(route.name))
 </script>
 
