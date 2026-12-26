@@ -682,8 +682,27 @@ const kycLink = computed(() =>
   display: flex;
   gap: 2px;
   min-width: 0;
+  /* narrow phones: the row scrolls rather than running under the chart type */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.lt-tf-row::-webkit-scrollbar {
+  display: none;
+}
+@media (max-width: 360px) {
+  .lt-tf-row .lt-tf {
+    min-width: 32px;
+    padding: 0 6px;
+  }
+  .lt-chart .lt-chart-tools {
+    gap: 6px;
+  }
+  .lt-chart .ds-seg.lt-chart-type {
+    width: 72px;
+  }
 }
 .lt-tf {
+  flex: none;
   height: 30px;
   min-width: 36px;
   padding: 0 8px;
