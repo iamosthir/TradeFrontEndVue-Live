@@ -551,7 +551,11 @@
     "placeOrder": "Auftrag platzieren",
     "slideToBuy": "Zum Kaufen schieben",
     "slideToSell": "Zum Verkaufen schieben",
-    "tradingNotPermittedText": "Sie können keine neuen Positionen eröffnen. Bitte wenden Sie sich an Ihren Kundenbetreuer."
+    "tradingNotPermittedText": "Sie können keine neuen Positionen eröffnen. Bitte wenden Sie sich an Ihren Kundenbetreuer.",
+    "timeframe": "Zeitrahmen",
+    "chartType": "Diagrammtyp",
+    "candles": "Kerzen",
+    "line": "Linie"
   },
   "orders": {
     "orderHistory": "Auftragshistorie",

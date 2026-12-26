@@ -152,6 +152,20 @@ const plClass = computed(() => {
 // ---------------------------------------------------------------------------
 const isDesktop = useIsDesktop()
 
+// App chart (mockup): timeframe chips and candles / line, driving the
+// TradingView widget's interval and style
+const CHART_TIMEFRAMES = [
+  { label: '1m', interval: '1' },
+  { label: '5m', interval: '5' },
+  { label: '15m', interval: '15' },
+  { label: '1H', interval: '60' },
+  { label: '4H', interval: '240' },
+  { label: '1D', interval: 'D' },
+]
+const chartInterval = ref('15')
+const chartType = ref('candles')
+const chartStyle = computed(() => (chartType.value === 'candles' ? '1' : '2'))
+
 // The selected symbol, as shown in the symbol picker and the price bar
 const selectedSymbol = computed(() => dashboardStore.selectedSymbol)
 const symbolLabel = computed(() => {
@@ -319,9 +333,57 @@ const kycLink = computed(() =>
       </div>
     </div>
 
-    <!-- Trading Chart -->
+    <!-- Trading Chart (mockup: timeframe chips and chart type, then the chart) -->
     <section class="lt-chart" :aria-label="t('trade.liveTradingChart')">
-      <TradingViewChart />
+      <div class="lt-chart-tools">
+        <div class="lt-tf-row" role="tablist" :aria-label="t('trade.timeframe')">
+          <button
+            v-for="tf in CHART_TIMEFRAMES"
+            :key="tf.interval"
+            type="button"
+            role="tab"
+            class="lt-tf"
+            :class="{ 'is-active': chartInterval === tf.interval }"
+            :aria-selected="chartInterval === tf.interval"
+            @click="chartInterval = tf.interval"
+          >
+            {{ tf.label }}
+          </button>
+        </div>
+        <div
+          class="ds-seg lt-chart-type"
+          :style="{ '--n': 2, '--i': chartType === 'candles' ? 0 : 1 }"
+          role="tablist"
+          :aria-label="t('trade.chartType')"
+        >
+          <span class="ds-seg-thumb" aria-hidden="true"></span>
+          <button
+            type="button"
+            role="tab"
+            class="ds-seg-btn"
+            :class="{ 'is-active': chartType === 'candles' }"
+            :aria-selected="chartType === 'candles'"
+            :aria-label="t('trade.candles')"
+            @click="chartType = 'candles'"
+          >
+            <i class="ph ph-chart-bar"></i>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="ds-seg-btn"
+            :class="{ 'is-active': chartType === 'line' }"
+            :aria-selected="chartType === 'line'"
+            :aria-label="t('trade.line')"
+            @click="chartType = 'line'"
+          >
+            <i class="ph ph-chart-line"></i>
+          </button>
+        </div>
+      </div>
+      <div class="lt-chart-frame">
+        <TradingViewChart compact :interval="chartInterval" :chart-style="chartStyle" />
+      </div>
     </section>
 
     <!-- Account -->
@@ -606,12 +668,54 @@ const kycLink = computed(() =>
   color: var(--text-2);
 }
 .lt-chart {
-  margin: 18px var(--gutter) 0;
-  padding: 6px;
-  border-radius: var(--r-card);
-  background: var(--bg-raised);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-card);
+  margin-top: 18px;
+}
+.lt-chart-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding-inline: var(--gutter);
+}
+.lt-tf-row {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+}
+.lt-tf {
+  height: 30px;
+  min-width: 36px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-3);
+  transition:
+    background-color var(--d-fast) ease,
+    color var(--d-fast) ease,
+    transform var(--d-press) var(--ease-out);
+}
+.lt-tf.is-active {
+  background: var(--fill);
+  color: var(--text);
+}
+.lt-tf:active {
+  transform: scale(0.92);
+}
+.ds-seg.lt-chart-type {
+  flex: none;
+  width: 84px;
+}
+.lt-chart-type .ds-seg-btn {
+  height: 28px;
+  padding: 0;
+  font-size: 16px;
+}
+.lt-chart-frame {
+  margin: 0 8px;
+  overflow: hidden;
+  border-radius: var(--r-tile);
 }
 .lt-links {
   display: grid;

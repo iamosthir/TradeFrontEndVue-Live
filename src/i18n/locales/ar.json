@@ -715,7 +715,11 @@
     "placeOrder": "تنفيذ أمر",
     "slideToBuy": "اسحب للشراء",
     "slideToSell": "اسحب للبيع",
-    "tradingNotPermittedText": "لا يمكنك فتح صفقات جديدة. يرجى التواصل مع مدير حسابك."
+    "tradingNotPermittedText": "لا يمكنك فتح صفقات جديدة. يرجى التواصل مع مدير حسابك.",
+    "timeframe": "الإطار الزمني",
+    "chartType": "نوع الرسم البياني",
+    "candles": "شموع",
+    "line": "خطي"
   },
   "orders": {
     "orderHistory": "سجل الأوامر",

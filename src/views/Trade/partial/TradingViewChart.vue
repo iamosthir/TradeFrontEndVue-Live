@@ -3,6 +3,15 @@ import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useTradeDashboardStore } from '@/stores/tradeDashboard'
 import { useThemeStore } from '@/stores/theme'
 
+// Design v2: the app layout shows a compact chart like the mockup (its own
+// timeframe and chart-type controls above it, so TradingView's toolbar and
+// details panel are hidden). Without these props the chart is unchanged.
+const props = defineProps({
+  compact: { type: Boolean, default: false },
+  interval: { type: String, default: 'D' },
+  chartStyle: { type: String, default: '9' },
+})
+
 const dashboardStore = useTradeDashboardStore()
 const themeStore = useThemeStore()
 const widget = ref(null)
@@ -23,6 +32,8 @@ const chartSymbol = computed(() => {
 
 // Resolve a design token to #rrggbb. TradingView runs in an iframe and only
 // takes plain colours, while the tokens are color-mix() expressions.
+const COMPACT_HEIGHT = 280
+
 const themeColor = (token, fallback) => {
   try {
     const probe = document.createElement('span')
@@ -52,7 +63,7 @@ const initChart = (symbol) => {
 
   // Determine height based on screen size
   const isMobile = window.innerWidth < 768
-  const chartHeight = isMobile ? 450 : 700
+  const chartHeight = props.compact ? COMPACT_HEIGHT : isMobile ? 450 : 700
 
   const light = isLight.value
   // Design v2: the chart takes the page's own colours, so it sits on the card
@@ -69,14 +80,22 @@ const initChart = (symbol) => {
     width: '100%',
     height: chartHeight,
     symbol: symbol,
-    interval: 'D',
+    interval: props.interval,
     timezone: 'Etc/UTC',
-    style: '9',
+    style: props.chartStyle,
     locale: 'en',
     enable_publishing: false,
-    allow_symbol_change: true,
+    allow_symbol_change: !props.compact,
     container_id: 'chartContainer',
-    details: true,
+    details: !props.compact,
+    ...(props.compact
+      ? {
+          hide_top_toolbar: true,
+          hide_side_toolbar: true,
+          withdateranges: false,
+          save_image: false,
+        }
+      : {}),
     theme: light ? 'light' : 'dark',
     toolbar_bg: chartColors.toolbar_bg,
     overrides: {
@@ -87,6 +106,12 @@ const initChart = (symbol) => {
     },
   })
 }
+
+// The compact chart follows its timeframe and chart-type controls
+watch(
+  () => [props.interval, props.chartStyle],
+  () => initChart(chartSymbol.value),
+)
 
 watch(chartSymbol, (newSymbol) => {
   if (newSymbol) {
@@ -116,7 +141,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div id="chartContainer" class="chart-container"></div>
+  <div id="chartContainer" class="chart-container" :class="{ 'is-compact': compact }"></div>
 </template>
 
 <style scoped>
@@ -131,5 +156,10 @@ onBeforeUnmount(() => {
   .chart-container {
     min-height: 700px;
   }
+}
+/* Design v2: the compact app chart is exactly its widget's height */
+.chart-container.is-compact {
+  min-height: 280px;
+  height: 280px;
 }
 </style>

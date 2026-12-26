@@ -551,7 +551,11 @@
     "placeOrder": "Passer un ordre",
     "slideToBuy": "Glisser pour acheter",
     "slideToSell": "Glisser pour vendre",
-    "tradingNotPermittedText": "Vous ne pouvez pas ouvrir de nouvelles positions. Veuillez contacter votre gestionnaire de compte."
+    "tradingNotPermittedText": "Vous ne pouvez pas ouvrir de nouvelles positions. Veuillez contacter votre gestionnaire de compte.",
+    "timeframe": "Unité de temps",
+    "chartType": "Type de graphique",
+    "candles": "Chandeliers",
+    "line": "Ligne"
   },
   "orders": {
     "orderHistory": "Historique des ordres",

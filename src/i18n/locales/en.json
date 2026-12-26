@@ -715,7 +715,11 @@
     "placeOrder": "Place order",
     "slideToBuy": "Slide to buy",
     "slideToSell": "Slide to sell",
-    "tradingNotPermittedText": "You can't open new deals. Please contact your account manager."
+    "tradingNotPermittedText": "You can't open new deals. Please contact your account manager.",
+    "timeframe": "Timeframe",
+    "chartType": "Chart type",
+    "candles": "Candles",
+    "line": "Line"
   },
   "orders": {
     "orderHistory": "Order History",
