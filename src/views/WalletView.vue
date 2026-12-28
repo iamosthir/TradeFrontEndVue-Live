@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import moment from 'moment'
 import { useTradeDashboardStore } from '@/stores/tradeDashboard'
 import { useActiveOrdersLive } from '@/composables/useActiveOrdersLive'
+import { useBonusTotal } from '@/composables/useBonusTotal'
 import { useIsDesktop } from '@/composables/useBreakpoint'
 
 const { t } = useI18n()
@@ -28,6 +29,8 @@ const balance = computed(
 const totalBalance = computed(() => parseFloat(tradeDashboard.userData.user_balance) || 0)
 const usedMargin = computed(() => parseFloat(tradeDashboard.userData.used_margin) || 0)
 const freeMargin = computed(() => parseFloat(tradeDashboard.userData.free_margin) || 0)
+// Bonus = every admin bonus credit (same figure as Live Trade)
+const { bonusTotal } = useBonusTotal()
 const closedPL = computed(() => parseFloat(tradeDashboard.userData.closed_pl) || 0)
 // Same formulas as the Live Trade stats cards (LiveTradeView.vue) so both
 // pages show identical numbers for the same account.
@@ -214,6 +217,10 @@ const statusLabel = (status) => {
             <dd class="ds-money">{{ formatMoney(balance) }}</dd>
           </div>
           <div class="ds-kv">
+            <dt>{{ t('trade.bonus') }}</dt>
+            <dd class="ds-money">{{ formatMoney(bonusTotal) }}</dd>
+          </div>
+          <div class="ds-kv">
             <dt>{{ t('trade.equity') }}</dt>
             <dd class="ds-money">{{ formatMoney(equity) }}</dd>
           </div>
@@ -366,7 +373,7 @@ const statusLabel = (status) => {
             <h2 class="ds-h2">{{ t('wallet.overview') }}</h2>
           </div>
           <div v-if="!tradeDashboard.isInitialized" class="wl-kv-grid" aria-hidden="true">
-            <div v-for="n in 6" :key="n" class="ds-kv">
+            <div v-for="n in 8" :key="n" class="ds-kv">
               <span class="ds-skel" style="width: 96px; height: 12px"></span>
               <span class="ds-skel" style="width: 64px; height: 12px"></span>
             </div>
@@ -375,6 +382,10 @@ const statusLabel = (status) => {
             <div class="ds-kv">
               <dt>{{ t('trade.balance') }}</dt>
               <dd class="ds-money">{{ formatMoney(balance) }}</dd>
+            </div>
+            <div class="ds-kv">
+              <dt>{{ t('trade.bonus') }}</dt>
+              <dd class="ds-money">{{ formatMoney(bonusTotal) }}</dd>
             </div>
             <div class="ds-kv">
               <dt>{{ t('trade.equity') }}</dt>

@@ -10,6 +10,7 @@ import AccountStatCard from './partial/AccountStatCard.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useTradeDashboardStore } from '@/stores/tradeDashboard'
 import { useActiveOrdersLive } from '@/composables/useActiveOrdersLive'
+import { useBonusTotal } from '@/composables/useBonusTotal'
 import { translateMarket } from '@/utils/marketName'
 import LivePriceCell from '@/components/common/LivePriceCell.vue'
 import DsSheet from '@/components/v2/DsSheet.vue'
@@ -42,21 +43,8 @@ const accountVerify = computed(() => authStore.user?.account_verify)
 const showKycAlert = computed(() => accountVerify.value !== 'Verified')
 const isUnderReview = computed(() => accountVerify.value === 'Under Review')
 
-// Total of the bonuses an admin has credited. They arrive in /financial-logs
-// (already loaded with the dashboard) as entries of type "Bonus", whether added
-// on the admin panel or synced from the CRM. Signed amounts are summed, so a
-// bonus entry booked as negative takes its amount back off.
-const bonusTotal = computed(() =>
-  (dashboardStore.financialLogs || []).reduce(
-    (sum, entry) =>
-      String(entry?.type || '')
-        .trim()
-        .toLowerCase() === 'bonus'
-        ? sum + (parseFloat(entry.amount) || 0)
-        : sum,
-    0,
-  ),
-)
+// Bonus = every admin bonus credit (see useBonusTotal)
+const { bonusTotal } = useBonusTotal()
 
 // Account statistics cards data with dynamic values
 const statsCards = computed(() => {
