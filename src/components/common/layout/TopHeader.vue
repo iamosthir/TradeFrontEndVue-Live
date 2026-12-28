@@ -172,6 +172,11 @@ const initials = computed(() => {
   return (letters || authStore.getUserName.charAt(0) || '?').toUpperCase()
 })
 const brandLetter = computed(() => (siteName.value || '').trim().charAt(0).toUpperCase())
+// Design v2: the phone bar's avatar ring takes the account type's colour
+const avatarRing = computed(() => {
+  const c = authStore.clientType?.color || ''
+  return /^#([0-9a-f]{6})$/i.test(c) ? c : null
+})
 
 const isLinkActive = (to, isActive, isExactActive) => (to === '/' ? isExactActive : isActive)
 
@@ -403,54 +408,62 @@ watch(
     </div>
   </header>
 
-  <!-- App top bar (below 1024px) -->
-  <header class="tb-mob" :class="{ 'is-scrolled': scrolled, 'has-title': !isRootScreen }">
-    <div class="tb-mob-side">
-      <button
-        v-if="!isRootScreen"
-        type="button"
-        class="ds-icon-btn"
-        :aria-label="t('shell.back')"
-        @click="goBack"
-      >
-        <i class="ph ph-caret-left ds-flip-rtl"></i>
-      </button>
-      <RouterLink v-else to="/" class="tb-brand">
-        <img v-if="logoUrl" :src="logoUrl" :alt="siteName" class="tb-logo" />
-        <template v-else>
-          <span class="ds-brand-mark ds-sm" aria-hidden="true">{{ brandLetter }}</span>
-          <span class="ds-brand-name tb-brand-name">{{ siteName }}</span>
-        </template>
-      </RouterLink>
-    </div>
-
-    <div v-if="!isRootScreen" class="tb-mob-title">{{ screenTitle }}</div>
-
-    <div class="tb-mob-side tb-end">
-      <!-- Screens can teleport their own actions here -->
-      <div id="ds-topbar-actions" class="tb-mob-actions"></div>
-      <button
-        v-if="authStore.isLoggedIn"
-        type="button"
-        class="tb-avatar-btn"
-        :aria-label="t('shell.accountMenu')"
-        @click="isMobileMenuVisible = true"
-      >
-        <span class="ds-avatar ds-sm">{{ initials }}</span>
-      </button>
-      <template v-else>
-        <RouterLink v-if="!isAuthScreen" to="/login" class="ds-btn ds-btn-tint ds-btn-sm">{{
-          t('common.signIn')
-        }}</RouterLink>
+  <!-- App top bar (below 1024px): a floating capsule -->
+  <header
+    class="tb-mob"
+    :class="{ 'is-scrolled': scrolled, 'has-title': !isRootScreen }"
+    :style="avatarRing ? { '--tb-ring': avatarRing } : null"
+  >
+    <div class="tb-cap">
+      <div class="tb-cap-start">
         <button
+          v-if="!isRootScreen"
           type="button"
-          class="ds-icon-btn"
-          :aria-label="t('shell.openMenu')"
+          class="tb-cap-btn tb-back"
+          :aria-label="t('shell.back')"
+          @click="goBack"
+        >
+          <i class="ph ph-caret-left ds-flip-rtl"></i>
+        </button>
+        <RouterLink v-else to="/" class="tb-brand">
+          <img v-if="logoUrl" :src="logoUrl" :alt="siteName" class="tb-logo" />
+          <template v-else>
+            <span class="ds-brand-mark ds-sm" aria-hidden="true">{{ brandLetter }}</span>
+            <span class="ds-brand-name tb-brand-name">{{ siteName }}</span>
+          </template>
+        </RouterLink>
+        <div v-if="!isRootScreen" :key="route.name" class="tb-mob-title">{{ screenTitle }}</div>
+      </div>
+
+      <div class="tb-cap-end">
+        <!-- Screens can teleport their own actions here -->
+        <div id="ds-topbar-actions" class="tb-mob-actions"></div>
+        <button
+          v-if="authStore.isLoggedIn"
+          type="button"
+          class="tb-avatar-btn"
+          :aria-label="t('shell.accountMenu')"
           @click="isMobileMenuVisible = true"
         >
-          <i class="ph ph-list"></i>
+          <span class="ds-avatar ds-sm">{{ initials }}</span>
         </button>
-      </template>
+        <template v-else>
+          <RouterLink
+            v-if="!isAuthScreen"
+            to="/login"
+            class="ds-btn ds-btn-primary ds-btn-sm tb-signin"
+            >{{ t('common.signIn') }}</RouterLink
+          >
+          <button
+            type="button"
+            class="tb-cap-btn"
+            :aria-label="t('shell.openMenu')"
+            @click="isMobileMenuVisible = true"
+          >
+            <i class="ph ph-list"></i>
+          </button>
+        </template>
+      </div>
     </div>
   </header>
 
@@ -747,87 +760,196 @@ watch(
   }
 }
 
-/* ---- App top bar ---- */
+/* ---- App top bar: a floating capsule ----
+   Same total height as before (--ds-shell-top), so pages keep their spacing.
+   Dark themes: frosted glass. Light: solid, with a hairline and a soft shadow. */
 .tb-mob {
+  --tb-ring: var(--accent);
   position: fixed;
   top: 0;
   inset-inline: 0;
   z-index: 50;
   height: var(--ds-shell-top);
-  padding: var(--safe-top) 8px 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
+  padding: calc(var(--safe-top) + 5px) 10px 3px;
+  display: flex;
+  align-items: stretch;
 }
+/* the page fades out under the bar instead of showing around the capsule */
 .tb-mob::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 0 0 -10px;
   z-index: -1;
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
-  backdrop-filter: blur(22px) saturate(170%);
-  border-bottom: 1px solid var(--line);
-  opacity: 0;
-  transition: opacity var(--d-fast) ease;
+  background: linear-gradient(to bottom, var(--bg) 62%, transparent);
+  pointer-events: none;
 }
-.tb-mob.is-scrolled::before {
-  opacity: 1;
-}
-.tb-mob .tb-brand {
-  padding-inline-start: 8px;
-}
-.tb-mob .tb-logo {
-  height: 28px;
-  max-width: 140px;
-}
-.tb-mob-side {
+.tb-cap {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 2px;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 6px 4px;
+  border-radius: var(--r-pill);
+  transition:
+    background-color var(--d-base) ease,
+    box-shadow var(--d-base) ease,
+    border-color var(--d-base) ease;
+}
+html:not(.dark) .tb-cap {
+  background: var(--bg-raised);
+  border: 1px solid rgb(16 20 28 / 0.07);
+  box-shadow:
+    0 1px 2px rgb(20 26 40 / 0.05),
+    0 8px 22px -16px rgb(20 26 40 / 0.35);
+}
+html:not(.dark) .tb-mob.is-scrolled .tb-cap {
+  border-color: rgb(16 20 28 / 0.1);
+  box-shadow:
+    0 1px 2px rgb(20 26 40 / 0.06),
+    0 14px 30px -16px rgb(20 26 40 / 0.45);
+}
+html.dark .tb-cap {
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02) 70%),
+    color-mix(in srgb, var(--bg-raised) 62%, transparent);
+  border: 1px solid rgb(255 255 255 / 0.09);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 10px 28px -18px rgb(0 0 0 / 0.7);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+html.dark .tb-mob.is-scrolled .tb-cap {
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.025) 70%),
+    color-mix(in srgb, var(--bg-raised) 80%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 16px 34px -16px rgb(0 0 0 / 0.8);
+}
+@media (prefers-reduced-transparency: reduce) {
+  html.dark .tb-cap {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.tb-cap-start,
+.tb-cap-end {
+  display: flex;
+  align-items: center;
   min-width: 0;
 }
-.tb-mob-side.tb-end {
-  grid-column: 3;
-  justify-content: flex-end;
-  gap: 6px;
+.tb-cap-start {
+  flex: 1;
+  gap: 8px;
+}
+.tb-cap-end {
+  flex: none;
+  gap: 4px;
+}
+.tb-mob .tb-brand {
+  padding-inline-start: 6px;
+}
+.tb-mob .tb-logo {
+  height: 26px;
+  max-width: 132px;
+}
+
+/* round buttons inside the capsule (back, menu, and the actions pages send) */
+.tb-cap-btn,
+.tb-mob-actions :deep(.ds-icon-btn) {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-pill);
+  font-size: 19px;
+  color: var(--text);
+  background: var(--fill);
+  transition:
+    transform var(--d-press) var(--ease-out),
+    background-color var(--d-fast) ease;
+}
+.tb-cap-btn:active,
+.tb-mob-actions :deep(.ds-icon-btn:active) {
+  transform: scale(0.9);
+}
+.tb-back {
+  font-size: 18px;
 }
 .tb-mob-actions {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
 }
 .tb-mob-actions:empty {
   display: none;
 }
 .tb-mob-title {
-  max-width: 220px;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-align: center;
   font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  animation: ds-fade-in 260ms ease both;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  animation: tb-title-in 320ms var(--ease-out) both;
 }
+@keyframes tb-title-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+html[dir='rtl'] .tb-mob-title {
+  animation-name: tb-title-in-rtl;
+}
+@keyframes tb-title-in-rtl {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+}
+.tb-signin {
+  height: 34px;
+  padding-inline: 14px;
+}
+
+/* avatar with a ring in the account type's colour */
 .tb-avatar-btn {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: var(--r-pill);
+  padding: 2px;
+  background: conic-gradient(
+    from 210deg,
+    var(--tb-ring),
+    color-mix(in srgb, var(--tb-ring) 35%, transparent),
+    var(--tb-ring)
+  );
   transition: transform var(--d-press) var(--ease-out);
+}
+.tb-avatar-btn .ds-avatar {
+  width: 100%;
+  height: 100%;
+  font-size: 13px;
+  /* the tint sits on a solid base, so the ring doesn't show through */
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--bg-raised);
+  box-shadow: 0 0 0 2px var(--bg-raised);
 }
 .tb-avatar-btn:active {
   transform: scale(0.92);
 }
-@media (prefers-reduced-transparency: reduce) {
-  .tb-mob::before {
-    background: var(--glass-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-mob-title {
+    animation: none;
   }
 }
 
