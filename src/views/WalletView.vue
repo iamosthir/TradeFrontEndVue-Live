@@ -3,12 +3,16 @@ import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import moment from 'moment'
 import { useTradeDashboardStore } from '@/stores/tradeDashboard'
+import { useAuthStore } from '@/stores/auth'
+import AccountTypeTag from '@/components/common/AccountTypeTag.vue'
 import { useActiveOrdersLive } from '@/composables/useActiveOrdersLive'
 import { useBonusTotal } from '@/composables/useBonusTotal'
 import { useIsDesktop } from '@/composables/useBreakpoint'
 
 const { t } = useI18n()
 const tradeDashboard = useTradeDashboardStore()
+// Account type (client type an admin assigned) for the header tag
+const authStore = useAuthStore()
 const { totalActivePL } = useActiveOrdersLive()
 
 // Binance-style balance masking, persisted across sessions
@@ -136,6 +140,7 @@ const statusLabel = (status) => {
 
     <header class="wl-head ds-pad">
       <h1 class="wl-title">{{ t('wallet.title') }}</h1>
+      <AccountTypeTag :type="authStore.clientType" />
     </header>
 
     <!-- Skeleton while dashboard data loads -->
@@ -304,6 +309,7 @@ const statusLabel = (status) => {
     <header class="ds-page-head">
       <h1 class="ds-h1">{{ t('wallet.title') }}</h1>
       <div class="ds-page-actions">
+        <AccountTypeTag :type="authStore.clientType" />
         <button
           type="button"
           class="ds-btn ds-btn-secondary ds-btn-sm"
@@ -484,6 +490,11 @@ const statusLabel = (status) => {
   }
 }
 .wl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
   padding-top: 4px;
   margin-bottom: 14px;
 }

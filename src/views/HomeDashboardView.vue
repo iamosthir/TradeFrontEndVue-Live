@@ -8,7 +8,7 @@ import { useActiveOrdersLive } from '@/composables/useActiveOrdersLive'
 import { setExtraSubscriptions, clearExtraSubscriptions } from '@/utils/symbolPriceWebSocket'
 import { translateMarket } from '@/utils/marketName'
 import LivePriceCell from '@/components/common/LivePriceCell.vue'
-import ClientTypeBadge from '@/components/common/ClientTypeBadge.vue'
+import AccountTypeTag from '@/components/common/AccountTypeTag.vue'
 import DsUTabs from '@/components/v2/DsUTabs.vue'
 import { useIsDesktop } from '@/composables/useBreakpoint'
 
@@ -222,7 +222,6 @@ const initials = computed(() => {
 })
 const userId = computed(() => authStore.user?.id ?? '')
 const firstName = computed(() => authStore.user?.name || authStore.getUserName)
-const clientTypeName = computed(() => authStore.clientType?.name || '')
 const greeting = computed(() => {
   const hour = new Date().getHours()
   if (hour < 12) return t('home.greetingMorning')
@@ -329,9 +328,11 @@ const failedIcons = ref({})
         <span class="hm-id-main">
           <span class="hm-name">
             <span class="hm-name-text">{{ authStore.getUserName }}</span>
-            <ClientTypeBadge :type="authStore.clientType" size="sm" decorative />
           </span>
-          <span v-if="userId" class="hm-id-sub ds-ltr">ID {{ userId }}</span>
+          <span v-if="userId || authStore.clientType" class="hm-id-sub">
+            <span v-if="userId" class="ds-ltr">ID {{ userId }}</span>
+            <AccountTypeTag :type="authStore.clientType" />
+          </span>
         </span>
       </RouterLink>
       <span v-if="isVerified" class="ds-pill ds-pill-up ds-pill-sm">
@@ -500,12 +501,12 @@ const failedIcons = ref({})
     <header class="ds-page-head">
       <div>
         <h1 class="ds-h1">{{ greeting }}, {{ firstName }}</h1>
-        <p class="ds-sub">
-          <span v-if="userId" class="ds-ltr">ID {{ userId }}</span>
-          <template v-if="userId && clientTypeName"> · </template>{{ clientTypeName }}
+        <p v-if="userId" class="ds-sub">
+          <span class="ds-ltr">ID {{ userId }}</span>
         </p>
       </div>
       <div class="ds-page-actions">
+        <AccountTypeTag :type="authStore.clientType" />
         <span v-if="isVerified" class="ds-pill ds-pill-up">
           <i class="ph-fill ph-seal-check"></i>{{ t('home.verified') }}
         </span>
@@ -785,6 +786,11 @@ const failedIcons = ref({})
   white-space: nowrap;
 }
 .hm-id-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 2px;
   font-size: 12.5px;
   color: var(--text-3);
 }
