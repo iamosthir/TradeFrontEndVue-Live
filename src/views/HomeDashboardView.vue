@@ -263,6 +263,13 @@ const quickActions = computed(() => [
   },
 ])
 
+// Phone quick row: Withdraw makes way for Support, placed last (the website
+// balance card keeps Withdraw). Wallet, Orders, Plans and Trade are already in the tab bar.
+const mobileQuickActions = computed(() => [
+  ...quickActions.value.filter((q) => q.key !== 'withdraw'),
+  { key: 'support', icon: 'ph-headset', label: t('common.support'), to: { name: 'support' } },
+])
+
 // Market tabs for DsUTabs, and the slide direction when switching
 const marketTabOptions = computed(() =>
   marketTabs.value.map((tab) => ({
@@ -401,7 +408,7 @@ const failedIcons = ref({})
       <!-- Quick actions (Deposit stays primary) -->
       <nav class="hm-quick ds-pad" :aria-label="t('common.finance')">
         <RouterLink
-          v-for="(q, i) in quickActions"
+          v-for="(q, i) in mobileQuickActions"
           :key="q.key"
           :to="q.to"
           class="hm-quick-item ds-rise"
