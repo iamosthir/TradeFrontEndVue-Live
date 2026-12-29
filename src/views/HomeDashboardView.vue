@@ -220,7 +220,8 @@ const initials = computed(() => {
   const letters = `${(u.name || '').trim().charAt(0)}${(u.l_name || '').trim().charAt(0)}`
   return (letters || authStore.getUserName.charAt(0) || '?').toUpperCase()
 })
-const userId = computed(() => authStore.user?.id ?? '')
+// The account ID users know (and can sign in with), not the database row id
+const userId = computed(() => authStore.user?.account_id ?? '')
 const firstName = computed(() => authStore.user?.name || authStore.getUserName)
 const greeting = computed(() => {
   const hour = new Date().getHours()

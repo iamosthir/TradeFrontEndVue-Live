@@ -26,6 +26,8 @@ const userProfile = computed(() => {
   return {
     name: fullName,
     email: user.email || '',
+    // Design v2: the account ID users know (and can sign in with)
+    accountId: user.account_id ?? '',
     initials: initials,
   }
 })
@@ -136,7 +138,9 @@ const usesPanel = computed(() => !REDESIGNED_PAGES.has(route.name))
             <span class="ua-name-text">{{ userProfile.name }}</span>
             <ClientTypeBadge :type="authStore.clientType" size="sm" />
           </div>
-          <div v-if="userProfile.email" class="ua-email">{{ userProfile.email }}</div>
+          <div v-if="userProfile.accountId" class="ua-email">
+            <span class="ds-ltr">ID {{ userProfile.accountId }}</span>
+          </div>
         </div>
       </div>
       <nav v-for="group in navGroups" :key="group.key" class="ua-group" :aria-label="group.label">
