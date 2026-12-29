@@ -291,6 +291,51 @@ export const themes = {
 // Ordered list for rendering the picker.
 export const themeList = Object.values(themes)
 
+// ---------------------------------------------------------------------------
+// Design v2: the theme is chosen as a MODE (system / light / dark) plus an
+// ACCENT. Dark mode uses the accent's own dark theme above. Light mode puts the
+// accent's colour ramp on the light theme's surfaces; light + green is exactly
+// the `light` theme (its brighter brand green), so nothing changes for it.
+// ---------------------------------------------------------------------------
+export const THEME_MODES = ['system', 'light', 'dark']
+export const ACCENTS = ['green', 'blue', 'purple', 'teal', 'amber', 'binance']
+export const DEFAULT_MODE = 'system'
+export const DEFAULT_ACCENT = 'green'
+
+/** Theme key for a resolved mode ('light' | 'dark') and an accent. */
+export const themeKeyFor = (mode, accent) => {
+  const a = ACCENTS.includes(accent) ? accent : DEFAULT_ACCENT
+  if (mode !== 'light') return a
+  return a === 'green' ? 'light' : `light-${a}`
+}
+
+/** The theme object for a key from themeKeyFor (light-<accent> is composed). */
+export const themeFor = (key) => {
+  if (themes[key]) return themes[key]
+  const m = /^light-(\w+)$/.exec(key || '')
+  const base = m && themes[m[1]]
+  if (!base) return themes[DEFAULT_THEME]
+  return {
+    key,
+    label: base.label,
+    isLight: true,
+    swatch: base.swatch,
+    onPrimary: base.onPrimary,
+    palette: base.palette,
+    surface: themes.light.surface,
+    tailwindSurface: themes.light.tailwindSurface,
+  }
+}
+
+/** Mode + accent a stored legacy key stands for ('light' = light + green). */
+export const modeAccentOf = (key) => {
+  if (key === 'light') return { mode: 'light', accent: 'green' }
+  const m = /^light-(\w+)$/.exec(key || '')
+  if (m && ACCENTS.includes(m[1])) return { mode: 'light', accent: m[1] }
+  if (ACCENTS.includes(key)) return { mode: 'dark', accent: key }
+  return null
+}
+
 // Convert a #rrggbb hex string into space-separated RGB channels ("59 130 246")
 // so Tailwind can apply opacity modifiers, e.g. bg-primary-500/20.
 export const hexToRgbChannels = (hex) => {

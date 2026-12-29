@@ -1,24 +1,34 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useI18n } from 'vue-i18n'
 import { useThemeStore } from '@/stores/theme'
+import DsSeg from '@/components/v2/DsSeg.vue'
 
-// `inline` renders the swatches in a row (used inside the mobile menu);
-// otherwise a compact palette button opens a dropdown of swatches.
+// `inline` renders the controls in place (inside the mobile menu); otherwise a
+// palette button opens them in a dropdown. Both pick a mode (System / Light /
+// Dark) and an accent colour.
 defineProps({
   inline: { type: Boolean, default: false },
 })
 
+const { t } = useI18n()
 const themeStore = useThemeStore()
-const { availableThemes, current } = storeToRefs(themeStore)
+const { accents, accent } = storeToRefs(themeStore)
+
+const modeOptions = computed(() => [
+  { value: 'system', label: t('common.themeSystem'), icon: 'ph ph-circle-half' },
+  { value: 'light', label: t('common.themeLight'), icon: 'ph ph-sun' },
+  { value: 'dark', label: t('common.themeDark'), icon: 'ph ph-moon' },
+])
+const mode = computed({
+  get: () => themeStore.mode,
+  set: (value) => themeStore.setMode(value),
+})
+const pickAccent = (key) => themeStore.setAccent(key)
 
 const open = ref(false)
 const root = ref(null)
-
-const select = (key) => {
-  themeStore.setTheme(key)
-  open.value = false
-}
 
 const onClickOutside = (e) => {
   if (root.value && !root.value.contains(e.target)) open.value = false
@@ -29,28 +39,26 @@ onBeforeUnmount(() => document.removeEventListener('click', onClickOutside))
 </script>
 
 <template>
-  <!-- Inline swatch row (mobile menu) -->
+  <!-- Inline (mobile menu) -->
   <div v-if="inline" class="ts-inline">
-    <div class="ts-label">{{ $t('common.theme') }}</div>
-    <div class="ts-swatches" role="radiogroup" :aria-label="$t('common.theme')">
+    <div class="ts-label">{{ t('common.theme') }}</div>
+    <DsSeg v-model="mode" :options="modeOptions" :label="t('common.theme')" class="ts-seg" />
+    <div class="ts-sub">{{ t('common.accentColor') }}</div>
+    <div class="ts-swatches" role="radiogroup" :aria-label="t('common.accentColor')">
       <button
-        v-for="theme in availableThemes"
-        :key="theme.key"
+        v-for="a in accents"
+        :key="a.key"
         type="button"
         role="radio"
-        :aria-checked="current === theme.key"
-        :title="theme.label"
-        :aria-label="theme.label"
+        :aria-checked="accent === a.key"
+        :title="a.label"
+        :aria-label="a.label"
         class="ts-swatch"
-        :class="{ 'is-active': current === theme.key }"
-        :style="
-          theme.swatchGradient
-            ? { backgroundImage: theme.swatchGradient }
-            : { backgroundColor: theme.swatch }
-        "
-        @click="select(theme.key)"
+        :class="{ 'is-active': accent === a.key }"
+        :style="{ backgroundColor: a.swatch }"
+        @click="pickAccent(a.key)"
       >
-        <i v-if="current === theme.key" class="ph ph-check"></i>
+        <i v-if="accent === a.key" class="ph ph-check"></i>
       </button>
     </div>
   </div>
@@ -60,8 +68,8 @@ onBeforeUnmount(() => document.removeEventListener('click', onClickOutside))
     <button
       type="button"
       class="ds-icon-btn"
-      :aria-label="$t('common.theme')"
-      :title="$t('common.theme')"
+      :aria-label="t('common.theme')"
+      :title="t('common.theme')"
       :aria-expanded="open"
       @click.stop="open = !open"
     >
@@ -70,29 +78,24 @@ onBeforeUnmount(() => document.removeEventListener('click', onClickOutside))
 
     <Transition name="ds-pop">
       <div v-if="open" class="ds-popover ts-popover">
-        <div class="ds-pop-title">{{ $t('common.theme') }}</div>
-        <div class="ts-grid" role="radiogroup" :aria-label="$t('common.theme')">
+        <div class="ds-pop-title">{{ t('common.theme') }}</div>
+        <DsSeg v-model="mode" :options="modeOptions" :label="t('common.theme')" class="ts-seg" />
+        <div class="ts-sub">{{ t('common.accentColor') }}</div>
+        <div class="ts-swatches" role="radiogroup" :aria-label="t('common.accentColor')">
           <button
-            v-for="theme in availableThemes"
-            :key="theme.key"
+            v-for="a in accents"
+            :key="a.key"
             type="button"
             role="radio"
-            :aria-checked="current === theme.key"
-            :title="theme.label"
-            class="ts-option"
-            :class="{ 'is-active': current === theme.key }"
-            @click="select(theme.key)"
+            :aria-checked="accent === a.key"
+            :title="a.label"
+            :aria-label="a.label"
+            class="ts-swatch ts-swatch-sm"
+            :class="{ 'is-active': accent === a.key }"
+            :style="{ backgroundColor: a.swatch }"
+            @click="pickAccent(a.key)"
           >
-            <span
-              class="ts-swatch ts-swatch-sm"
-              :class="{ 'is-active': current === theme.key }"
-              :style="
-                theme.swatchGradient
-                  ? { backgroundImage: theme.swatchGradient }
-                  : { backgroundColor: theme.swatch }
-              "
-            ></span>
-            <span class="ts-option-label">{{ theme.label }}</span>
+            <i v-if="accent === a.key" class="ph ph-check"></i>
           </button>
         </div>
       </div>
@@ -105,6 +108,9 @@ onBeforeUnmount(() => document.removeEventListener('click', onClickOutside))
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+.ts-inline .ts-sub {
+  margin-top: 4px;
 }
 .ts-label {
   font-size: 15px;
@@ -148,44 +154,34 @@ onBeforeUnmount(() => document.removeEventListener('click', onClickOutside))
   font-size: 12px;
 }
 .ts-popover {
-  min-width: 240px;
+  width: 280px;
+  padding-bottom: 14px;
 }
-.ts-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px;
+.ts-popover .ds-pop-title {
+  margin-bottom: 10px;
 }
-.ts-option {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  height: 38px;
-  padding: 0 8px;
-  border-radius: 10px;
-  font-size: 13.5px;
-  color: var(--text-2);
-  text-align: start;
-  transition: background-color 120ms ease;
+.ts-popover .ts-sub {
+  margin-top: 14px;
 }
-.ts-option:hover {
-  background: var(--fill);
+.ts-seg :deep(.ds-seg-btn) {
+  gap: 6px;
 }
-.ts-option.is-active {
-  color: var(--text);
-  font-weight: 600;
+.ts-seg :deep(.ds-seg-btn i) {
+  font-size: 16px;
+}
+.ts-sub {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-3);
+  margin-bottom: -2px;
 }
 .ts-swatch-sm {
-  width: 20px;
-  height: 20px;
+  width: 28px;
+  height: 28px;
 }
 .ts-swatch-sm.is-active {
   box-shadow:
     0 0 0 2px var(--bg-sheet),
     0 0 0 3.5px var(--accent);
-}
-.ts-option-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 </style>
