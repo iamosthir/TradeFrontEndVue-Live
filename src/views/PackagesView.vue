@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import InputNumber from 'primevue/inputnumber'
@@ -283,10 +283,11 @@ const isDesktop = useIsDesktop()
 // App layout: Packages and AI Technology sit under one Plans tab, as in the
 // mockup. Picking AI Technology opens its page (its own route and requests).
 const plansTab = ref('packages')
-const planTabs = [
+// computed so the labels follow a language switch
+const planTabs = computed(() => [
   { value: 'packages', label: t('common.packages') },
   { value: 'ai', label: t('common.aiTechnology') },
-]
+])
 // replace, not push: the switch is part of one screen, so Back leaves Plans.
 watch(plansTab, (value) => {
   if (value === 'ai') router.replace({ name: 'ai-technology' })

@@ -335,10 +335,11 @@ const isDesktop = useIsDesktop()
 // App layout: Packages and AI Technology sit under one Plans tab, as in the
 // mockup. Picking Packages opens its page (its own route and requests).
 const plansTab = ref('ai')
-const planTabs = [
+// computed so the labels follow a language switch
+const planTabs = computed(() => [
   { value: 'packages', label: t('common.packages') },
   { value: 'ai', label: t('common.aiTechnology') },
-]
+])
 // replace, not push: the switch is part of one screen, so Back leaves Plans.
 watch(plansTab, (value) => {
   if (value === 'packages') router.replace({ name: 'packages' })
