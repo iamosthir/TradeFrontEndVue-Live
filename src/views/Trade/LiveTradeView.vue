@@ -316,7 +316,7 @@ const kycLink = computed(() =>
           <div class="ds-banner-text">
             {{ isUnderReview ? t('trade.applicationUnderway') : t('trade.accountNotVerified') }}
           </div>
-          <RouterLink to="/user/kyc" class="ds-link-btn"
+          <RouterLink to="/user/fast-kyc" class="ds-link-btn"
             >{{ kycLink }}<i class="ph ph-caret-right ds-flip-rtl"></i
           ></RouterLink>
         </div>
@@ -569,7 +569,7 @@ const kycLink = computed(() =>
           <span class="ds-banner-text">{{
             isUnderReview ? t('trade.applicationUnderway') : t('trade.accountNotVerified')
           }}</span>
-          <RouterLink to="/user/kyc" class="ds-link-btn"
+          <RouterLink to="/user/fast-kyc" class="ds-link-btn"
             >{{ kycLink }}<i class="ph ph-caret-right ds-flip-rtl"></i
           ></RouterLink>
         </div>

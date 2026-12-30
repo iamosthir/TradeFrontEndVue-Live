@@ -341,7 +341,7 @@ const failedIcons = ref({})
       </span>
       <RouterLink
         v-else
-        :to="{ name: 'user.kyc' }"
+        :to="{ name: 'user.fast-kyc' }"
         class="ds-pill ds-pill-sm ds-press"
         :class="isUnderReview ? 'ds-pill-warn' : 'ds-pill-accent'"
       >
@@ -513,7 +513,7 @@ const failedIcons = ref({})
         </span>
         <RouterLink
           v-else
-          :to="{ name: 'user.kyc' }"
+          :to="{ name: 'user.fast-kyc' }"
           class="ds-pill ds-press"
           :class="isUnderReview ? 'ds-pill-warn' : 'ds-pill-accent'"
         >
@@ -736,7 +736,7 @@ const failedIcons = ref({})
           </p>
           <RouterLink
             v-if="!isUnderReview"
-            :to="{ name: 'user.kyc' }"
+            :to="{ name: 'user.fast-kyc' }"
             class="ds-btn ds-btn-primary ds-btn-sm"
             >{{ t('home.verifyNow') }}<i class="ph ph-arrow-right ds-flip-rtl"></i
           ></RouterLink>
