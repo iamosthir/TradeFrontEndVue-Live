@@ -322,6 +322,34 @@ const customFeatures = (pkg) => {
   return getPackageFeatures(pkg).slice(standard.length)
 }
 
+// Info the admin unticked for this plan (`hidden_fields`): it is left out of
+// the card and the join sheet. Nothing set means everything shows.
+const hiddenFields = (pkg) => {
+  let list = pkg?.hidden_fields
+  if (typeof list === 'string') {
+    try {
+      list = JSON.parse(list)
+    } catch {
+      list = null
+    }
+  }
+  return Array.isArray(list) ? list : []
+}
+const shows = (pkg, field) => !hiddenFields(pkg).includes(field)
+
+const SPEC_FIELDS = ['expected_return', 'expiration', 'w_limit', 'gift']
+const hasSpecs = (pkg) => SPEC_FIELDS.some((field) => shows(pkg, field))
+
+// What the "All details" panel would list; the button goes when that is nothing
+const detailRows = (pkg) => ({
+  min: shows(pkg, 'min_price') && hasValue(pkg.min_price),
+  max: shows(pkg, 'max_price') && hasValue(pkg.max_price),
+  increment: shows(pkg, 'increment') && !!pkg.increment_interval && !!pkg.increment_amount,
+  daily: shows(pkg, 'daily_trade_limit') && !!pkg.daily_trade_limit,
+  total: shows(pkg, 'total_trade_limit') && !!pkg.total_trade_limit,
+})
+const hasDetails = (pkg) => Object.values(detailRows(pkg)).some(Boolean)
+
 const statusOf = (pkg) => subscriptionFor(pkg)?.status || ''
 const STATUS_PILL = {
   Pending: 'ds-pill-warn',
@@ -391,7 +419,7 @@ const statusText = (status) => t(`packages.status.${status.toLowerCase()}`)
               <h3 class="pk-name">
                 <bdi>{{ pkg.name }}</bdi>
               </h3>
-              <div v-if="pkg.type" class="pk-type">
+              <div v-if="pkg.type && shows(pkg, 'type')" class="pk-type">
                 {{ t('packages.packageType', { type: pkg.type }) }}
               </div>
             </div>
@@ -409,33 +437,33 @@ const statusText = (status) => t(`packages.status.${status.toLowerCase()}`)
             </div>
           </div>
 
-          <div class="pk-price">
+          <div v-if="shows(pkg, 'price')" class="pk-price">
             <span>{{ t('packages.startingInvestment') }}</span>
             <div class="pk-amount">
               <span class="ds-ltr">{{ money(pkg.price) }}</span>
             </div>
           </div>
 
-          <div class="pk-specs">
-            <div>
+          <div v-if="hasSpecs(pkg)" class="pk-specs">
+            <div v-if="shows(pkg, 'expected_return')">
               <span>{{ t('packages.details.expectedReturn') }}</span>
               <b
                 ><bdi>{{ pkg.expected_return || '-' }}</bdi></b
               >
             </div>
-            <div>
+            <div v-if="shows(pkg, 'expiration')">
               <span>{{ t('packages.dialog.duration') }}</span>
               <b
                 ><bdi>{{ pkg.expiration || '-' }}</bdi></b
               >
             </div>
-            <div>
+            <div v-if="shows(pkg, 'w_limit')">
               <span>{{ t('packages.details.withdrawalLimit') }}</span>
               <b
                 ><span class="ds-ltr">{{ money(pkg.w_limit) }}</span></b
               >
             </div>
-            <div>
+            <div v-if="shows(pkg, 'gift')">
               <span>{{ t('packages.details.giftBonus') }}</span>
               <b
                 ><span class="ds-ltr">{{ parseFloat(pkg.gift) ? money(pkg.gift) : '-' }}</span></b
@@ -443,18 +471,25 @@ const statusText = (status) => t(`packages.status.${status.toLowerCase()}`)
             </div>
           </div>
 
-          <div class="ds-reveal" :class="{ 'is-open': expanded === pkg.id }">
+          <!-- The plan's own checkpoints: always visible -->
+          <ul v-if="customFeatures(pkg).length" class="pk-feats">
+            <li v-for="(feature, idx) in customFeatures(pkg)" :key="idx">
+              <i class="ph-fill ph-check-circle"></i><span dir="auto">{{ feature }}</span>
+            </li>
+          </ul>
+
+          <div v-if="hasDetails(pkg)" class="ds-reveal" :class="{ 'is-open': expanded === pkg.id }">
             <div :id="`pk-more-${pkg.id}`">
               <dl class="pk-more">
-                <div v-if="hasValue(pkg.min_price)" class="ds-kv">
+                <div v-if="detailRows(pkg).min" class="ds-kv">
                   <dt>{{ t('packages.dialog.minInvestment') }}</dt>
                   <dd class="ds-ltr">{{ money(pkg.min_price) }}</dd>
                 </div>
-                <div v-if="hasValue(pkg.max_price)" class="ds-kv">
+                <div v-if="detailRows(pkg).max" class="ds-kv">
                   <dt>{{ t('packages.dialog.maxInvestment') }}</dt>
                   <dd class="ds-ltr">{{ money(pkg.max_price) }}</dd>
                 </div>
-                <div v-if="pkg.increment_interval && pkg.increment_amount" class="ds-kv">
+                <div v-if="detailRows(pkg).increment" class="ds-kv">
                   <dt>{{ t('packages.details.increment') }}</dt>
                   <dd>
                     <bdi
@@ -463,25 +498,21 @@ const statusText = (status) => t(`packages.status.${status.toLowerCase()}`)
                     >
                   </dd>
                 </div>
-                <div v-if="pkg.daily_trade_limit" class="ds-kv">
+                <div v-if="detailRows(pkg).daily" class="ds-kv">
                   <dt>{{ t('packages.details.dailyTradeLimit') }}</dt>
                   <dd>{{ pkg.daily_trade_limit }}</dd>
                 </div>
-                <div v-if="pkg.total_trade_limit" class="ds-kv">
+                <div v-if="detailRows(pkg).total" class="ds-kv">
                   <dt>{{ t('packages.details.totalTradeLimit') }}</dt>
                   <dd>{{ pkg.total_trade_limit }}</dd>
                 </div>
               </dl>
-              <ul v-if="customFeatures(pkg).length" class="pk-feats">
-                <li v-for="(feature, idx) in customFeatures(pkg)" :key="idx">
-                  <i class="ph-fill ph-check-circle"></i><span dir="auto">{{ feature }}</span>
-                </li>
-              </ul>
             </div>
           </div>
 
           <div class="pk-actions">
             <button
+              v-if="hasDetails(pkg)"
               type="button"
               class="ds-btn ds-btn-ghost ds-btn-sm pk-more-btn"
               :aria-expanded="expanded === pkg.id"
@@ -541,16 +572,29 @@ const statusText = (status) => t(`packages.status.${status.toLowerCase()}`)
       :title="selectedPackage ? t('packages.dialog.title', { name: selectedPackage.name }) : ''"
     >
       <div v-if="selectedPackage" class="ds-stack-16">
-        <dl class="ds-card pk-sheet-kv">
-          <div class="ds-kv">
+        <dl
+          v-if="
+            shows(selectedPackage, 'min_price') ||
+            (selectedPackage.max_price && shows(selectedPackage, 'max_price')) ||
+            (selectedPackage.expiration && shows(selectedPackage, 'expiration'))
+          "
+          class="ds-card pk-sheet-kv"
+        >
+          <div v-if="shows(selectedPackage, 'min_price')" class="ds-kv">
             <dt>{{ t('packages.dialog.minInvestment') }}</dt>
             <dd class="ds-ltr">{{ money(selectedPackage.min_price) }}</dd>
           </div>
-          <div v-if="selectedPackage.max_price" class="ds-kv">
+          <div
+            v-if="selectedPackage.max_price && shows(selectedPackage, 'max_price')"
+            class="ds-kv"
+          >
             <dt>{{ t('packages.dialog.maxInvestment') }}</dt>
             <dd class="ds-ltr">{{ money(selectedPackage.max_price) }}</dd>
           </div>
-          <div v-if="selectedPackage.expiration" class="ds-kv">
+          <div
+            v-if="selectedPackage.expiration && shows(selectedPackage, 'expiration')"
+            class="ds-kv"
+          >
             <dt>{{ t('packages.dialog.duration') }}</dt>
             <dd>
               <bdi>{{ selectedPackage.expiration }}</bdi>
@@ -719,6 +763,10 @@ const statusText = (status) => t(`packages.status.${status.toLowerCase()}`)
 html.dark .pk-specs > div:not(.ds-skel) {
   background: rgb(255 255 255 / 0.035);
 }
+/* An odd last tile fills its row instead of leaving a hole */
+.pk-specs > div:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 .pk-specs > div > span {
   font-size: 11.5px;
   color: var(--text-3);
@@ -738,9 +786,8 @@ html.dark .pk-specs > div:not(.ds-skel) {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin: 6px 0 0;
-  padding: 12px 0 2px;
-  border-top: 1px solid var(--line);
+  margin: 16px 0 0;
+  padding: 0;
   font-size: 14px;
   color: var(--text-2);
 }
@@ -761,6 +808,10 @@ html.dark .pk-specs > div:not(.ds-skel) {
   justify-content: space-between;
   gap: 10px;
   margin-top: 14px;
+}
+/* Join stays at the end when there is no details button */
+.pk-actions > :only-child {
+  margin-inline-start: auto;
 }
 .pk-more-btn {
   padding-inline: 4px;
