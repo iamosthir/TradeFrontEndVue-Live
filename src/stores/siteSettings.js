@@ -159,7 +159,7 @@ export const useSiteSettingsStore = defineStore('siteSettings', () => {
       }
     }
 
-    fetchSiteSettings()
+    return fetchSiteSettings()
   }
 
   return {

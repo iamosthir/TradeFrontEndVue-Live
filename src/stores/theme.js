@@ -35,9 +35,11 @@ const write = (key, value) => {
 }
 
 export const useThemeStore = defineStore('theme', () => {
-  // The user's choice: a mode (system / light / dark) and an accent colour
+  // The user's choice: a mode (system / light / dark) and an accent colour.
+  // Until they pick one, the default set in the admin panel applies.
   const mode = ref(DEFAULT_MODE)
   const accent = ref(DEFAULT_ACCENT)
+  const hasChoice = ref(false)
 
   // The device's own setting, followed live while mode is 'system'
   const darkQuery =
@@ -107,6 +109,7 @@ export const useThemeStore = defineStore('theme', () => {
   watch(currentTheme, applyTheme)
 
   const persist = () => {
+    hasChoice.value = true
     write(MODE_KEY, mode.value)
     write(ACCENT_KEY, accent.value)
     write(LEGACY_KEY, current.value)
@@ -131,17 +134,29 @@ export const useThemeStore = defineStore('theme', () => {
     persist()
   }
 
-  const initializeTheme = () => {
+  // The admin's default (site settings), for visitors who have not picked a
+  // theme. It is not saved as their choice, so a later change reaches them too.
+  const applySiteDefault = (settings) => {
+    if (hasChoice.value || !settings) return
+    const { default_theme_mode: siteMode, default_theme_accent: siteAccent } = settings
+    mode.value = THEME_MODES.includes(siteMode) ? siteMode : DEFAULT_MODE
+    accent.value = ACCENTS.includes(siteAccent) ? siteAccent : DEFAULT_ACCENT
+  }
+
+  const initializeTheme = (settings = null) => {
     const storedMode = read(MODE_KEY)
     const storedAccent = read(ACCENT_KEY)
     if (THEME_MODES.includes(storedMode)) {
+      hasChoice.value = true
       mode.value = storedMode
       accent.value = ACCENTS.includes(storedAccent) ? storedAccent : DEFAULT_ACCENT
     } else {
       // Carry over a choice saved by an older build
       const legacy = modeAccentOf(read(LEGACY_KEY))
+      hasChoice.value = !!legacy
       mode.value = legacy ? legacy.mode : DEFAULT_MODE
       accent.value = legacy ? legacy.accent : DEFAULT_ACCENT
+      applySiteDefault(settings)
     }
     applyTheme(currentTheme.value)
   }
@@ -149,6 +164,7 @@ export const useThemeStore = defineStore('theme', () => {
   return {
     mode,
     accent,
+    hasChoice,
     resolvedMode,
     current,
     availableThemes,
@@ -157,6 +173,7 @@ export const useThemeStore = defineStore('theme', () => {
     setMode,
     setAccent,
     setTheme,
+    applySiteDefault,
     initializeTheme,
   }
 })

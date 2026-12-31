@@ -1,4 +1,4 @@
-import { createApp } from 'vue'
+import { createApp, watch } from 'vue'
 import { createPinia } from 'pinia'
 import PrimeVue from 'primevue/config'
 import ToastService from 'primevue/toastservice'
@@ -31,13 +31,26 @@ app.use(PrimeVue, {
 })
 app.use(ToastService)
 
+// Site settings: the last known ones are read at once, fresh ones are fetched
+const siteSettingsStore = useSiteSettingsStore()
+const settingsLoaded = siteSettingsStore.initializeSettings()
+
 // Apply the saved color theme before mount (PrimeVue is already registered,
 // so updatePrimaryPalette can run; CSS vars also get set on <html>).
 const themeStore = useThemeStore()
-themeStore.initializeTheme()
+themeStore.initializeTheme(siteSettingsStore.settings)
+// The admin panel's default theme, for visitors who have not picked one
+watch(() => siteSettingsStore.settings, themeStore.applySiteDefault, { flush: 'sync' })
 
-app.mount('#app')
-
-// Initialize site settings after app mounts
-const siteSettingsStore = useSiteSettingsStore()
-siteSettingsStore.initializeSettings()
+// On a first visit nothing is known yet: wait a moment for the default theme,
+// so the page does not open in one theme and jump to another. A slow or
+// unreachable API delays the page by this much at most.
+const FIRST_VISIT_WAIT = 1000
+if (themeStore.hasChoice || siteSettingsStore.settings) {
+  app.mount('#app')
+} else {
+  Promise.race([
+    settingsLoaded,
+    new Promise((resolve) => setTimeout(resolve, FIRST_VISIT_WAIT)),
+  ]).finally(() => app.mount('#app'))
+}
