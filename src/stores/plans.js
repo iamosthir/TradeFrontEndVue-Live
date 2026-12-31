@@ -3,7 +3,7 @@ import { ref } from 'vue'
 
 /**
  * Last loaded plan lists, kept for the session so the AI Technology,
- * Packages and My AI plans pages show them at once on the next visit instead
+ * Packages, Account Types and My AI plans pages show them at once on the next visit instead
  * of a skeleton. The pages still request fresh data every time and replace
  * these when it arrives (stale-while-revalidate); nothing here calls the API.
  *
@@ -15,6 +15,7 @@ export const usePlansStore = defineStore('plans', () => {
   // Public lists
   const aiPrograms = ref(null)
   const packages = ref(null)
+  const clientTypes = ref(null)
 
   // Per user: { userId, rows }
   const subscriptions = ref(null)
@@ -36,6 +37,7 @@ export const usePlansStore = defineStore('plans', () => {
   const clear = () => {
     aiPrograms.value = null
     packages.value = null
+    clientTypes.value = null
     subscriptions.value = null
     aiInvestments.value = null
   }
@@ -43,6 +45,7 @@ export const usePlansStore = defineStore('plans', () => {
   return {
     aiPrograms,
     packages,
+    clientTypes,
     getSubscriptions,
     setSubscriptions,
     getAiInvestments,

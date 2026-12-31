@@ -558,6 +558,7 @@
     "slideToBuy": "Zum Kaufen schieben",
     "slideToSell": "Zum Verkaufen schieben",
     "tradingNotPermittedText": "Sie können keine neuen Positionen eröffnen. Bitte wenden Sie sich an Ihren Kundenbetreuer.",
+    "marketNotAllowed": "Dieser Markt ist für Ihren Kontotyp nicht zum Handel zugelassen",
     "timeframe": "Zeitrahmen",
     "chartType": "Diagrammtyp",
     "candles": "Kerzen",
@@ -833,6 +834,15 @@
     "gender": "Geschlecht",
     "countryCode": "Ländervorwahl",
     "stepOf": "Schritt {current} von {total}"
+  },
+  "accountTypes": {
+    "title": "Kontotypen",
+    "subtitle": "Vergleichen Sie die Kontotypen und ihre Leistungen.",
+    "current": "Ihr Kontotyp",
+    "empty": "Noch keine Kontotypen vorhanden",
+    "loadFailed": "Kontotypen konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+    "retry": "Erneut versuchen",
+    "helpText": "Möchten Sie Ihren Kontotyp ändern? Unser Support hilft Ihnen gerne."
   },
   "packages": {
     "title": "Wählen Sie Ihren Handelsplan",

@@ -722,6 +722,7 @@
     "slideToBuy": "Slide to buy",
     "slideToSell": "Slide to sell",
     "tradingNotPermittedText": "You can't open new deals. Please contact your account manager.",
+    "marketNotAllowed": "This market is not allowed for trading for your client account type",
     "timeframe": "Timeframe",
     "chartType": "Chart type",
     "candles": "Candles",
@@ -998,6 +999,15 @@
     "gender": "Gender",
     "countryCode": "Country code",
     "stepOf": "Step {current} of {total}"
+  },
+  "accountTypes": {
+    "title": "Account Types",
+    "subtitle": "Compare the account types and what each one includes.",
+    "current": "Your account type",
+    "empty": "No account types to show yet",
+    "loadFailed": "Account types could not be loaded. Please try again.",
+    "retry": "Try again",
+    "helpText": "Want to change your account type? Our support team can help."
   },
   "packages": {
     "title": "Choose Your Trading Plan",

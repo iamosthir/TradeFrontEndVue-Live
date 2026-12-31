@@ -6,7 +6,7 @@ import InputNumber from 'primevue/inputnumber'
 import { useTradeDashboardStore } from '@/stores/tradeDashboard'
 import { useAuthStore } from '@/stores/auth'
 import { refreshAllTradingData } from '@/utils/initiateTradeDashboard'
-import { translateMarket } from '@/utils/marketName'
+import { marketKey, translateMarket } from '@/utils/marketName'
 import DsSeg from '@/components/v2/DsSeg.vue'
 import DsSwitch from '@/components/v2/DsSwitch.vue'
 import DsSheet from '@/components/v2/DsSheet.vue'
@@ -219,6 +219,15 @@ const hasTradeMode = computed(() => {
   return authStore.user?.trade_mode === 'on'
 })
 
+// Markets this client's account type may not trade (set in the admin panel).
+// The API refuses these orders too.
+const marketBlocked = computed(() => {
+  const market = marketKey(selectedSymbol.value?.market)
+  return (
+    !!market && (authStore.clientType?.blocked_markets ?? []).some((m) => marketKey(m) === market)
+  )
+})
+
 // Account status
 const accountSuspended = ref(false)
 
@@ -228,6 +237,16 @@ const isSubmitting = ref(false)
 // Method for Confirm Order button
 const confirmOrder = async () => {
   if (accountSuspended.value || isSubmitting.value) {
+    return
+  }
+
+  if (marketBlocked.value) {
+    toast.add({
+      severity: 'error',
+      summary: t('trade.tradingNotPermitted'),
+      detail: t('trade.marketNotAllowed'),
+      life: 5000,
+    })
     return
   }
 
@@ -301,10 +320,15 @@ const confirmOrder = async () => {
     }
   } catch (e) {
     console.error('Error placing order:', e)
+    // Blocked after this page loaded: reload the profile so the form shows it
+    const notAllowed = e.response?.data?.code === 'market_not_allowed'
+    if (notAllowed) authStore.fetchUserProfile()
     toast.add({
       severity: 'error',
       summary: t('trade.orderFailed'),
-      detail: e.response?.data?.msg || 'An error occurred while placing the order',
+      detail: notAllowed
+        ? t('trade.marketNotAllowed')
+        : e.response?.data?.msg || 'An error occurred while placing the order',
       life: 5000,
     })
   } finally {
@@ -522,6 +546,15 @@ const onSlideConfirm = async () => {
       </div>
     </div>
 
+    <!-- Market not allowed for this account type -->
+    <div v-if="marketBlocked" class="ds-banner ds-danger" role="alert">
+      <i class="ph-fill ph-prohibit"></i>
+      <div>
+        <div class="ds-banner-title">{{ $t('trade.tradingNotPermitted') }}</div>
+        <div class="ds-banner-text">{{ $t('trade.marketNotAllowed') }}</div>
+      </div>
+    </div>
+
     <!-- Confirm Order -->
     <DsSlideConfirm
       v-if="confirmStyle === 'slide'"
@@ -529,7 +562,7 @@ const onSlideConfirm = async () => {
       :label="orderType === 'buy' ? $t('trade.slideToBuy') : $t('trade.slideToSell')"
       :tone="orderType"
       :busy="isSubmitting"
-      :disabled="accountSuspended"
+      :disabled="accountSuspended || marketBlocked"
       @confirm="onSlideConfirm"
     />
     <button
@@ -537,7 +570,7 @@ const onSlideConfirm = async () => {
       type="button"
       class="ds-btn ds-btn-lg ds-btn-block"
       :class="[orderType === 'buy' ? 'ds-btn-buy' : 'ds-btn-sell', { 'is-loading': isSubmitting }]"
-      :disabled="accountSuspended || isSubmitting"
+      :disabled="accountSuspended || marketBlocked || isSubmitting"
       :aria-busy="isSubmitting"
       @click="confirmOrder"
     >

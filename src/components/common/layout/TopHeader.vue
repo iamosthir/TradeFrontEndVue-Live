@@ -33,6 +33,7 @@ const navItems = computed(() => [
   { label: t('common.home'), to: '/' },
   { label: t('common.packages'), to: '/packages' },
   { label: t('common.aiTechnology'), to: '/ai-technology' },
+  { label: t('accountTypes.title'), to: '/account-types' },
   { label: t('common.support'), to: '/support' },
 ])
 
@@ -85,6 +86,7 @@ const ICONS = {
   '/': 'ph-house',
   '/packages': 'ph-briefcase',
   '/ai-technology': 'ph-cpu',
+  '/account-types': 'ph-medal',
   '/support': 'ph-lifebuoy',
 }
 
@@ -99,6 +101,7 @@ const desktopNav = computed(() =>
         { label: t('bottomNav.wallet'), to: '/wallet' },
         { label: t('common.packages'), to: '/packages' },
         { label: t('common.aiTechnology'), to: '/ai-technology' },
+        { label: t('accountTypes.title'), to: '/account-types' },
       ]
     : navItems.value,
 )
@@ -156,7 +159,9 @@ const kycStatus = computed(() => {
 // Pages in the mobile sheet that the tab bar does not already cover
 const sheetNavItems = computed(() =>
   (authStore.isLoggedIn
-    ? navItems.value.filter((item) => item.to === '/ai-technology' || item.to === '/support')
+    ? navItems.value.filter((item) =>
+        ['/ai-technology', '/account-types', '/support'].includes(item.to),
+      )
     : navItems.value
   ).map((item) => ({ ...item, icon: ICONS[item.to] })),
 )
@@ -206,6 +211,7 @@ const ROUTE_TITLES = {
   support: 'common.support',
   packages: 'common.packages',
   'ai-technology': 'common.aiTechnology',
+  'account-types': 'accountTypes.title',
   'user-dashboard': 'common.dashboard',
   'validate-user-access': 'validateAccess.title',
   'user.settings': 'user.myProfile',
@@ -755,8 +761,17 @@ watch(
   .tb-user-name {
     display: none;
   }
+}
+/* Six links have to fit beside the actions, in the longer languages too */
+@media (max-width: 1439px) {
   .tb-nav-link {
-    padding: 0 11px;
+    padding: 0 10px;
+  }
+}
+@media (max-width: 1365px) {
+  .tb-nav-link {
+    padding: 0 7px;
+    font-size: 13.5px;
   }
 }
 

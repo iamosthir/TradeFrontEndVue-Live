@@ -4,8 +4,8 @@ import { useTradeDashboardStore } from '@/stores/tradeDashboard'
 import { useThemeStore } from '@/stores/theme'
 
 // Design v2: the app layout shows a compact chart like the mockup (its own
-// timeframe and chart-type controls above it, so TradingView's toolbar and
-// details panel are hidden). Without these props the chart is unchanged.
+// timeframe and chart-type controls above it, so TradingView's toolbar is
+// hidden). Without these props the full website chart is shown.
 const props = defineProps({
   compact: { type: Boolean, default: false },
   interval: { type: String, default: 'D' },
@@ -87,7 +87,9 @@ const initChart = (symbol) => {
     enable_publishing: false,
     allow_symbol_change: !props.compact,
     container_id: 'chartContainer',
-    details: !props.compact,
+    // Off: the panel takes ~250px from the chart at any width, which leaves a
+    // narrow strip on laptops. Bid, ask and spread are in the bar above.
+    details: false,
     ...(props.compact
       ? {
           hide_top_toolbar: true,

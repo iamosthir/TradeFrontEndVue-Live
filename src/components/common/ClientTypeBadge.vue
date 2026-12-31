@@ -21,6 +21,7 @@ const SIZES = {
   sm: { box: 'w-5 h-5', emoji: 'text-[11px]', letter: 'text-[9px]' },
   md: { box: 'w-6 h-6', emoji: 'text-[13px]', letter: 'text-[10px]' },
   lg: { box: 'w-8 h-8', emoji: 'text-base', letter: 'text-xs' },
+  xl: { box: 'w-12 h-12', emoji: 'text-2xl', letter: 'text-lg' },
 }
 
 const dims = computed(() => SIZES[props.size] || SIZES.sm)

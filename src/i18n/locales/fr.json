@@ -558,6 +558,7 @@
     "slideToBuy": "Glisser pour acheter",
     "slideToSell": "Glisser pour vendre",
     "tradingNotPermittedText": "Vous ne pouvez pas ouvrir de nouvelles positions. Veuillez contacter votre gestionnaire de compte.",
+    "marketNotAllowed": "Ce marché n'est pas autorisé au trading pour votre type de compte",
     "timeframe": "Unité de temps",
     "chartType": "Type de graphique",
     "candles": "Chandeliers",
@@ -833,6 +834,15 @@
     "gender": "Genre",
     "countryCode": "Indicatif du pays",
     "stepOf": "Étape {current} sur {total}"
+  },
+  "accountTypes": {
+    "title": "Types de compte",
+    "subtitle": "Comparez les types de compte et ce que chacun comprend.",
+    "current": "Votre type de compte",
+    "empty": "Aucun type de compte à afficher pour le moment",
+    "loadFailed": "Les types de compte n'ont pas pu être chargés. Veuillez réessayer.",
+    "retry": "Réessayer",
+    "helpText": "Vous souhaitez changer de type de compte ? Notre équipe de support peut vous aider."
   },
   "packages": {
     "title": "Choisissez votre plan de trading",

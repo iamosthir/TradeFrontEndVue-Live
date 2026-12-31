@@ -145,8 +145,8 @@ The Axios instance includes critical interceptors:
 
 **Response Interceptor**:
 
-- 401 Unauthorized: Clears auth tokens and redirects to `/login`
-- 403 Forbidden: Clears auth tokens and redirects to `/login`
+- 401 from the auth middleware (expired/invalid token): `authStore.clearAuth()` and redirect to `/login`
+- 401 with `success: false` (e.g. wrong current password) and 403 (e.g. order refused for low margin) are business errors: the session is kept and the calling page handles them
 - Automatic error handling for unauthorized access
 
 #### Component Architecture
@@ -279,7 +279,7 @@ const { t, locale } = useI18n()
 1. Auth tokens stored in localStorage (`authToken` key)
 2. User object stored in localStorage (`user` key) as JSON
 3. Auth store (`auth.js`) provides reactive `isLoggedIn` state
-4. Interceptors automatically handle 401/403 responses with redirects and token clearing
+4. The response interceptor clears the session and redirects to `/login` when the token is expired (401)
 
 ### Path Aliasing
 

@@ -7,6 +7,7 @@ import { initOrderEventsEcho } from '@/utils/orderEventsEcho'
 import LiveTradeView from '@/views/Trade/LiveTradeView.vue'
 import AboutView from '../views/AboutView.vue'
 import PackagesView from '../views/PackagesView.vue'
+import AccountTypesView from '../views/AccountTypesView.vue'
 import SupportView from '../views/SupportView.vue'
 import AiTechnologyView from '../views/AiTechnologyView.vue'
 import OrdersView from '../views/OrdersView.vue'
@@ -101,6 +102,12 @@ const router = createRouter({
       meta: { title: 'Packages' },
     },
 
+    {
+      path: '/account-types',
+      name: 'account-types',
+      component: AccountTypesView,
+      meta: { title: 'Account Types' },
+    },
     {
       path: '/support',
       name: 'support',
